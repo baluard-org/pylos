@@ -1,7 +1,7 @@
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "files": {
-    "AGENTS.md": "f96b8216e4782d722a5d6db20cd34cf925f732c646ec62829a00d2bfa61c7a7d",
+    "AGENTS.md": "a62eaaa28be0ef205d9392f8b8c3d12f164931f8086f2300a73089a8b844e862",
     "LICENSE": "918ad0e72a204f6825ccfe5b95bab642f11ef24d6bcb9b89c9ce1ab72cd17ae4",
     "NOTICE": "acfe1ef6821543a4109e925006678088b06f5f5ad482fbd33708a3a76cc33876",
     "bin/AGENTS.md": "7d8214240b31e1d9924de7644927e7c4f857ef68147b8d69ea3e02ec7595e174",
@@ -66,10 +66,10 @@
     "tickets/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "binary_sha256": {
-    "darwin-amd64": "8dcda15e96bafc74b7631d4793f9185b2823d518c2aa01a0681cb734d7d4b6b9",
-    "darwin-arm64": "e9642ab26a15d452aeb73aac7a041fee80f4cd219667a397f995f9c89175627f",
-    "linux-amd64": "e6d0048dc0d685149c972238712e85adcc299dc2f7faf36bb30fbfd4fd073d3f",
-    "linux-arm64": "8ccbd362072ba8d6844cd3e3c1991eab86fb12ce933ca3227b3a4a87aaee836c",
-    "windows-amd64": "92a9ff7473c882e8685aaf2f249fab6e0589377d51e0f4a52749560eb231bf0d"
+    "darwin-amd64": "2dceaecadb6440ff84e2d607f24ee6d751d568f02103e50fe9106f51f307ae93",
+    "darwin-arm64": "36fcec44a7e7d4e551e07b9d0af674c07819e007ca634325d9e28b88ea7c36cb",
+    "linux-amd64": "abc6600cb6a4031aedc9aa08049c570a1bff4f918d1e3f6d36e7d295aaa61a8d",
+    "linux-arm64": "14a867124a2ee054ee79af238e5f01666ab388e0aa5eca1a4e82212bf4cf1727",
+    "windows-amd64": "4076f2629f32f67117a885b2fd107db7fd21453cc9b6960e8ed71b054ebed175"
   }
 }
