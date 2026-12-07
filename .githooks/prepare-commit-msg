@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Pylos prepare-commit-msg gate shim: enforces the no-verify guard in
+# the compiled engine (pylos gate prepare-commit-msg). Enable with: pylos install
+
+set -euo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+find_bin() {
+    local cand
+    for cand in "$DIR/bin/pylos" "$DIR/bin/pylos.exe" "$DIR/pylos/bin/pylos"; do
+        [[ -x "$cand" ]] && { printf '%s\n' "$cand"; return 0; }
+    done
+    command -v pylos 2>/dev/null
+}
+
+if ! BIN="$(find_bin)"; then
+    echo "pylos: no pylos binary found (build: cd cli && go build -o ../pylos/bin/pylos ./cmd/pylos)" >&2
+    exit 1
+fi
+
+exec "$BIN" gate prepare-commit-msg "$@"
