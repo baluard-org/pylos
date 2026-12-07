@@ -1,3 +1,26 @@
 {
-  "counts": {}
+  "counts": {
+    "package:baluard-core": 1,
+    "package:baluard-runtime": 1,
+    "zone:conventions": 2,
+    "zone:decisions": 1106,
+    "zone:domain": 2,
+    "zone:investigations": 134,
+    "zone:plans": 200,
+    "zone:proposals": 115,
+    "zone:quirks": 6,
+    "zone:references": 230,
+    "zone:tickets": 13
+  },
+  "proof_coverage": {
+    "proven_contracts": 0,
+    "total_stable_contracts": 0,
+    "contract_ratio": 0,
+    "proven_machines": 0,
+    "total_machines": 0,
+    "machine_ratio": 0,
+    "formal_proofs": 0,
+    "total_contracts": 0,
+    "formal_ratio": 0
+  }
 }

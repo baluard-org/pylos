@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "files": {
     "AGENTS.md": "f96b8216e4782d722a5d6db20cd34cf925f732c646ec62829a00d2bfa61c7a7d",
     "LICENSE": "918ad0e72a204f6825ccfe5b95bab642f11ef24d6bcb9b89c9ce1ab72cd17ae4",
@@ -66,10 +66,10 @@
     "tickets/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "binary_sha256": {
-    "darwin-amd64": "c1b46f2a3cc7e39d4bcbdd718e63f5797ce130a5b4a77de780ecacbd19ce8592",
-    "darwin-arm64": "1edc3f04f2cea3bef1a3050a1c500903d8e32a6e59e21c6bc9a231ae848b8298",
-    "linux-amd64": "4c16bdc295fe72ace0c7c3247ef6301d0f20f9551c2ad2a3bb772e1eff010c17",
-    "linux-arm64": "b9e5f31f7970f6fab756b029acfc44539356f733131a4dbc860409d9f5df1165",
-    "windows-amd64": "53139e8baf84a2114187c456cb1c04b1a130ae1e81aa73af9c4a074cf91430cf"
+    "darwin-amd64": "8dcda15e96bafc74b7631d4793f9185b2823d518c2aa01a0681cb734d7d4b6b9",
+    "darwin-arm64": "e9642ab26a15d452aeb73aac7a041fee80f4cd219667a397f995f9c89175627f",
+    "linux-amd64": "e6d0048dc0d685149c972238712e85adcc299dc2f7faf36bb30fbfd4fd073d3f",
+    "linux-arm64": "8ccbd362072ba8d6844cd3e3c1991eab86fb12ce933ca3227b3a4a87aaee836c",
+    "windows-amd64": "92a9ff7473c882e8685aaf2f249fab6e0589377d51e0f4a52749560eb231bf0d"
   }
 }

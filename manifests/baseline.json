@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "accepted": [
+    {
+      "rule": "PYLON020",
+      "file": "proposals/all-rust-desktop-client.md",
+      "message": "plan lacks valid frontmatter (title, type: plan, status)",
+      "count": 1
+    },
+    {
+      "rule": "PYLON021",
+      "file": "proposals/all-rust-desktop-client.md",
+      "message": "plan missing required section \"## Design\"",
+      "count": 1
+    },
+    {
+      "rule": "PYLON021",
+      "file": "proposals/all-rust-desktop-client.md",
+      "message": "plan missing required section \"## Milestones\"",
+      "count": 1
+    },
+    {
+      "rule": "PYLON038",
+      "file": "proposals/all-rust-desktop-client.md",
+      "message": "proposal filename must start with feature-|refactor-|chore-|docs-|perf-",
+      "count": 1
+    }
+  ]
+}

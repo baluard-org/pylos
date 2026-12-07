@@ -1,1 +1,110 @@
-[]
+[
+  {
+    "path": "packages/baluard-browser-wasm.md",
+    "package": "baluard-browser-wasm",
+    "status": "active",
+    "depends_on": [
+      "baluard-core"
+    ]
+  },
+  {
+    "path": "packages/baluard-cli.md",
+    "package": "baluard-cli",
+    "status": "active",
+    "depends_on": [
+      "baluard-core",
+      "baluard-runtime",
+      "baluard-daemon",
+      "baluard-proto"
+    ]
+  },
+  {
+    "path": "packages/baluard-core.md",
+    "package": "baluard-core",
+    "status": "active"
+  },
+  {
+    "path": "packages/baluard-daemon.md",
+    "package": "baluard-daemon",
+    "status": "active",
+    "depends_on": [
+      "baluard-core",
+      "baluard-runtime",
+      "baluard-proto"
+    ]
+  },
+  {
+    "path": "packages/baluard-mcp.md",
+    "package": "baluard-mcp",
+    "status": "active",
+    "depends_on": [
+      "baluard-core",
+      "baluard-runtime",
+      "baluard-proto"
+    ]
+  },
+  {
+    "path": "packages/baluard-nmh.md",
+    "package": "baluard-nmh",
+    "status": "active",
+    "depends_on": [
+      "baluard-proto"
+    ]
+  },
+  {
+    "path": "packages/baluard-portable-launcher.md",
+    "package": "baluard-portable-launcher",
+    "status": "active"
+  },
+  {
+    "path": "packages/baluard-proto.md",
+    "package": "baluard-proto",
+    "status": "active"
+  },
+  {
+    "path": "packages/baluard-runtime.md",
+    "package": "baluard-runtime",
+    "status": "active",
+    "depends_on": [
+      "baluard-core",
+      "baluard-proto"
+    ]
+  },
+  {
+    "path": "packages/baluard-uniffi.md",
+    "package": "baluard-uniffi",
+    "status": "active",
+    "depends_on": [
+      "baluard-core",
+      "baluard-runtime",
+      "baluard-proto"
+    ]
+  },
+  {
+    "path": "packages/browser.md",
+    "package": "browser",
+    "status": "active",
+    "depends_on": [
+      "baluard-nmh",
+      "baluard-browser-wasm"
+    ]
+  },
+  {
+    "path": "packages/desktop.md",
+    "package": "desktop",
+    "status": "active",
+    "depends_on": [
+      "baluard-core",
+      "baluard-daemon",
+      "baluard-proto"
+    ]
+  },
+  {
+    "path": "packages/mobile.md",
+    "package": "mobile",
+    "status": "active",
+    "depends_on": [
+      "baluard-uniffi"
+    ]
+  }
+]
