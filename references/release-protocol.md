@@ -217,23 +217,56 @@ iOS builds run on a macOS host with Xcode and the Rust Apple targets (`aarch64-a
 
 1. Build the Rust static XCFramework and Swift UniFFI bindings: `just ios-xcframework` (outputs `mobile/iosApp/Frameworks/BaluardCore.xcframework` and `mobile/iosApp/BaluardCore/Generated/BaluardCore.swift`).
 2. Ensure Apple Developer portal provisioning profiles exist for both `app.baluard.mobile` and `app.baluard.mobile.autofill` with App Group `group.app.baluard.mobile`, Keychain Sharing `$(AppIdentifierPrefix)app.baluard.shared`, and `com.apple.developer.authentication-services.autofill-credential-provider` enabled.
-3. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `mobile/iosApp/Baluard.xcodeproj/project.pbxproj` (and `CFBundleShortVersionString` in `mobile/iosApp/Baluard/Info.plist`), then archive and export:
+3. Set up signing on the macOS host (one time). `security list-keychains -s` REPLACES the user's global keychain search list: always keep `login.keychain-db` in the list, or system daemons spam password prompts. macOS 27 locks keychains per securityd session, so GUI-keychain keys are unreachable over SSH; use a dedicated build keychain:
 
 ```bash
+security export -k login.keychain-db -t identities -f pkcs12 -P "$p" -o /tmp/identity.p12
+security create-keychain -p <build-pass> ~/Library/Keychains/baluard-build.keychain
+security import /tmp/identity.p12 -k ~/Library/Keychains/baluard-build.keychain -P "$p" -T /usr/bin/codesign
+security set-key-partition-list -S apple-tool:,apple:,apple-signing: -s -k <build-pass> ~/Library/Keychains/baluard-build.keychain
+security list-keychains -s ~/Library/Keychains/login.keychain-db ~/Library/Keychains/baluard-build.keychain-db
+rm /tmp/identity.p12
+```
+
+   macOS 27 requires the bare `apple:` partition entry; `apple-tool:,apple-signing:` alone gives `errSecInternalComponent` from SSH. Import the Apple WWDR intermediates (`AppleWWDRCAG3..6.cer` from apple.com/certificateauthority) into the build keychain, or imported identities show as untrusted. Every SSH session that signs unlocks first: `security unlock-keychain -p <build-pass> ~/Library/Keychains/baluard-build.keychain-db`.
+
+4. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `mobile/iosApp/Baluard.xcodeproj/project.pbxproj` (Info.plist reads `$(MARKETING_VERSION)` / `$(CURRENT_PROJECT_VERSION)`; `ITSAppUsesNonExemptEncryption=false` in `Baluard/Info.plist` answers export compliance for every build). Release Kotlin/Native needs `org.gradle.jvmargs=-Xmx8192M` in `mobile/gradle.properties`; 2048M OOMs the framework compile (`java.lang.OutOfMemoryError`). Then archive and export with `-allowProvisioningUpdates` and the App Store Connect API key:
+
+```bash
+security unlock-keychain -p <build-pass> ~/Library/Keychains/baluard-build.keychain-db
 xcodebuild -project mobile/iosApp/Baluard.xcodeproj \
   -scheme Baluard \
   -configuration Release \
   -destination 'generic/platform=iOS' \
   -archivePath build/Baluard.xcarchive \
+  -allowProvisioningUpdates \
+  -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_785T7JSXTB.p8 \
+  -authenticationKeyID 785T7JSXTB \
+  -authenticationKeyIssuerID 2789c7ff-0cd7-4179-9ca2-27e2d1e9bb2c \
+  OTHER_CODE_SIGN_FLAGS="--keychain=$HOME/Library/Keychains/baluard-build.keychain-db" \
   archive
 xcodebuild -exportArchive \
   -archivePath build/Baluard.xcarchive \
   -exportOptionsPlist mobile/iosApp/ExportOptions.plist \
-  -exportPath build/ios-export
+  -exportPath build/ios-export \
+  -allowProvisioningUpdates \
+  -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_785T7JSXTB.p8 \
+  -authenticationKeyID 785T7JSXTB \
+  -authenticationKeyIssuerID 2789c7ff-0cd7-4179-9ca2-27e2d1e9bb2c
 ```
 
-4. Upload the exported `.ipa` to TestFlight / App Store Connect (`xcrun altool --upload-app` or Transporter) using an App Store Connect API key.
-5. **App Store Review notes**: explain that Baluard is an offline-first, git-native password and passkey manager with no central server; include a demo vault password or note that reviewers can create a new vault in-app, enable Face ID / Touch ID in Settings, and test AutoFill + passkeys in Settings > Passwords > Password Options (`BaluardAutoFill`).
+   `-allowProvisioningUpdates` auto-creates profiles and, at export, the Apple Distribution certificate into the session's default keychain. `ExportOptions.plist` carries method `app-store-connect` with automatic signing.
+
+5. Upload from the Linux host with `asc` (rorkai/App-Store-Connect-CLI; `asc auth login --bypass-keychain` on Linux). Copy the exported `.ipa` to the Linux host. Upload it with `asc`, then set encryption compliance. A build with no encryption answer is "not assignable" to groups. The plist key in step 4 makes this a no-op from the second build on:
+
+```bash
+asc builds upload --app 6844615233 --ipa Baluard.ipa
+asc builds update --app 6844615233 --latest --uses-non-exempt-encryption=false
+```
+
+6. TestFlight distribution: the **Baluard Internal** internal group picks up every new build automatically. It was created once in the ASC web UI with `hasAccessToAllBuilds=true`. Internal testers need no invite, email, or review. The ASC API cannot create internal groups (`betaGroups.isInternalGroup` is read-only). Every API-created group is external. External builds sit behind Beta App Review before testers can install. Never attach builds to API-created groups for internal testing.
+
+7. **App Store Review notes**: explain that Baluard is an offline-first, git-native password and passkey manager with no central server; include a demo vault password or note that reviewers can create a new vault in-app, enable Face ID / Touch ID in Settings, and test AutoFill + passkeys in Settings > Passwords > Password Options (`BaluardAutoFill`).
 
 ## Known gaps
 
