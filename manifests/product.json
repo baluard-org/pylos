@@ -1,5 +1,5 @@
 {
-  "version": "1.2.4",
+  "version": "1.2.5",
   "files": {
     "AGENTS.md": "a62eaaa28be0ef205d9392f8b8c3d12f164931f8086f2300a73089a8b844e862",
     "LICENSE": "918ad0e72a204f6825ccfe5b95bab642f11ef24d6bcb9b89c9ce1ab72cd17ae4",
@@ -28,7 +28,7 @@
     "manifests/packages.example.json": "bfbc76474f1c1c83043389fdf7b89fbec7f6bc220e24968800df2ff2064f6fef",
     "manifests/parity.json": "0b32d9a9668dde2bf1f760b55d64806b514200285485c2ac43d2637bcb07ce73",
     "manifests/pylos.example.yaml": "bfa82eeee682962d69086699d5a7bfb10f7ce116a3d4a62d7cb709d864f16b17",
-    "manifests/rules.json": "9d847aa4f342b8929bead016a6a130c3d3b4ad2b27f8d02dbde5e949c6a6b773",
+    "manifests/rules.json": "57bc4b79348066ff7d07dfc4c2ce6c1f5b610a760cdfa96dd021a650123335bc",
     "manifests/vocabulary.json": "14a43eab2f78ffed5636b4f0249d7556cf4f53c43e31327ef63d3a6d0441a582",
     "packages/AGENTS.md": "8b72d1741b118fe1f282ab08f505a4b16ae0b998a742c3c4088b34b89f995d14",
     "packages/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -66,10 +66,6 @@
     "tickets/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "binary_sha256": {
-    "darwin-amd64": "2dceaecadb6440ff84e2d607f24ee6d751d568f02103e50fe9106f51f307ae93",
-    "darwin-arm64": "36fcec44a7e7d4e551e07b9d0af674c07819e007ca634325d9e28b88ea7c36cb",
-    "linux-amd64": "abc6600cb6a4031aedc9aa08049c570a1bff4f918d1e3f6d36e7d295aaa61a8d",
-    "linux-arm64": "14a867124a2ee054ee79af238e5f01666ab388e0aa5eca1a4e82212bf4cf1727",
-    "windows-amd64": "4076f2629f32f67117a885b2fd107db7fd21453cc9b6960e8ed71b054ebed175"
+    "linux-amd64": "bcb5eba8f712b5be1e50885d183e207b9439a14b6e743b328ba9f5d04ec84e0f"
   }
 }
