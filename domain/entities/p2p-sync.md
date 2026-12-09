@@ -29,6 +29,9 @@ Direct peer-to-peer vault synchronization over an encrypted endpoint, gated by t
 
 - Requires an active enrolled device in `meta/devices.json`.
 - Coordinates with Auto-Sync cycle lock.
+- The iroh node seed derives per (device, vault) pair; the NodeId never equals the roster signing pubkey.
+- Peer NodeIds publish only through the encrypted settings map, keyed by device UUID; each device writes its own entry, and revocation removes it with the roster delta.
+- A peer missing from the encrypted map is not enrolled and is refused.
 
 ## Avoid
 
