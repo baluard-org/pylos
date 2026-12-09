@@ -18,3 +18,7 @@ The code says what the app does and stays the source of truth for it. A decision
 - To reverse or change direction: write the new decision with `supersedes:` naming the old one, record the dropped approach in its Considered options, then delete the old file. Git keeps the history. Delete the predecessor in the same change that adds its successor; a deletion without a successor in the same change is flagged (`PYLON074`).
 - Delete any decision that no longer clears the bar: it must be hard to reverse, surprising without context, or the result of a real trade-off. A dead decision kept in the tree is a dead premise agents will cite against the code.
 - No archive folder: superseded decisions do not exist here. Search never serves a dead conclusion (`PYLON066`).
+
+## Open proposals
+
+- [Per-vault P2P NodeId derivation and encrypted-roster discovery](proposals/p2p-nodeid-discovery.md) - extends ADR 0122 with the P2P discovery design; runs behind the p2pUnlocked entitlement.
