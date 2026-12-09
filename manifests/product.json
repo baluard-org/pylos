@@ -1,5 +1,5 @@
 {
-  "version": "1.2.7",
+  "version": "1.2.8",
   "files": {
     "AGENTS.md": "52c5d2401b53b6c7aca5ae62504da331add232e011665301ee01255057db1666",
     "LICENSE": "918ad0e72a204f6825ccfe5b95bab642f11ef24d6bcb9b89c9ce1ab72cd17ae4",
@@ -9,7 +9,7 @@
     "conventions/AGENTS.md": "f050bcc5535ec4330dad30b7b2b71d2875925e35cde19638e7402bf5b0ef5831",
     "conventions/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "conventions/proposals/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "decisions/AGENTS.md": "4eca16ec2a47fc263fafb8132c62e30a267556d918f487e28921a48b994ab20c",
+    "decisions/AGENTS.md": "c86ea15750c5090fd485e2a886bcb8c40fe38e14091ad4f3fb00083822c09100",
     "decisions/proposals/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "domain/AGENTS.md": "181dc3d38d17a5000522a7643473c13fd65965e8fb815617ce0d0e654bfa1f6d",
     "domain/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -22,7 +22,7 @@
     "extensions/_examples/pylos-ext-php": "f59d8cfb8f2822eeb32265d81a99d049d678d42d8f473a9bc7216831e7e2b3b5",
     "extensions/_examples/pylos-ext-ruby": "e124e1f9989106d7caff16a8d61d0b78e38df0dc5ff843b7861b38b4fed262aa",
     "extensions/_examples/pylos-ext-rust": "59fa740ab55d0f108622f672b507ca04ca85d64cd140777707e5904ceb92e1ff",
-    "investigations/AGENTS.md": "c1cda41bd75b5c282206137c8acbffb95eaafc8b66466092baa69d78f91c582f",
+    "investigations/AGENTS.md": "aa910f32b794c9297b81b46166413bef96b5329dd918a2e76c58f2af47e6916f",
     "investigations/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "manifests/extensions.example.json": "503c68189c1951b3a46cb2bff0b1ce62cc672488184f78d691d09b3f66f68038",
     "manifests/packages.example.json": "bfbc76474f1c1c83043389fdf7b89fbec7f6bc220e24968800df2ff2064f6fef",
@@ -49,7 +49,7 @@
     "quirks/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "references/AGENTS.md": "387df91e5132485f15af557eaf0399ceb471f8a2afde438a3318ce8ea2f55f1c",
     "references/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "runbooks/AGENTS.md": "f2eb27ec47057c12c8651c4cb5e93e238b8056f737f8adbe9fb5e904d9cfcace",
+    "runbooks/AGENTS.md": "ea889f13f82596f3889a85e3edcb18f233f4b9a9cda9bf9c9e00642f9e021569",
     "runbooks/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "skills/AGENTS.md": "af57dc1d9a940932d47b5927beae5f1d27de1c890a5c5a42a6a78af3d42ff445",
     "templates/AGENTS.md": "a30b78665c28e0e1a72915a8e11958d30c4f815fe0e0dabcf352013aaf7d980b",
@@ -70,10 +70,10 @@
     "tickets/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "binary_sha256": {
-    "darwin-amd64": "8fffcf3cb60287c9da5cc5d77c85f3f6f9ef5553c4e77b16f0c1eed3c5651568",
-    "darwin-arm64": "058e9dc4b229b5fd909d1206d625588a88bf59b24041ec04cdd5b72c3b1d54a4",
-    "linux-amd64": "da616d7e9528fbae4709d88a3f676ba6ba8958b90ed719e98e09735bfbde0b29",
-    "linux-arm64": "5f587a3ecb69a7a62944614a4f1dba68bb5ce860bd336313920be5b2a4d727e3",
-    "windows-amd64": "4ad07d2564b987b748186c4e3a3a4eb63dff7dcd581c951e00d6a1d94203c4ac"
+    "darwin-amd64": "a139d3243b32dd23b9b4b9561e808073d72f3b3c745fb757ac02d0bd8ed30d2e",
+    "darwin-arm64": "406c3272bccfae4b8eb35a51c9c74963807c8dc722b37c8e4b1c32bdf939ff42",
+    "linux-amd64": "45d1f2ede4eac9e955bc039df86e6dcce3620b3ef7d9392c2e7dc2938fc04c2b",
+    "linux-arm64": "bca7675d4b2e93f3974c29343b54d7431d6fc184c8aff266ff97514c369defae",
+    "windows-amd64": "df5ef23a1505cff3510d19be2672104541fba7425c4e4314ea79ab023f211440"
   }
 }
