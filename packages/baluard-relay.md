@@ -33,7 +33,7 @@ Hosts the ADR 0114 tether rendezvous relay. Rooms are opaque two-party WebSocket
 
 ## Exposes (stable surface; safe to build on)
 
-- `RelayConfig` (listen, room caps, idle, TTL, trust_proxy) and `RelayConfig::new` defaults.
+- `RelayConfig` (listen, room caps, idle, pairing window, TTL, trust_proxy) and `RelayConfig::new` defaults. With `trust_proxy` set, the per-IP key is the LAST `X-Forwarded-For` entry. That entry was appended by the nearest trusted proxy, so a client cannot spoof it.
 - `serve(config, shutdown)` and `serve_on(listener, config, shutdown)` for callers that bind their own listener.
 - `RelayStats` counters: rooms, frames, rejects, closes.
 - `FRAME_CAP` (64 KiB) and the close-code policy constants.
@@ -46,10 +46,12 @@ Hosts the ADR 0114 tether rendezvous relay. Rooms are opaque two-party WebSocket
 
 - Path `/p/<rid base64url no-pad>`; a rid that is not exactly 16 bytes answers 404 before upgrade.
 - First connection creates the room; second joins; further connections close 1008.
-- Binary frames forward verbatim, both directions. Text closes 1002, frames over the cap close 1009.
-- Peer leave closes 1001; idle past 120 s closes 4001; room age past 24 h closes 4002.
-- Creator leave before a join removes the room at once. A probed rid cannot be claimed after its creator drops.
-- Protocol pings count as liveness; the tether keepalive is 25 s.
+- Binary frames forward verbatim, both directions. Text closes 1002. Over-cap input is rejected at the WebSocket decoder boundary, never buffered.
+- Peer leave closes 1001; idle past 120 s closes 4001; room age past 24 h closes 4002. A creator-only room expires after the 120 s pairing window regardless of traffic, and frees its per-IP slot.
+- Rooms carry a generation id. Teardown passes its own generation. A stale party or stale watchdog never removes a fresh room that reused the rid. An orphan party exits on its next frame.
+- A reader that stops draining its socket has its room torn down (backpressure counter), never a frozen shared table.
+- Protocol pings count as liveness inside a joined room; the tether keepalive is 25 s.
+- serve_on flips a shutdown watch. Party loops and watchdogs exit promptly, so hosts (CLI, desktop) stop live sessions with the toggle.
 
 ## Consumers
 
