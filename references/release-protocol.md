@@ -22,15 +22,15 @@ This page is the shared spine of a Baluard release: the steps every platform sha
 | [release-ios.md](pylos://runbooks/release-ios.md) | TestFlight `.ipa` (macOS archive); Linux xtool validation IPA | `ios-xcframework`, `ios-bindings` |
 | [release-desktop.md](pylos://runbooks/release-desktop.md) | deb, rpm, AppImage, setup exe, portable zip, macOS zip, update channels | `desktop-build`, `desktop-windows`, `release-stage`, `updates-publish`, `release-publish` |
 | [release-extensions.md](pylos://runbooks/release-extensions.md) | Chrome Web Store and AMO submissions | `ext-package`, `ext-submit`, `ext-verdicts` |
-| [release-cli.md](pylos://runbooks/release-cli.md) | `Baluard-cli-amd64.tar.gz` GitHub asset | `build-release`, `release` |
+| [release-cli.md](pylos://runbooks/release-cli.md) | `Baluard-cli-amd64.zip` GitHub asset | `build-release`, `release` |
 
 ## Variants map
 
 | Variant | Distribution channel |
 |---|---|
-| Core, daemon, CLI (Rust workspace) | Inside every desktop package; standalone `tar.gz` via `just release` |
+| Core, daemon, CLI (Rust workspace) | Inside every desktop package; standalone zip archive via `just release` |
 | Desktop Linux | apt and dnf repositories at `packages.baluard.app`, GitHub Releases |
-| Desktop macOS | GitHub Releases; ad-hoc signed, not notarized (Developer ID and notarization are a known gap) |
+| Desktop macOS | GitHub Releases; Developer ID signed, notarized, stapled on the Linux host |
 | Desktop Windows | GitHub Releases; cross-built on Linux with cargo-xwin; MSI stays Windows-only |
 | Browser extensions | Chrome Web Store and AMO, store-managed auto-update |
 | Native messaging host | Inside the deb and rpm with system-wide manifests; dev installs use `just install-nmh-manifest` |
@@ -103,7 +103,7 @@ Stage order, fail-fast (any failure stops the pipeline):
 1. `dist-collect`: copies the four desktop bundles into `./dist` and removes the previous release's loose files, refusing to delete anything when a bundle is missing (the build legs never write `dist/` themselves).
 2. `ext-package`: rebuilds both extension dists, refuses drift against the committed dists, writes the store zips.
 3. `fdroid-stage`: verifies the APK (application ID, signing certificate, `versionName`), signs it into `repo-out/fdroid/repo`, regenerates the F-Droid indexes.
-4. `release-sign`: minisign sidecars plus signed `SHA256SUMS` over `./dist` (covers `.AppImage`, `.deb`, `.rpm`, `.tar.gz`, `.zip`), refusing any file whose version differs from the workspace version.
+4. `release-sign`: minisign sidecars plus signed `SHA256SUMS` over `./dist` (covers `.AppImage`, `.deb`, `.rpm`, `.zip`), refusing any file whose version differs from the workspace version.
 5. `repo-stage`: builds the apt, dnf, and Arch (pacman) trees into `repo-out` (GPG-signed metadata; already-signed RPMs are not signed twice; package history persists in `~/.baluard/linux-repo-history/`). The Arch leg rebuilds the pacman database from scratch and refreshes `aur/` for the AUR submission.
 6. `repo-sync`: publishes `repo-out` to the package site checkout `../baluard-packages` (`baluard-org/baluard-packages`; `packages.baluard.app` serves it as a custom domain), removing stale generated files and leaving author-owned files untouched.
 

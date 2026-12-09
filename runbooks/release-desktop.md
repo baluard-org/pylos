@@ -6,7 +6,7 @@ created: 2026-12-09
 updated: 2026-12-09
 owners:
   - Esteban
-artifact: "deb, rpm, AppImage, NSIS setup.exe, portable zip, non-notarized macOS zip, NMH manifests; desktop updater channel manifests"
+artifact: "deb, rpm, AppImage, NSIS setup.exe, portable zip, Developer ID signed notarized macOS zip, NMH manifests; desktop updater channel manifests"
 components:
   - baluard
 description: "Builds the three desktop legs and serves the packages, the GitHub upload set, and the desktop update channels."
@@ -40,7 +40,7 @@ contract:
 
 ## Overview
 
-Ships the desktop surfaces: Linux (`.deb`, `.rpm`, `.AppImage`), Windows (NSIS `setup.exe` + portable zip), and macOS (`.app` zip, ad-hoc signed). It also ships the native-messaging host manifests and serves the desktop updater channels. Distribution: GitHub Releases with stable asset names, apt/dnf repositories at `packages.baluard.app`, and the in-app updater against the `updates-stable` channel. Run after the shared spine steps ([release-protocol.md](pylos://references/release-protocol.md)): preflight, version bump, changelog.
+Ships the desktop surfaces: Linux (`.deb`, `.rpm`, `.AppImage`), Windows (NSIS `setup.exe` + portable zip), and macOS (`.app` zip, Developer ID signed and notarized). It also ships the native-messaging host manifests and serves the desktop updater channels. Distribution: GitHub Releases with stable asset names, apt/dnf repositories at `packages.baluard.app`, and the in-app updater against the `updates-stable` channel. Run after the shared spine steps ([release-protocol.md](pylos://references/release-protocol.md)): preflight, version bump, changelog.
 
 ## Preconditions
 
@@ -56,7 +56,7 @@ Check libgit2-sys releases before each release (`just dep-freshness`): Linux bin
 
 ## Steps
 
-1. Launch the three build legs: `just build-linux`, `just build-windows`, `just build-macos`. Each wrapper owns `/tmp/leg-<leg>.{log,rc}` and asserts its secrets first; poll with `just legs-status`. The Linux leg produces deb/rpm/AppImage plus the CLI tar.gz; the macOS leg runs `scripts/build-macos-aarch64-deliverable.sh` under cargo-zigbuild. Rerun the macOS leg alone after the other legs settle when they raced (see Traps).
+1. Launch the three build legs: `just build-linux`, `just build-windows`, `just build-macos`. Each wrapper owns `/tmp/leg-<leg>.{log,rc}` and asserts its secrets first; poll with `just legs-status`. The Linux leg produces deb/rpm/AppImage plus the CLI zip. The macOS leg runs `scripts/build-macos-aarch64-deliverable.sh` under cargo-zigbuild. It signs Developer ID, notarizes, staples, then writes the release zip and the stapled updater payload. Rerun the macOS leg alone after the other legs settle when they raced (see Traps).
 2. Refresh the WebView2 pin when a new version exists: `just wv2-refresh --check`, then apply. The apply path refuses a version move whose bytes match the old hash.
 3. Post-leg checks: `just release-post-checks <version>`. Gate: `just release-post-checks`.
 4. Package smoke: `just smoke-pkg deb` with the artifact PATH (deb container), and the rpm equivalent on fedora:43. Gate: `just smoke-pkg`.
@@ -93,7 +93,7 @@ Check libgit2-sys releases before each release (`just dep-freshness`): Linux bin
 
 ## Known gaps
 
-- macOS: ad-hoc signing only; no Developer ID certificate or notarization. Gatekeeper strips the quarantine xattr before first launch.
+- macOS signing runs on the Linux release host via rcodesign. The Developer ID p12 and ASC API key live in `~/Dev/Sign-Keys-Certs/baluard/`. Notary polling tolerates the flapping IPv6 route to Apple. Gatekeeper opens the notarized download without a warning.
 - Windows: no MSI (WiX is Windows-only); no Authenticode, so SmartScreen warns. Clean machines need `VC_redist.x64.exe` first; release notes carry this.
 - The Windows installer was verified interactively on the smoke VM. A non-interactive start exits 123 before any UI. That is a launch-context artifact, not an installer bug.
 
