@@ -12,13 +12,13 @@ tags: [reference, dev]
 
 # Google Play runbook
 
-Baluard ships to Google Play as a free listing with an in-app subscription (ADR 0102). This runbook records the console setup that already happened, the rules that burned us once, and the per-release flow. The F-Droid repository runbook is [fdroid-repository.md](pylos://references/fdroid-repository.md); the subscription decision is [ADR 0102](pylos://decisions/ADR0102-store-sync-subscription.md).
+Baluard ships to Google Play as a free listing with an in-app subscription (ADR 0121). This runbook records the console setup that already happened, the rules that burned us once, and the per-release flow. The F-Droid repository runbook is [fdroid-repository.md](pylos://references/fdroid-repository.md); the subscription decision is [ADR 0121](pylos://decisions/ADR0121-supporter-subscription-free-totp.md).
 
 ## App identity
 
 - Package: `app.baluard.mobile`. Developer account: `baluardorg@gmail.com` (developer id 6959677981119303519, personal account).
 - Console: play.google.com/console, app card "Baluard". Until the first production review passes, testers see the temporary name `app.baluard.mobile (unreviewed)`.
-- The upload vehicle is an AAB; Play accepts AAB only for new apps. `just android-apk-release` emits both artifacts from the flavor split (ADR 0102): the F-Droid APK (ungated) at `mobile/androidApp/build/outputs/apk/fdroid/release/androidApp-fdroid-release.apk` and the AAB (for Play) at `mobile/androidApp/build/outputs/bundle/playRelease/androidApp-play-release.aab`.
+- The upload vehicle is an AAB; Play accepts AAB only for new apps. `just android-apk-release` emits both artifacts from the flavor split (ADR 0121): the F-Droid APK (ungated) at `mobile/androidApp/build/outputs/apk/fdroid/release/androidApp-fdroid-release.apk` and the AAB (for Play) at `mobile/androidApp/build/outputs/bundle/playRelease/androidApp-play-release.aab`.
 
 ## Signing
 
@@ -55,7 +55,7 @@ Never bump the Play version ahead of F-Droid for the same `versionName`: a Play 
 - Google Payments merchant profile: business name Baluard Org, website baluard.app, what you sell Computer Software, support email support@baluard.app, statement name Baluard.
 - Store listing kit lives in `assets/store/play/`: `app-icon-512.png`, `feature-graphic-1024x500.png`, `phone/`, `tablet-7/`, `tablet-10/`, and `desktop/` screenshots. Listing copy was drafted in esteban-voice: title "Baluard Password Manager", short description "Passwords, passkeys and TOTP on your device. No accounts, no servers.", full description grounded in the privacy page with honest beta status.
 
-## Monetization (ADR 0102)
+## Monetization (ADR 0121)
 
 - The listing must be FREE. Google forbids converting a free app to paid, and paid apps cannot carry in-app products, so the subscription model requires the free listing. Keep it free permanently.
 - Subscription product (create it only once the billing build exists on a test track): product ID `baluard_supporter_yearly`, one base plan, 1 year auto-renew at 9.99 USD, plus a 14-day free-trial offer. Google runs the trial clock; the app only checks entitlement.
