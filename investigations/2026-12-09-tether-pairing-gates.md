@@ -57,9 +57,16 @@ The gate existed because the certified design rests on properties no earlier spi
 
 ## Resolution
 
-The XN harness and QR codec gates are discharged by `da3ecf6c`. Two gates stay open and keep this investigation active:
+The XN harness and QR codec gates are discharged by `da3ecf6c`. The MITM-grind gate joined the ceremony state machine and is discharged by `23ae533e` plus the review rounds `5654a7bd`, `86ce5900`, and `d761d3bd`:
+
+- The e2e drives a full pairing to committed pins and a sealed NK round-trip.
+- The grind harness runs full fake-responder ceremonies under a stolen secret and extension key. None matches the honest SAS. A small-modulus positive control proves the harness bites.
+- Non-empty handshake payloads are LengthViolation burns on msg1, msg2, and msg3 each, so the zero-length rule closes the payload-grind shortcut.
+
+A four-pass adversarial review (session `bb639ab7`) returned CERTIFIED on `d761d3bd`: 56 lib and 20 e2e tests green, clippy clean. The certified note's Limits model held: each grind candidate costs a full X25519 key generation plus the ee and se evaluations.
+
+One gate stays open and keeps this investigation active:
 
 - The screen-scan test: render the max-shaped payload as a QR on a real screen and scan it back. It joins the extension build.
-- The end-to-end MITM-grind test: an attacker holding the QR secret and the extension key must fail to match the SAS. It joins the ceremony state machine.
 
 One note recorded for the design record: the pairing note states a secretless initiator can complete a Noise transport with the extension. Under XN with the secret in the prologue this is conservative rather than exact. The secretless initiator fails the msg2 tag check (see the `wrong_secret_fails_the_msg2_tag` test), because it cannot hash the extension's prologue. The claim errs in the safe direction, and the note's threat analysis is unaffected.
