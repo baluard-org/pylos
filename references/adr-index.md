@@ -135,4 +135,4 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0118](pylos://decisions/ADR0118-browser-standalone-git-mode.md) | Browser Extension Standalone Git Mode (read-only WASM + provider APIs for borrowed PCs) |
 | [0119](pylos://decisions/ADR0119-standalone-ephemeral-access-requests.md) | Standalone Ephemeral Access Requests over the Side-Channel Message Bus |
 | [0120](pylos://decisions/ADR0120-device-enrollment-over-message-bus.md) | Persistent Device Enrollment over the Side-Channel Message Bus |
-| [0121](pylos://decisions/ADR0121-supporter-subscription-free-totp.md) | Baluard Supporter Subscription with Free TOTP |
+| [0122](pylos://decisions/ADR0122-supporter-auto-sync-p2p-sharing.md) | Baluard Supporter Gates Auto Sync, P2P, and Sharing |

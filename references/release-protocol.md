@@ -3,7 +3,7 @@ title: "Release protocol"
 type: reference
 status: active
 created: 2026-11-01
-updated: 2026-12-07
+updated: 2026-12-09
 owners:
   - Esteban
 description: "Migrated from baluard/docs/dev/release-protocol.md."
@@ -26,7 +26,7 @@ One runbook for shipping a Baluard release across every variant. All commands ru
 | Browser extension (Firefox) | `dist/baluard-extension-<version>-firefox.zip` | Firefox AMO, gecko ID `baluard@actitud.xyz` |
 | Native messaging host | `baluard-nmh` + four host manifests | Shipped inside the deb and rpm with system-wide manifests (see below); dev installs use `just install-nmh-manifest` |
 | Mobile Android | Release APK | GitHub Releases and the F-Droid repository at `https://packages.baluard.app/fdroid/repo/` |
-| Mobile iOS | Signed `.ipa` (`Baluard.app` + `BaluardAutoFill.appex`) | App Store Connect / TestFlight (manual macOS Xcode archive; see below) |
+| Mobile iOS | Signed `.ipa` (`Baluard.app` + `BaluardAutoFill.appex`) | App Store Connect / TestFlight (macOS Xcode archive; see below). Linux xtool builds carry dev-signed validation IPAs only |
 
 ## Version bump
 
@@ -213,6 +213,10 @@ The desktop confirm-first flow: the Rust command surface (`desktop/src-tauri/src
 
 ## Mobile iOS (TestFlight & App Store Connect)
 
+Two flows exist. Distribution stays on the macOS archive below. Linux builds with xtool produce dev-signed validation IPAs for device installs, not release artifacts.
+
+### Distribution (macOS archive)
+
 iOS builds run on a macOS host with Xcode and the Rust Apple targets (`aarch64-apple-ios`, `aarch64-apple-ios-sim`, `x86_64-apple-ios`).
 
 1. Build the Rust static XCFramework and Swift UniFFI bindings: `just ios-xcframework` (outputs `mobile/iosApp/Frameworks/BaluardCore.xcframework` and `mobile/iosApp/BaluardCore/Generated/BaluardCore.swift`).
@@ -267,6 +271,38 @@ asc builds update --app 6844615233 --latest --uses-non-exempt-encryption=false
 6. TestFlight distribution: the **Baluard Internal** internal group picks up every new build automatically. It was created once in the ASC web UI with `hasAccessToAllBuilds=true`. Internal testers need no invite, email, or review. The ASC API cannot create internal groups (`betaGroups.isInternalGroup` is read-only). Every API-created group is external. External builds sit behind Beta App Review before testers can install. Never attach builds to API-created groups for internal testing.
 
 7. **App Store Review notes**: explain that Baluard is an offline-first, git-native password and passkey manager with no central server; include a demo vault password or note that reviewers can create a new vault in-app, enable Face ID / Touch ID in Settings, and test AutoFill + passkeys in Settings > Passwords > Password Options (`BaluardAutoFill`).
+
+### Linux development and validation builds (xtool)
+
+First proven on 0.17.4 (2026-12-08). xtool is xtool-org/xtool, version 2.0.0-beta or later. The beta is required: stable xtool builds SwiftPM packages only, never Xcode projects.
+
+One-time machine state (ATTD-Zenless):
+
+| Tool | Location | Notes |
+|---|---|---|
+| xtool beta | `~/Apps/xtool` (AppImage), wrapper `~/.local/bin/xtool` | The wrapper exports `LD_LIBRARY_PATH=$HOME/Apps/xtool/usr/lib`; the AppImage binary dies without its bundled Swift libs. Update by downloading the new AppImage from GitHub releases (tags carry no `v` prefix) and re-extracting |
+| Swift toolchain | `~/Apps/swift` (swift.org 6.4, fedora41 tarball) | Put `~/Apps/swift/bin` on `PATH` for xtool builds; it also provides `llvm-ar` and `llvm-ranlib` |
+| Darwin SDK | `~/.config/xtool/darwin.xtoolsdk` | Build on the Mac from its Xcode.app: `xtool sdk build /Applications/Xcode.app <out-dir> --arch x86_64`, then `xtool sdk install <path>` here (~3.4 GB). Linux `xtool setup` needs an Xcode.xip behind an Apple ID login; the Mac path needs none |
+| SweetPad actool | `~/Apps/sweetpad-src` (rust build of sweetpad-dev/sweetpad) | Symlink the binary as `actool` and `ibtool` into `mobile/iosApp/`. Apple ships no Linux actool; without it the asset-catalog build phase fails. The symlinks are machine-local and gitignored |
+| Apple auth | `xtool auth login`, mode 0 | ASC API key (Key ID `785T7JSXTB`); keys live outside the repo |
+
+Build flow on Linux:
+
+1. Rust staticlib: run `cargo rustc -p baluard-uniffi --release --crate-type staticlib --no-default-features --target aarch64-apple-ios`. Set these env vars: `SDKROOT` at the `iPhoneOS.sdk` inside the xtoolsdk; `RUSTC=$(rustup which rustc)`; target-scoped `CC_aarch64_apple_ios` (a clang wrapper with `-target arm64-apple-ios17.0 -isysroot <sdk>`), `AR_aarch64_apple_ios=llvm-ar`, and `RANLIB_aarch64_apple_ios=llvm-ranlib`.
+2. Assemble `mobile/iosApp/Frameworks/BaluardCore.xcframework` by hand (`xcodebuild -create-xcframework` is macOS-only). Content: `ios-arm64/libbaluard_uniffi.a`, `ios-arm64/Headers/{module.modulemap,BaluardCoreFFI.h}`, and an `Info.plist`. The plist carries `CFBundlePackageType=XFWK`, `XCFrameworkFormatVersion=1.0`, and one `AvailableLibraries` entry (`HeadersPath: Headers`, `LibraryIdentifier: ios-arm64`, `LibraryPath: libbaluard_uniffi.a`, `SupportedArchitectures: [arm64]`, `SupportedPlatform: ios`).
+3. Swift bindings: `mobile/scripts/regen-bindings.sh --swift` (runs on Linux; writes `iosApp/BaluardCore/Generated/`).
+4. Kotlin framework: Kotlin/Native HostManager enables Apple-target binaries on macOS hosts only. Linux compiles klibs but cannot link the Mach-O framework. Run `./gradlew :shared:linkReleaseFrameworkIosArm64` once on the Mac; a throwaway copy with the `androidLibrary` plugin stripped needs no Android SDK (JDK 17). Rsync `BaluardShared.framework` to `mobile/shared/build/xcode-frameworks/Release/iphoneos27.2/`, which matches the project's `FRAMEWORK_SEARCH_PATHS`. On Linux a host-guarded shim task in `shared/build.gradle.kts` satisfies the Xcode script phase and syncs Compose resources.
+5. Build the app: `cd mobile/iosApp && PATH="$HOME/Apps/swift/bin:$PATH" xtool dev build --configuration release`. Output: `xtool/Baluard.app` with the autofill appex, `Assets.car` (SweetPad actool), and Compose resources. First run writes `xtool.yml` and pulls the SDK pieces; later builds are incremental.
+6. Dev-signed IPA: `xtool dev build --configuration release --ipa --sign`. Limits: xtool mints its own `IOS_APP_DEVELOPMENT` profiles with the bundle IDs rewritten to `XTL-<issuer>.app.baluard.mobile`; `get-task-allow=true`; no App Group or autofill entitlements. This IPA is for direct device installs only. Distribution signing (App Store profile, real bundle IDs, full entitlements) and the ASC upload stay on the macOS archive flow above.
+
+Traps recorded while proving this flow:
+
+- Homebrew rust shadows the rustup proxy on this host. Export `RUSTC=$(rustup which rustc)` or the build fails with "target may not be installed" despite a correct `rustup target add`.
+- OpenSSL `make install_dev` calls `$(RANLIB)` with no operation flag. `llvm-ar` rejects that form; only `llvm-ranlib` works.
+- The Mac's `xtool.app.zip` launches a GUI over SSH and never prints `--version`. The CLI on macOS comes from the brew cask `xtool-org/tap/xtool@beta`, which links the same binary as a CLI.
+- SwiftBuild swallows shell-script-phase stdout. Debug script phases by writing diagnostics to a file, never by echoing.
+- The shim task must check `tasks.findByName(...)` before registering. Without an Xcode environment (plain Android builds) KGP registers a placeholder task under the same name. An unconditional `tasks.register` then breaks every Android build with "task with that name already exists".
+- `xtool sdk build` accepts `Xcode.app` or `Xcode.xip` and cross-targets the Linux host with `--arch`. The SDK version follows the Mac's Xcode (27.2 here); the Swift 6.4 toolchain pairs fine.
 
 ## Known gaps
 

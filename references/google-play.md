@@ -12,13 +12,13 @@ tags: [reference, dev]
 
 # Google Play runbook
 
-Baluard ships to Google Play as a free listing with an in-app subscription (ADR 0121). This runbook records the console setup that already happened, the rules that burned us once, and the per-release flow. The F-Droid repository runbook is [fdroid-repository.md](pylos://references/fdroid-repository.md); the subscription decision is [ADR 0121](pylos://decisions/ADR0121-supporter-subscription-free-totp.md).
+Baluard ships to Google Play as a free listing with an in-app subscription (ADR 0122). This runbook records the console setup that already happened, the rules that burned us once, and the per-release flow. The F-Droid repository runbook is [fdroid-repository.md](pylos://references/fdroid-repository.md); the subscription decision is [ADR 0122](pylos://decisions/ADR0122-supporter-auto-sync-p2p-sharing.md).
 
 ## App identity
 
 - Package: `app.baluard.mobile`. Developer account: `baluardorg@gmail.com` (developer id 6959677981119303519, personal account).
 - Console: play.google.com/console, app card "Baluard". Until the first production review passes, testers see the temporary name `app.baluard.mobile (unreviewed)`.
-- The upload vehicle is an AAB; Play accepts AAB only for new apps. `just android-apk-release` emits both artifacts from the flavor split (ADR 0121): the F-Droid APK (ungated) at `mobile/androidApp/build/outputs/apk/fdroid/release/androidApp-fdroid-release.apk` and the AAB (for Play) at `mobile/androidApp/build/outputs/bundle/playRelease/androidApp-play-release.aab`.
+- The upload vehicle is an AAB; Play accepts AAB only for new apps. `just android-apk-release` emits both artifacts from the flavor split (ADR 0122): the F-Droid APK (ungated) at `mobile/androidApp/build/outputs/apk/fdroid/release/androidApp-fdroid-release.apk` and the AAB (for Play) at `mobile/androidApp/build/outputs/bundle/playRelease/androidApp-play-release.aab`.
 
 ## Signing
 
@@ -43,7 +43,7 @@ Never bump the Play version ahead of F-Droid for the same `versionName`: a Play 
 - Testers install through the opt-in link on each track's Testers tab. Internal testers install paid apps free. Open and closed testers must purchase a paid app or redeem a paid-app promo code. In-app purchases and subscriptions have separate license-testing rules below.
 - Test-track subscriptions run on Google's accelerated clock, and the console never warns you about it (developer.android.com/google/play/billing/test has the table): a 1-year base plan renews every 30 minutes, a free trial is always 3 minutes regardless of its configured length, grace is 5 minutes, and account hold 10. The purchase sheet therefore reads like "CLP 9,900 / 30 min" and "3 minute free trial" even though the real product is 9.99 USD/year with a 14-day trial. Nothing is misconfigured, and production shows the true durations.
 - A test subscription renews at most SIX times, then ends (free-trial and introductory periods do not count toward the cap). A yearly-plan tester therefore holds a license for roughly 3.5 hours per purchase, then the gate locks until they resubscribe. Resubscribing re-arms the full cycle; Play Billing Lab lets a license tester re-test the trial offer unlimited times and jump the subscription into grace or account hold with one click.
-- Users incur REAL charges for test-track purchases unless the account is on the License testing list (Manage account > Play apps settings > Monetization settings > License testing). Every closed-track tester email must also be on that list, or a tester subscribing to the Baluard Fellowship subscription pays the real 9.99 USD. License testers pay nothing: purchases use Google's test payment instrument, and renewals are free.
+- Users incur REAL charges for test-track purchases unless the account is on the License testing list (Manage account > Play apps settings > Monetization settings > License testing). Every closed-track tester email must also be on that list, or a tester subscribing to Baluard Supporter pays the real 9.99 USD. License testers pay nothing: purchases use Google's test payment instrument, and renewals are free.
 - Test purchase email volume is bounded by the renewal cap: one initial receipt, up to six renewal notices, then it stops by itself unless the tester subscribes again. The only developer-side email the docs promise is the unacknowledged-purchase cancellation notice, which cannot fire because the app acknowledges purchases immediately (ADR 0102 billing contract).
 - Release naming convention in the forms: `0.1.9 (1009)` style, version visible to testers. Tester-facing release notes: what changed, what to try, report to support@baluard.app, end with "Thanks for testing."
 - The purchase cycle was verified live in two passes (2026-11-08): the first ran on the 0.1.11 (1011) test-track build, which predates the entitlement service URL and so exercised only client-side verification; the second ran on the real 0.2.0 (2000) play build after it was uploaded to the internal and closed tracks - subscribe, server-side verification through the entitlement service, trial lapse locking the gates, and resubscribe unlocking all confirmed working.
@@ -55,11 +55,11 @@ Never bump the Play version ahead of F-Droid for the same `versionName`: a Play 
 - Google Payments merchant profile: business name Baluard Org, website baluard.app, what you sell Computer Software, support email support@baluard.app, statement name Baluard.
 - Store listing kit lives in `assets/store/play/`: `app-icon-512.png`, `feature-graphic-1024x500.png`, `phone/`, `tablet-7/`, `tablet-10/`, and `desktop/` screenshots. Listing copy was drafted in esteban-voice: title "Baluard Password Manager", short description "Passwords, passkeys and TOTP on your device. No accounts, no servers.", full description grounded in the privacy page with honest beta status.
 
-## Monetization (ADR 0121)
+## Monetization (ADR 0122)
 
 - The listing must be FREE. Google forbids converting a free app to paid, and paid apps cannot carry in-app products, so the subscription model requires the free listing. Keep it free permanently.
 - Subscription product (create it only once the billing build exists on a test track): product ID `baluard_supporter_yearly`, one base plan, 1 year auto-renew at 9.99 USD, plus a 14-day free-trial offer. Google runs the trial clock; the app only checks entitlement.
-- The gated surfaces on the store build are sync, sharing, and TOTP code generation. The F-Droid APK is a separate ungated build (the flavor split carries no Google billing library, which F-Droid policy forbids). Desktop stays free.
+- The gated surfaces on the store build are automatic background sync, P2P device sync, and shared vaults (manual git sync and TOTP code generation are free). The F-Droid APK is a separate ungated build (the flavor split carries no Google billing library, which F-Droid policy forbids). Desktop stays free.
 - Add tester emails as license testers so purchases are free during testing.
 - Play builds evaluate purchase tokens locally on device through Google Play Billing (`queryPurchasesAsync`, with no remote verification server). ADR 0103 (the optional Cloud Run verifier in `services/entitlements`) is superseded.
 - Invited testers can instead install the signature-verified `app.baluard.mobile.fellowship` companion from `mobile/fellowship`. It unlocks only while installed and provides an offline fallback; Play acknowledgment continues for paid users. Settings displays the supporter status card only when the Fellowship companion is installed (`EntitlementPhase.Fellowship`). ADR 0104 records the trust model.
@@ -86,7 +86,7 @@ Never bump the Play version ahead of F-Droid for the same `versionName`: a Play 
 
 ## Store listing disclosure
 
-- The full description must disclose the subscription in plain terms: sync, authenticator codes, and shared-vault member management are part of the Baluard Fellowship subscription (9.99 USD per year, auto-renewing, with a 14-day free trial through Google Play); the vault always stays on the device and nothing locks existing data.
+- The full description must disclose the subscription in plain terms: vault sync and shared vaults are part of the Baluard Supporter subscription (9.99 USD per year, auto-renewing, with a 14-day free trial through Google Play); passwords, passkeys, and TOTP verification codes stay free, and the vault always stays on the device.
 - Add the free-elsewhere line to defuse the GPL tension: the same app is available free on F-Droid.
 - Google's subscription policy also requires the price, term, and trial to be visible before purchase — the Google Play purchase sheet carries those, so the app copy only needs the plain-language disclosure.
 
