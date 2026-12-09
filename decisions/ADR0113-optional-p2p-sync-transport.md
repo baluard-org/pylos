@@ -3,7 +3,7 @@ title: "ADR 0113. Optional P2P Sync Transport Across Desktop, Mobile, and CLI"
 type: decision
 status: accepted
 created: 2026-11-18
-updated: 2026-12-07
+updated: 2026-12-09
 owners:
   - Esteban
 date: 2026-11-18
@@ -38,3 +38,4 @@ Some users want direct device-to-device sync without any third-party storage pro
 - Devices already enrolled in a Baluard vault reuse their existing cryptographic identity and revocation rules.
 - Mobile background OS limits mean two mobile-only devices must be open at the same time to sync unless a desktop/CLI daemon or a Git/folder remote is also present.
 - Pure P2P mode carries a clear "no off-device recovery" trade-off unless paired with a Git remote, folder sync, or encrypted backup (ADR 0099).
+- Relay and discovery metadata: the default `iroh` relay map is operated by n0, and DNS plus pkarr discovery publish reachability for device NodeIds. With P2P sync enabled, these third-party services see NodeIds, IP addresses, connection timing, and traffic sizes. Vault data stays end-to-end encrypted at the transport, and no Baluard-operated server appears in the path. The security white paper and the privacy page disclose this metadata holder.

@@ -3,7 +3,7 @@ title: "ADR 0114. Browser Extension Tethered to the Mobile App"
 type: decision
 status: accepted
 created: 2026-11-20
-updated: 2026-12-07
+updated: 2026-12-09
 owners:
   - Esteban
 date: 2026-11-20
@@ -54,7 +54,7 @@ The design exploration (2026-11-14/20) resolved all five spikes favorably: non-e
 
 ## Reconciliation with ADR 0113
 
-ADR 0113 commits mobile to foreground-only P2P sync, and ADR 0114 reverses that for one component only: the tether bridge runs as a foreground service while the user has browser access enabled, and the FGS must not start or keep the iroh node alive (bridge-only, enforced in the service implementation). The two transports do not merge: iroh (0113) carries vault sync between enrolled vault devices, authenticated against enrolled device public keys in the git-synced device history; the tether relay (0114) carries request/response unlock traffic between a browser and one phone, where the browser device credential is NOT a vault-enrolled device and its revocation is phone-local, not part of the git device history. An application-layer envelope is required because MV3 service workers cannot run QUIC. Two relays exist for two different protocol families; consolidation is rejected until an iroh-compatible browser transport exists. ADR 0114 is Accepted; ADR 0113 is Proposed. The two decisions do not depend on each other: the tether FGS must not start the iroh node (decision 7), and 0113 stays free to change its transport without reopening this ADR.
+ADR 0113 commits mobile to foreground-only P2P sync, and ADR 0114 reverses that for one component only: the tether bridge runs as a foreground service while the user has browser access enabled, and the FGS must not start or keep the iroh node alive (bridge-only, enforced in the service implementation). The two transports do not merge: iroh (0113) carries vault sync between enrolled vault devices, authenticated against enrolled device public keys in the git-synced device history; the tether relay (0114) carries request/response unlock traffic between a browser and one phone, where the browser device credential is NOT a vault-enrolled device and its revocation is phone-local, not part of the git device history. An application-layer envelope is required because MV3 service workers cannot run QUIC. Two relays exist for two different protocol families; consolidation is rejected until an iroh-compatible browser transport exists. ADR 0114 is Accepted; ADR 0113 is Proposed. ADR 0113 reached Accepted on 2026-12-07; the reconciliation stands. The two decisions do not depend on each other: the tether FGS must not start the iroh node (decision 7), and 0113 stays free to change its transport without reopening this ADR.
 
 ## Consequences
 
