@@ -136,3 +136,4 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0119](pylos://decisions/ADR0119-standalone-ephemeral-access-requests.md) | Standalone Ephemeral Access Requests over the Side-Channel Message Bus |
 | [0120](pylos://decisions/ADR0120-device-enrollment-over-message-bus.md) | Persistent Device Enrollment over the Side-Channel Message Bus |
 | [0122](pylos://decisions/ADR0122-supporter-auto-sync-p2p-sharing.md) | Baluard Supporter Gates Auto Sync, P2P, and Sharing |
+| [0123](pylos://decisions/ADR0123-per-vault-p2p-nodeid-discovery.md) | Per-vault P2P NodeId derivation and encrypted-roster discovery |
