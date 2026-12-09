@@ -43,3 +43,5 @@ Store listings on Google Play and App Store Connect describe manual git sync, TO
 
 - Keep all git sync gated (ADR 0121 shape). Dropped: manual sync to a user's own git repository is core to Baluard's promise.
 - Gate TOTP code generation (ADR 0102 shape). Dropped: verification codes are table stakes in password managers.
+
+The P2P discovery design extends this decision: [Per-vault P2P NodeId derivation and encrypted-roster discovery](pylos://decisions/proposals/p2p-nodeid-discovery.md).
