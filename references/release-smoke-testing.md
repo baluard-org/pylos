@@ -152,4 +152,4 @@ TPM/NVRAM state lives outside the qcow2 and is shared; that is fine because the 
 
 - Desktop runner behavior, sidecar staging, daemon-kill warning: header of `e2e/desktop/run-e2e-desktop.sh`.
 - Maestro transport rules and flow-authoring checklist: `mobile/AGENTS.md`.
-- Release flow and packaging: `docs/dev/release-protocol.md`.
+- Release flow and packaging: `references/release-protocol.md` plus `runbooks/release-*.md`.
