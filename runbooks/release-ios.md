@@ -3,7 +3,7 @@ title: "Release: iOS"
 type: runbook
 status: active
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 owners:
   - Esteban
 artifact: "App Store / TestFlight signed .ipa (Baluard.app + BaluardAutoFill.appex); dev-signed Linux validation .ipa"
@@ -82,6 +82,12 @@ asc builds update --app 6844615233 --latest --uses-non-exempt-encryption=false
 
 5. TestFlight distribution: the **Baluard Internal** internal group picks up every new build automatically. The group carries `hasAccessToAllBuilds=true` and was created once in the ASC web UI. Internal testers need no invite or review. Never attach builds to API-created groups for internal testing. Every API-created group is external. External builds sit behind Beta App Review.
 6. App Store Review notes: Baluard is an offline-first, git-native password and passkey manager with no central server. Include a demo vault password. Or note that reviewers can create a vault in-app. Ask them to enable Face ID / Touch ID in Settings. Ask them to test AutoFill and passkeys in Settings > Passwords > Password Options (`BaluardAutoFill`).
+
+## Automated leg
+
+`just build-ios` runs the distribution flow as a release leg. The leg refuses a dirty or unpushed tree. It refuses `MARKETING_VERSION` drift against the workspace version. It reads the Mac keychain password from `~/.secrets` (`BALUARD_MACOS_KEYCHAIN_PASS`). On the Mac it pulls, archives, and exports. It then checks the exported ipa version against the workspace version before the ASC upload. The leg sets the encryption answer and ends at TestFlight processing. Version create, attach, whatsNew, and review submit stay manual runbook steps.
+
+The archive gates grep the Mac build logs instead of trusting a piped tail. A masked archive failure exports the stale xcarchive and looks green. This was hit for real on 0.18.0. The export produced a 0.17.3 ipa because the 0.18.0 build had failed on a Kotlin/Native compile error.
 
 ## Linux development and validation builds (xtool)
 
