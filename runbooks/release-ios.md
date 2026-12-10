@@ -114,6 +114,8 @@ Build flow on Linux:
 
 ## Traps
 
+- The Swift bindings (`Generated/BaluardCore.swift`), the XCFramework, and the Kotlin framework are all untracked on the Mac. `just build-ios` relinks all three before archiving. A hand-run archive skips them and compiles against whatever December build is still on disk.
+- The Kotlin framework header is the protocol source for `IosFfiBridge.swift`. A new uniffi object needs a Swift adapter plus factory methods there (see `SwiftTetherWrapper`), or the archive fails protocol conformance.
 - `security list-keychains -s` REPLACES the user's global keychain search list. Always keep `login.keychain-db` in the list, or system daemons spam password prompts.
 - macOS 27 requires the bare `apple:` partition entry; `apple-tool:,apple-signing:` alone gives `errSecInternalComponent` over SSH.
 - Release Kotlin/Native needs `org.gradle.jvmargs=-Xmx8192M` in `mobile/gradle.properties`; 2048M OOMs the framework compile.
