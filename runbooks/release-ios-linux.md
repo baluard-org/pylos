@@ -9,7 +9,7 @@ owners:
 artifact: "App Store / TestFlight signed .ipa built and signed entirely on Linux"
 components:
   - baluard
-description: "Linux-only store pipeline: xtool build, asc.py provisioning and stamping, rcodesign signing, offline ITMS validation, chunked ASC upload. No Mac except the Kotlin framework link."
+description: "Linux-only store pipeline: xtool build, asc.py provisioning and stamping, rcodesign signing, offline ITMS validation, chunked ASC upload. The Kotlin framework links on the local macOS VM; no physical Mac."
 tags: [runbook, release, ios, linux]
 contract:
   stable:
@@ -37,17 +37,13 @@ contract:
 | actool dispatcher | `mobile/iosApp/actool` | Machine-local (gitignored): answers SwiftBuild's `--print-asset-tag-combinations` query with the empty plist, execs the toolkit actool for compiles |
 | ASC key | `~/Dev/Sign-Keys-Certs/asc-key/AuthKey_785T7JSXTB.p8` | Key id `785T7JSXTB`, issuer `2789c7ff-0cd7-4179-9ca2-27e2d1e9bb2c` |
 
-## The one Mac touchpoint
+## The macOS VM framework link
 
-The Kotlin framework still links on macOS only. Relink and rsync before the leg; the leg refuses when commonMain or iosMain sources are newer than the linked binary. androidMain is excluded: the iOS framework never links it, and the committed uniffi bindings there regenerate after every FFI change regardless.
+No Mac is involved. The Kotlin framework links on the local quickemu macOS VM: macOS 15.8 x86_64 with Xcode 16.4 and a JDK 21 under the smoketests user's home. The ssh key lives at the smoke-key folder (mac-guest-key). The leg drives the VM automatically when commonMain or iosMain sources are newer than the linked binary. It reads the ssh port from the qemu hostfwd cmdline and boots the VM via quickemu-vnc when it is down. Then it rsyncs mobile/ over, runs :shared:linkReleaseFrameworkIosArm64, and rsyncs the framework back into mobile/shared/build/xcode-frameworks/Release/iphoneos27.2/. androidMain is excluded from the staleness check: the iOS framework never links it, and the committed uniffi bindings there regenerate after every FFI change regardless.
 
-```sh
-ssh attd-zenx.local 'cd /Users/esteban/Dev/Baluard/baluard/mobile && export PATH=/opt/homebrew/bin:$PATH && ./gradlew :shared:linkReleaseFrameworkIosArm64 --rerun-tasks'
-rsync -a --delete attd-zenx.local:/Users/esteban/Dev/Baluard/baluard/mobile/shared/build/bin/iosArm64/releaseFramework/BaluardShared.framework/ \
-  ~/Dev/Baluard/baluard/mobile/shared/build/xcode-frameworks/Release/iphoneos27.2/BaluardShared.framework/
-```
+The link is a full Gradle run on the VM, not a Mac relink, so it costs minutes of Rust-free Kotlin compile plus the link. First proven 2026-12-11 with the whole leg green (IOS_LEG_UPLOAD=0).
 
-Gradle reporting up-to-date proves the Mac framework matches its tree, but Gradle cannot see the Linux copy. Trust the rsynced binary's mtime, which is what the leg's freshness gate reads. Force `--rerun-tasks` when in doubt; a false up-to-date shipped the 0.18.0 framework once already.
+Gradle on the VM never sees the Linux-side rsync destination; trust the rsynced binary's mtime, which is what the freshness gate reads. A manual relink still works when the VM is unbootable:
 
 ## The leg
 
