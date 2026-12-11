@@ -18,12 +18,12 @@ This page is the shared spine of a Baluard release: the steps every platform sha
 
 | Runbook | Ships | Core gates |
 |---|---|---|
-| [release-android.md](pylos://runbooks/release-android.md) | F-Droid APK, Play AAB, GitHub APK | `build-android`, `release-repositories`, `play-submit-all`, `play-tracks` |
-| [release-ios.md](pylos://runbooks/release-ios.md) | TestFlight `.ipa` (macOS archive); Linux xtool validation IPA | `ios-xcframework`, `ios-bindings` |
-| [release-ios-linux.md](pylos://runbooks/release-ios-linux.md) | Store `.ipa` built and uploaded from Linux; framework links on the macOS VM | `build-ios-linux` |
-| [release-desktop.md](pylos://runbooks/release-desktop.md) | deb, rpm, AppImage, setup exe, portable zip, macOS zip, update channels | `desktop-build`, `desktop-windows`, `release-stage`, `updates-publish`, `release-publish` |
-| [release-extensions.md](pylos://runbooks/release-extensions.md) | Chrome Web Store and AMO submissions | `ext-package`, `ext-submit`, `ext-verdicts` |
-| [release-cli.md](pylos://runbooks/release-cli.md) | `Baluard-cli-amd64.zip` GitHub asset | `build-release`, `release` |
+| [release-android.md](../runbooks/release-android.md) | F-Droid APK, Play AAB, GitHub APK | `build-android`, `release-repositories`, `play-submit-all`, `play-tracks` |
+| [release-ios.md](../runbooks/release-ios.md) | TestFlight `.ipa` (macOS archive); Linux xtool validation IPA | `ios-xcframework`, `ios-bindings` |
+| [release-ios-linux.md](../runbooks/release-ios-linux.md) | Store `.ipa` built and uploaded from Linux; framework links on the macOS VM | `build-ios-linux` |
+| [release-desktop.md](../runbooks/release-desktop.md) | deb, rpm, AppImage, setup exe, portable zip, macOS zip, update channels | `desktop-build`, `desktop-windows`, `release-stage`, `updates-publish`, `release-publish` |
+| [release-extensions.md](../runbooks/release-extensions.md) | Chrome Web Store and AMO submissions | `ext-package`, `ext-submit`, `ext-verdicts` |
+| [release-cli.md](../runbooks/release-cli.md) | `Baluard-cli-amd64.zip` GitHub asset | `build-release`, `release` |
 
 ## Variants map
 
