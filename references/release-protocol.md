@@ -86,7 +86,7 @@ BALUARD_CODEBERG_CLIENT_ID=<codeberg client id>
 
 ## Build legs
 
-The detached wrappers own each leg's env bundle: `just build-linux` / `build-windows` / `build-android` / `build-macos` / `build-ios`. Logs and exit codes land in `/tmp/leg-<leg>.{log,rc}`; `just legs-status` polls. Each leg asserts the secret variables it needs before any long work and unsets the store-submission credentials. The recipes wrap the commands each platform runbook names, so a relaunch cannot silently drop half of an env bundle. The legs run in parallel; see each runbook's Traps for cross-leg races.
+The detached wrappers own each leg's env bundle: `just build-linux` / `build-windows` / `build-android` / `build-macos` / `build-ios` / `build-ios-linux`. Logs and exit codes land in `/tmp/leg-<leg>.{log,rc}`; `just legs-status` polls. Each leg asserts the secret variables it needs before any long work and unsets the store-submission credentials. The recipes wrap the commands each platform runbook names, so a relaunch cannot silently drop half of an env bundle. The legs run in parallel; see each runbook's Traps for cross-leg races.
 
 ## Shared pipeline
 
