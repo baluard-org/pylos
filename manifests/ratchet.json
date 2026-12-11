@@ -3,13 +3,13 @@
     "package:baluard-core": 1,
     "package:baluard-runtime": 1,
     "zone:conventions": 2,
-    "zone:decisions": 1106,
+    "zone:decisions": 1103,
     "zone:domain": 2,
-    "zone:investigations": 134,
+    "zone:investigations": 135,
     "zone:plans": 200,
     "zone:proposals": 115,
     "zone:quirks": 6,
-    "zone:references": 230,
+    "zone:references": 191,
     "zone:tickets": 13
   },
   "proof_coverage": {
