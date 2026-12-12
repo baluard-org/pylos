@@ -3,7 +3,7 @@ title: "ADR 0108. Desktop UI Stack, Webview (Tauri v2) vs Native Rust (Rune)"
 type: decision
 status: accepted
 created: 2026-11-14
-updated: 2026-12-07
+updated: 2026-12-12
 owners:
   - Esteban
 date: 2026-11-14
@@ -35,6 +35,7 @@ Evaluated alternatives (every candidate ever assessed for Rust-on-desktop; repos
 |---|---|---|---|---|
 | Tauri v2 + SolidJS | https://tauri.app | https://github.com/tauri-apps/tauri | Webview | Status quo, retained for production |
 | GPUI upstream (Zed) | https://gpui.rs | https://github.com/zed-industries/zed (`crates/gpui`) | GPUI | Rejected: incomplete AccessKit bindings for forms, roadmap tied to Zed |
+| GPUI standalone | https://gpui.rs | https://github.com/zed-industries/gpui | GPUI | Successor of the upstream row: standalone repository, crates.io releases since 2026-12-09; open gates per log 2026-12-12 |
 | GPUI-CE | https://gpui-ce.github.io | https://github.com/gpui-ce/gpui-ce | GPUI | Rejected at evaluation: screen-reader parity unproven; 1.6k stars, ex-Zed maintainer core |
 | GPUI-Kit (ex gpui-component, Longbridge) | https://gpui-kit.com | https://github.com/longbridge/gpui-kit | GPUI | Rejected at v0.7.3: a11y hygiene only; v0.9.1 (20.6k stars) now claims built-in AccessKit plus headless UI tests, claim unmeasured (log 2026-11-14) |
 | FastFrame | https://fastframe.dev | https://github.com/crmne/fastframe | egui support crates | Reclassified 2026-11-14: egui family, not GPUI; retires several hand-rolled risk rows for an egui path only |
@@ -217,6 +218,8 @@ Fresh evidence pulled today: Rune's `dev` changelog (no releases yet, still pin-
 | i18n | JSON bundles plus reactive signals | rust-i18n plus in-house plurals, BiDi, font fallback | Identical answer | Tie among natives; Tauri wins the baseline |
 | Memory | WebView heap; no canary control run yet | Unmeasured by us; ships procwatch and rune-perf; recent fixes cut heap (static trees carry no motion tracks, stale layout cache bounded) | Unmeasured by us; Discord's ~290MB is third-party GPUI evidence | Even; the canary test decides |
 | Governance and churn | Commons Conservancy, open roadmap; Tauri v3 migration lands on the same calendar | MIT; no external PRs; roadmap is Anomaly's alone; opencode dogfoods it | Open contribution at the component layer; engine layer pins Zed's upstream GPUI snapshots (editor-first roadmap, exact pre-release pins, one yanked release already); the GPUI-CE fork exists and GPUI-Kit does not use it | GPUI-Kit better at its layer, worse at its foundation; Rune has one churn layer, GPUI-Kit two |
+
+2026-12-12 note: GPUI-Kit v0.13.0 pins the official gpui and gpui_platform =0.3.0 crates. The engine-pin objection in the row above is gone. See the log.
 | Packaging and releases | deb, rpm, msi, dmg today | Git dependency, no releases, pin a `dev` rev | crates.io semver releases (v0.9.1), ordinary Cargo dependency | GPUI-Kit |
 | Rewrite cost | Zero: existing SolidJS app, team muscle, 100+ ADRs | Full frontend rewrite; AI-agent-first docs and headless checks shorten the loop | Full frontend rewrite; shadcn-like component model maps more directly from SolidJS thinking | Unmeasured either way; the spike prices Rune, a GPUI-Kit spike would price the fallback |
 
@@ -267,3 +270,12 @@ https://github.com/whiskerrs/whisker and https://whisker.rs, pre-alpha, 63 stars
 
 ### Head-to-head: Rune vs GPUI-Kit (2026-11-14)
 Full section added above the log. Rune keeps the primary slot on measured a11y and the stronger secure-field model; GPUI-Kit moves from rejected to named fallback with its own pre-registered gate (instrumented Orca, NVDA, masked-field a11y write-path audit). Risk rows updated for Rune's dev deltas: first-party tray, Wayland shortcuts, portal theme, native file dialog, macOS notifications, compositor-matching GPU adapter, heap reductions. GPUI-Kit's a11y guide is the family's best README-level story and stays unmeasured; its docs admit headless snapshots prove neither the platform adapter nor announcements, and flag the `SetValue` a11y write path that survives read-only mode.
+
+### GPUI becomes a standalone product (2026-12-12)
+Zed announced the GPUI standalone repository on 2026-12-09 (zed.dev/blog/gpui-own-repository). The framework now lives at github.com/zed-industries/gpui. It carries an Apache-2.0 license and v0.3.0 on crates.io, published from the new repository (stable 0.2.0 through 0.3.0). Zed and Delta pull it in as a normal dependency. The in-tree crates/gpui in the Zed monorepo is gone. Discord ships its ~290 MB client on the same engine. The repository shows active public maintenance: 5.9k stars, head commit 2026-12-12, Lukas Wirth the dominant committer with external contributors merged.
+
+What improved for the GPUI family. Releases: semver versions on crates.io, a keep-a-changelog RELEASE_NOTES.md, and a versioning guide. The git-rev pinning objection no longer applies to the official engine. Governance: external PRs are merged. Bug fixes, docs, examples, and benchmarked performance work enter anytime. New core features start as a discussion. Zed keeps merge rights and wants to share stewardship with adopting companies. The repository ships an AGENTS.md, agent skills, and a ripgrep-style AI policy. This sits above Rune's no-external-PRs model and below Tauri's conservancy governance. Architecture: per-platform crates (gpui_platform_macos, windows, linux, ios, web) and renderer crates (gpui_renderer_d3d11 on Windows, gpui_renderer_wgpu elsewhere). Blade is retired. Linux renders through wgpu on Vulkan or OpenGL. Linux: full Wayland backend with fractional-scale v1, zwp text-input v3 for IME, layer-shell, popups, and portals. X11 ships with XIM. System requirements: the vulkan loader, libxkbcommon, and fontconfig. Accessibility: AccessKit is a dependency of every desktop platform crate. The re-export moved 0.24 to 0.25. A dedicated docs chapter covers roles, names, state, and assistive actions. An official a11y example exists. An aria_disabled API landed this cycle. Ecosystem: GPUI-Kit v0.13.0 pins the official gpui and gpui_platform =0.3.0 crates. The fallback now rides versioned official engine releases. The two-churn-layers objection falls.
+
+What did not change. The gate stays unmeasured. Accessibility parity on AT-SPI and UIA remains a documented claim. This is the exact claim class this record rejected twice (GPUI upstream in October, GPUI-Kit in November). The testing docs state input simulation does not exercise native input or screen-reader integration. Test support has only a simulate_accessibility_activation helper. There is no a11y tree dump. No core secure-field story exists. Masked input, length hiding, content hashing, and a11y exclusion stay app-layer work on any GPUI path. Rune's TextEdit::secure is core-owned. Agent testability stays behind Rune. TestAppContext and VisualTestContext give a deterministic clock and input simulation. There is no CLI snapshot runner, no script runner, no a11y tree dump. Roadmap control stays with Zed: "Zed maintains GPUI's core and keeps merge rights." History carries the 2026 brake episode. GPUI work was explicitly deprioritized to Zed's use case for most of 2026. A community shader PR was closed as unneeded by Zed. The standalone investment and Delta's dependence are the counter-evidence. The pattern remains: framework follows Zed's needs.
+
+Verdict: decision unchanged. Rune keeps the primary slot on measured a11y parity and the core-owned secure field. GPUI-Kit strengthens as the fallback. It now rides official versioned engine releases. Its pre-registered fallback gate is unchanged. The standalone GPUI removes structural objections that shaped the October rejection. It closes none of our gates.
