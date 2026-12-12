@@ -26,7 +26,7 @@ tags: [adr]
 
 The 2026-11-18 BL0001 hardening (commit 3915d7c5) refused every non-admission write to `meta/enrollments/*.proof` in `check_delta_path`. Real vaults hold sweep-shaped commits: a rostered Owner or Admin device re-added its own proof inside a plain commit before that rule existed. Pre-hardening policy admitted those writes through the `meta/**` Admin row. The refusal fired retroactively and wedged every fresh clone and phrase enrollment on such vaults. The 2026-12-11 iPad report hit exactly this shape.
 
-Dual peer review found the refusal blocks no attack. Admission commits bypass it at the `bootstrap_key` early return. Structural clone walks cannot verify proof signatures at all, so forged admissions already passed before and after. An Admin grants trust through `meta/devices.json` and needs no proof file. The admission fallback keys on proof content, skips devices already in the parent roster, and scans whole trees, so a proof on a regular commit is inert state.
+Dual peer review found the refusal blocks no attack. Admission commits bypass it at the `bootstrap_key` early return. Structural clone walks cannot verify proof signatures at all, so forged admissions already passed before and after. An Admin grants trust through `meta/devices.json` and needs no proof file. The admission fallback keys on proof content. It skips devices already in the parent roster, and scans whole trees, so a proof on a regular commit is inert state.
 
 ## Decision
 
