@@ -138,3 +138,8 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0122](pylos://decisions/ADR0122-supporter-auto-sync-p2p-sharing.md) | Baluard Supporter Gates Auto Sync, P2P, and Sharing |
 | [0123](pylos://decisions/ADR0123-per-vault-p2p-nodeid-discovery.md) | Per-vault P2P NodeId derivation and encrypted-roster discovery |
 | [0124](pylos://decisions/ADR0124-rostered-device-proofs-ride-regular-commits.md) | Rostered-Device Proofs Ride Regular Commits |
+
+Proposals pending acceptance:
+
+- [Cipher Type Conversion With Field Disposition](pylos://decisions/proposals/cipher-type-conversion.md)
+- [Per-vault P2P NodeId derivation and encrypted-roster discovery](pylos://decisions/proposals/p2p-nodeid-discovery.md)
