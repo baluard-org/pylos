@@ -60,14 +60,14 @@ One version for everything: `bump-version` moves all seven sources together, so 
 
 ## Keys and credentials
 
-Everything that signs lives outside the repository. Losing any of these orphans the matching channel.
+Everything that signs lives outside the repository; passphrases and key backups live in the owner's Baluard vault. Losing any of these orphans the matching channel.
 
 | Secret | Location | Signs |
 |---|---|---|
 | Updater minisign key | `~/.tauri/baluard-updater.key` | Release artifacts (`.sig` sidecars, `SHA256SUMS`) and desktop updater bundles; public key pinned in `tauri.conf.json` |
 | Release GPG key | `~/.baluard/release-gnupg` | apt and dnf repository metadata; fingerprint `223310EA BF1A B6FE E6BD DF3E 2A53 1D54 E6D7 4804` |
 | F-Droid repo key + APK keystore | `~/.baluard/fdroid/` (`config.yml`, `keystore.p12`, `allowed-apk-signing-key`) | APK and F-Droid indexes; repo fingerprint `1CE90DCFE0FB1003F2F66999257B5E6F074E46EE453FB0D44F8CF8E13E6EEAAB` |
-| Android upload keystore | `~/.baluard/baluard-android-upload.keystore` (mode 600, RSA 4096, alias `baluard-upload`; backed up off this machine) | Release APKs and the Play AAB; the same certificate is the Play app signing key (PEPK-transferred, matching the F-Droid pin) |
+| Android upload keystore | `~/.baluard/baluard-android-upload.keystore` (mode 600, RSA 4096, alias `baluard-upload`; passphrase backed up in the owner's Baluard vault) | Release APKs and the Play AAB; the same certificate is the Play app signing key (PEPK-transferred, matching the F-Droid pin) |
 | Play service account | `~/.baluard/play-service-account.json` (mode 600; testing-track rights, no production) | Google Play uploads; `BALUARD_PLAY_SERVICE_ACCOUNT_JSON` overrides the path |
 | Chrome Web Store OAuth | `~/.secrets` plus an off-machine copy (`BALUARD_CHROME_CLIENT_ID`, `BALUARD_CHROME_CLIENT_SECRET`, `BALUARD_CHROME_REFRESH_TOKEN`) | Store API uploads; export into the environment only when running `just ext-submit` |
 | Chrome CRX upload key | `~/.baluard/chrome-web-store/chrome-crx-upload.key` (mode 600; private backed up off this machine) | `BALUARD_CHROME_CRX_KEY` overrides; ext-submit signs CRX3 uploads |

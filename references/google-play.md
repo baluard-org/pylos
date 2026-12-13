@@ -24,7 +24,7 @@ Baluard ships to Google Play as a free listing with an in-app subscription (ADR 
 
 Play App Signing is set up, and the store and F-Droid share one identity:
 
-- The upload keystore is `~/.baluard/baluard-android-upload.keystore`, alias `baluard-upload` (distinct from the F-Droid repo keystore at `~/.baluard/fdroid/keystore.p12`). Passwords come from `BALUARD_ANDROID_STORE_PASSWORD` / `BALUARD_ANDROID_KEY_PASSWORD` in the environment; the keystore is backed up off this machine.
+- The upload keystore is `~/.baluard/baluard-android-upload.keystore`, alias `baluard-upload` (distinct from the F-Droid repo keystore at `~/.baluard/fdroid/keystore.p12`). Passwords come from `BALUARD_ANDROID_STORE_PASSWORD` / `BALUARD_ANDROID_KEY_PASSWORD` in the environment; the passphrase is backed up in the owner's Baluard vault.
 - The Play app signing key is the same `baluard-release` key, transferred through the PEPK flow (`java -jar pepk.jar` answering keystore prompts from a pty driver so passwords never hit argv; the transfer key zip uploaded on the App signing page). The console's in-use App signing certificate SHA-256 must equal `9cdf3df5ef4a228d51cc5bfabaa303d65bd534c306c12aa0a8857cea223130ff`, which is the same fingerprint pinned in the F-Droid metadata `AllowedAPKSigningKeys`. Verify both sides stay equal after any signing change.
 - The signing key cannot be changed after a release rolls out to open testing or production. Closed and internal testing do not lock it.
 
