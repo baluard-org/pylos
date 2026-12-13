@@ -3,7 +3,7 @@ title: "Release: iOS from Linux"
 type: runbook
 status: active
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-13
 owners:
   - Esteban
 artifact: "App Store / TestFlight signed .ipa built and signed entirely on Linux"
@@ -52,7 +52,7 @@ Launch with a bare `just build-ios-linux`; no redirect, or the log the guard ref
 Guards refuse before any long work:
 
 - Version drift between the workspace and the pbxproj.
-- Dirty or unpushed trees.
+- Dirty or unpushed trees. Untracked files count as dirty: keep `release-notes-<tag>.md` out of the repo tree (move it to `/tmp` for the publish step).
 - Missing toolkit pieces or the flattened Swift layout.
 - A framework older than the Kotlin sources.
 - An unreadable ASC key.
@@ -72,6 +72,9 @@ Pipeline order:
 The uploaded build needs no encryption answer: Info.plist carries `ITSAppUsesNonExemptEncryption=false`, so ASC reads the answer from the bundle. Post-leg steps (version create, build attach, whatsNew, review submit) match [release-ios.md](pylos://runbooks/release-ios.md) and need the same `asc` CLI, no Mac involved.
 
 ## Traps
+
+- The leg is quiet by design. A zero-byte log with no `.rc` file means it is still working. Output appears only on warnings, upload progress, and the finish banner. Judge silence by the leg process and the `.rc` file, never by log size alone.
+- A cold macOS VM used to kill the leg silently. The `vm_ssh_port` probe pipeline exits 1 when no VM runs. Under `set -o pipefail` that killed the script before the boot loop ever ran. Every earlier green run had a pre-booted VM. Fixed 2026-12-13 (8be481f1): both probe sites tolerate no-match with `|| true`. The leg boots the VM itself; the first ssh can take about four minutes.
 
 - The single-size app icon form compiles through the toolkit actool into a defective assets car: MLEC layout-2 with gzip pixels. It fails the structural check and stalls App Store processing. The classic multi-size icon set in the repo is the fix. Do not shrink it back to a single 1024 entry. Apple's actool compiles the classic set to the accepted layout-4 form, so the macOS flow is unaffected.
 - The toolchain's DNS flaps between upstream resolvers; a bare upload dies on the first resolution blip. The leg's uploader retries every chunk with backoff. A killed upload leaves a reservation stuck `AWAITING_UPLOAD`; reservations cannot be listed, only deleted by id, and they expire harmlessly.

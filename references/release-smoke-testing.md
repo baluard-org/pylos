@@ -3,7 +3,7 @@ title: "Release smoke testing from the dev box"
 type: reference
 status: active
 created: 2026-11-01
-updated: 2026-12-07
+updated: 2026-12-13
 owners:
   - Esteban
 description: "Migrated from baluard/docs/dev/release-smoke-testing.md."
@@ -44,6 +44,7 @@ All desktop flows share one selector vocabulary (`desktop/src` `data-testid` att
 - The emulator recipe (`just emulator`) expects an AVD named `baluard-e2e`, launches it headless (`-no-window`, software GPU, no snapshots), and is idempotent.
 - Install the E2E APK on the target: `cd mobile && ./scripts/build-android-apk.sh --e2e --install`. The `--e2e` build drops FLAG_SECURE so Maestro can screenshot. The default alpha APK is arm64-only; an emulator needs an x86_64 build.
 - Maestro transport rules (adb-server conflicts, `inputText` chunking, IME focus) are documented in `mobile/AGENTS.md`. Read it before writing a flow.
+- Wipe the AVD before a new round (`-wipe-data` on relaunch). A reused `baluard-e2e` AVD can hold stale userdata where install succeeds but every launch fails with `Activity class ... does not exist`. The app data dir resolves to a garbage alias. Uninstall, reinstall, and `pm clear` do not help; only the wipe does. On an install-ok/launch-fail pattern, wipe before debugging the APK.
 
 ### Windows guest (the quickemu VM)
 
@@ -77,7 +78,12 @@ The macOS smoke drives the SMOKE app bundle inside the Sequoia 15 VM from the Li
 # Desktop Linux (default flow: unlock; more flows: crud, generator, health, organize, settings, sharing, trash)
 BALUARD_E2E_PW=e2e-desktop-pw1 just e2e-desktop
 
-# Linux package smoke (installs the package; needs root: run in a container or CI)
+# Linux package smoke. Run the recipe inside the matching distro container, never on the
+# host (the host has no apt/dnf and holds production data). deb: ubuntu:24.04 with the
+# universe component enabled; rpm: fedora:43. Mount the repo at /repo and the bundle
+# directory at /pkg, then `bash scripts/linux-smoke.sh /pkg/<file>`.
+# Target the fresh bundles (desktop/src-tauri/target/release/bundle/{deb,rpm}), not ./dist:
+# between cycles dist/ holds the previous release until dist-collect replaces it.
 just smoke-pkg repo-out/baluard_0.1.0-1_amd64.deb
 
 # Android emulator

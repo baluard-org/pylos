@@ -3,7 +3,7 @@ title: "Release protocol"
 type: reference
 status: active
 created: 2026-11-01
-updated: 2026-12-09
+updated: 2026-12-13
 owners:
   - Esteban
 description: "Shared spine for a Baluard release: bump, keys, shared pipeline, staging, publication, live verification. Platform flows live in the runbooks."
@@ -52,7 +52,7 @@ Run `just bump-version X.Y.Z` first. It moves every version source in one pass a
 | `mobile/androidApp/build.gradle.kts` | `versionName` and `versionCode` (`major*1000000 + minor*1000 + patch`) |
 | `mobile/.../i18n/Strings{En,Es,Fr,Pt}.kt` | Mobile about-screen string (all four locales in lockstep) |
 
-The recipe then rebuilds the committed extension dists so the bump commit carries fresh dists (the B11 rule: `browser/<store>/dist` artifacts are committed and must never go stale). `Cargo.lock` is refreshed by cargo, never sed-edited. Commit the version sources and the rebuilt dists together.
+The recipe then rebuilds the committed extension dists so the bump commit carries fresh dists (the B11 rule: `browser/<store>/dist` artifacts are committed and must never go stale). The recipe does not touch the lock files. Run `cargo update -w` in the root workspace and in `desktop/src-tauri` after the bump. 0.19.0 shipped stale 0.18.2 locks until that step. The iOS pbxproj sits outside the recipe too. Sed `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `mobile/iosApp/Baluard.xcodeproj/project.pbxproj` each cycle. ASC refuses a reused build number with a duplicate-version error. Commit the version sources, the locks, the pbxproj, and the rebuilt dists together.
 
 ## Multi-surface policy
 
@@ -87,11 +87,13 @@ BALUARD_CODEBERG_CLIENT_ID=<codeberg client id>
 
 ## Build legs
 
+Plan the legs before the gates. The release board lists every leg from the runbook table. Default legs: linux, windows, macos, android, and iOS (`build-ios-linux`). Add the extension leg when the bundle changed (the per-surface gate). iOS is a default leg, not an opt-in. 0.19.0's plan omitted it twice and Esteban caught both omissions. Create the board from the runbook table, never from the last cycle's board.
+
 The detached wrappers own each leg's env bundle: `just build-linux` / `build-windows` / `build-android` / `build-macos` / `build-ios` / `build-ios-linux`. Logs and exit codes land in `/tmp/leg-<leg>.{log,rc}`; `just legs-status` polls. Each leg asserts the secret variables it needs before any long work and unsets the store-submission credentials. The recipes wrap the commands each platform runbook names, so a relaunch cannot silently drop half of an env bundle. The legs run in parallel; see each runbook's Traps for cross-leg races.
 
 ## Shared pipeline
 
-Start every release with `just release-preflight`: all four workspace repos (baluard, baluard-org, baluard-packages, baluard-docs) must read AHEAD=0, BEHIND=0, DIRTY=0 before anything runs. Then sweep `git log <last-tag>..HEAD` against the changelog, and cut only when `just changelog-check <tag>` passes after the cut. Changelog sections take the UTC date: run `date -u` at cut time instead of trusting the wall clock. If a repair lands after the cut, force-move the tag to the commit the platform artifacts actually build from; 0.7.3 moved twice as lint repairs landed after the first cut.
+Start every release with `just release-preflight`: all four workspace repos (baluard, baluard-org, baluard-packages, baluard-docs) must read AHEAD=0, BEHIND=0, DIRTY=0 before anything runs. Then sweep `git log <last-tag>..HEAD` against the changelog, and cut only when `just changelog-check <tag>` passes after the cut. Verify every bullet against the shipped behavior before the cut. 0.19.0's draft carried one false claim about approvals surviving restarts; we softened it to verified wording. Changelog sections take the UTC date: run `date -u` at cut time instead of trusting the wall clock. If a repair lands after the cut, force-move the tag to the commit the platform artifacts actually build from; 0.7.3 moved twice as lint repairs landed after the first cut.
 
 Build the platform legs first, then run one command:
 
@@ -126,6 +128,8 @@ Wiring a new stable release asset is four edits in one pass: the stage mapping t
 
 Release notes are approved verbatim before `gh release create`, and the live-verify gate checks the published body against the closer. Every release body ends with one blank line and then exactly `As always, thanks for trying Baluard :)` on its own line. No leading word, no variants; the phrase lives in release bodies only.
 
+Run `just updates-publish <tag>` only after the release exists: the recipe reads the published release body, so it fails before publication. 0.19.0 surfaced this; the desktop runbook's step order reflects it.
+
 Upload with `just release-publish <tag> <notes-file>`. It pre-flights the notes against the closer rules and the workspace version, refuses an upload set not staged for exactly the tag via the `.staged-version` marker `release-stage` writes — presence checks alone cannot tell a fresh set from the previous cycle's leftovers, which is how 0.8.1 briefly published with 0.8.0 bytes — creates the release as latest, uploads the stable set, and ends printing the follow-up full-gate command. The bare alternative is `gh release upload <tag> --clobber release-upload/*`; keep versioned names out of the release.
 
 ## Live verification
@@ -134,13 +138,13 @@ Upload with `just release-publish <tag> <notes-file>`. It pre-flights the notes 
 
 ## Store close-out
 
-Store close-out is part of the release order, not optional tail work: 0.8.1 shipped with every channel carrying the new version while Play still served the old one — `just play-submit` was documented but no step in the pipeline ran it. End every release with the store read-backs from the runbooks: `just ext-verdicts` for the listings and `just play-tracks` for the tracks; both fail loudly while a store lags. Resource teardown follows close-out, always: the 0.8.7 close-out left the Android emulator and the macOS smoke VM running for days. Once close-out reads pass, shut down everything the release machinery started (emulator, quickemu VMs under `~/vms`, `baluard-*` podman containers, harness scratch dirs, `/tmp/leg-*` guards and logs).
+Store close-out is part of the release order, not optional tail work: 0.8.1 shipped with every channel carrying the new version while Play still served the old one — `just play-submit` was documented but no step in the pipeline ran it. End every release with the store read-backs from the runbooks: `just ext-verdicts` for the listings and `just play-tracks` for the tracks; both fail loudly while a store lags. Resource teardown follows close-out, always: the 0.8.7 close-out left the Android emulator and the macOS smoke VM running for days. Once close-out reads pass, shut down everything the release machinery started (emulator, quickemu VMs under `~/vms`, `baluard-*` podman containers, harness scratch dirs, `/tmp/leg-*` guards and logs). Kill the macOS VM with `quickemu-vnc --vm <vm>.conf --kill` run from `~/vms`; the command refuses the config from any other directory.
 
 ## Pre-release checklist
 
-1. `just check` green (fmt, clippy, audit, tests, build) — on the release box that means the host-safe subset only: the full test suite must run in isolation, in the prebuilt container (`podman run --rm --userns=keep-id` with the repo at `/work:Z`, image `localhost/baluard-test:1`, `BALUARD_DISABLE_KEYRING=1`; `--userns=keep-id` is required or DAC-mode test injections silently pass as root).
+1. `just check` green (fmt, clippy, audit, tests, build) — on the release box that means the host-safe subset only: the full test suite must run in isolation, in the prebuilt container (`podman run --rm --userns=keep-id` with the repo mounted `:Z`, image `localhost/baluard-test:4`, `BALUARD_DISABLE_KEYRING=1`). `--userns=keep-id` is required: as root, DAC-mode test injections silently pass and the portable-launcher rollback test panics. Full-suite runs need a fresh host-owned target directory under `/home`; keep-id cannot reuse the root-owned cache volume. Keep the target off `/tmp`: its tmpfs quota dies mid-build.
 2. `just test-release-scripts` green: the recipe enumerates its hermetic suites — the recipe is the source of truth, not any list.
-3. The relevant `e2e` recipes for changed surfaces (`e2e-desktop`, `e2e-android` with `just emulator`, `e2e-extension`, `e2e-extension-firefox`); per-surface steps live in the runbooks.
+3. The relevant `e2e` recipes for changed surfaces (`e2e-desktop`, `e2e-android` with `just emulator`, `e2e-extension`, `e2e-extension-firefox`); per-surface steps live in the runbooks. The CLI e2e suite needs `openssh-server` in the container and the daemon binary at the repo-relative `target/debug`. Never set `CARGO_TARGET_DIR` for that suite. Wipe the `baluard-e2e` AVD before the Maestro round: stale userdata makes every launch fail while the install looks fine. Install the Maestro CLI once per box.
 4. `just audit` is part of `check` and fails without cargo-audit (escape: `BALUARD_SKIP_AUDIT=1`). Accepted risks live in `.cargo/audit.toml`, each citing an ADR — the rsa/Marvin acceptance is ADR 0111 and the dependency-major backlog is ADR 0115. An ignore entry without an ADR citation is a policy violation.
 5. The release gate's `-D warnings` turns every warning deferred as pre-existing during feature work into a hard denial; cross-target gating needs `--all-targets`. Fix root causes at fold time and rerun `just check` after any post-gate edit instead of trusting a targeted run that looks clean.
 
@@ -154,6 +158,9 @@ Store close-out is part of the release order, not optional tail work: 0.8.1 ship
 - Probe release assets by their stable names; download probes must follow redirects (`curl -L`): bare curls read like failures on the 302 to the signed CDN URL.
 - `repo-out/` is wholesale-mirrored into the packages repo by `repo-sync`; a scratch directory staged there ships silently. `sync-site-repos.sh` refuses unexpected top-level entries, so add genuinely new outputs to its known set instead of working around the guard.
 - `dist/archive-*/` subtrees are pruned by `release-stage`'s stale-version guard; loose old-version files anywhere else under `dist/` still refuse the stage (`dist-collect` deletes them first, so this guard is the backstop).
+- Re-publishing a force-moved tag needs the remote tag deleted first: `git push origin :refs/tags/<tag>`, then push again. The plain re-push dies with `tag already exists in the remote`.
+- The Arch leg refreshes `aur/`. Commit it as its own `chore(aur)` commit and push before the iOS leg. That leg's guard refuses dirty or unpushed trees; untracked files count as dirty. Keep `release-notes-<tag>.md` out of the repo tree; move it to `/tmp` before the leg runs.
+- Smoke the fresh bundles (`desktop/src-tauri/target/release/bundle/{deb,rpm}`), not `./dist`. Between cycles `dist/` holds the previous release until `dist-collect` replaces it. A smoke run against stale bytes proves nothing. The smokes run inside their distro containers (deb: ubuntu:24.04 with universe; rpm: fedora:43), never on the host.
 
 ## Full-verification history
 

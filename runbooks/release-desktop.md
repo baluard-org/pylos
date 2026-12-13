@@ -3,7 +3,7 @@ title: "Release: Desktop"
 type: runbook
 status: active
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-13
 owners:
   - Esteban
 artifact: "deb, rpm, AppImage, NSIS setup.exe, portable zip, Developer ID signed notarized macOS zip, NMH manifests; desktop updater channel manifests"
@@ -63,8 +63,8 @@ Check libgit2-sys releases before each release (`just dep-freshness`): Linux bin
 5. Run the shared package pipeline: `just release-repositories` (starts with `dist-collect`, signs, builds apt/dnf/Arch trees, syncs `../baluard-packages`). Gate: `just release-repositories`.
 6. Review, commit, and push the `../baluard-packages` diff. This publishes `packages.baluard.app`.
 7. Stage the GitHub upload set: `just release-stage` (stable names, signed `SHA256SUMS`, stamped updater sigs). Gate: `just release-stage`.
-8. Publish the update channels: `just updates-publish <X.Y.Z>`. Gate: `just updates-publish`.
-9. Publish the release: `just release-publish <tag> <notes-file>` (approved verbatim, closer rule enforced; ends printing the follow-up gate). Gate: `just release-publish`.
+8. Publish the release: `just release-publish <tag> <notes-file>` (approved verbatim, closer rule enforced; ends printing the follow-up gate). Gate: `just release-publish`.
+9. Publish the update channels: `just updates-publish <X.Y.Z>`. The recipe reads the published release body, so this runs after step 8. Gate: `just updates-publish`.
 10. Master gate: `bash scripts/verify-release-live.sh <tag> --packages-sha <packages-sha>` (full 40-char SHA). Must pass 0 failed, 0 warned.
 11. Run the extension verdicts and Play read-backs from the sibling runbooks, then the spine teardown.
 
