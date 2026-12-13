@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "files": {
     "AGENTS.custom.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "AGENTS.md": "3d2e38fbc8c4153eb72f2aa8b48e0dc841fac2d39b4599cad08b88cde93283c8",
@@ -35,7 +35,7 @@
     "manifests/packages.example.json": "bfbc76474f1c1c83043389fdf7b89fbec7f6bc220e24968800df2ff2064f6fef",
     "manifests/parity.json": "0b32d9a9668dde2bf1f760b55d64806b514200285485c2ac43d2637bcb07ce73",
     "manifests/pylos.example.yaml": "bfa82eeee682962d69086699d5a7bfb10f7ce116a3d4a62d7cb709d864f16b17",
-    "manifests/rules.json": "a60e21adeeb552027a45bc2f89094c3de901648397c8878863ae8b97806ea670",
+    "manifests/rules.json": "dffc338427237cfc8207f9e06eb9ec9754f2b8c7302ee91b9fd316c242df76ab",
     "manifests/vocabulary.json": "4bf10529ab447eb72e05e82f7c9f2fb8559e265ceb814faa53b8fe4c225135a8",
     "packages/AGENTS.custom.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "packages/AGENTS.md": "2fd3cd042035fbd9730da7f686b22f063aeb14c72565335e16b1c02122fdb39d",
@@ -63,7 +63,7 @@
     "references/AGENTS.custom.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "references/AGENTS.md": "8240a9badadc20bf307297a812a15f31a83712cbad0d073b62387c5033029113",
     "references/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "runbooks/AGENTS.custom.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runbooks/AGENTS.custom.md": "a1649feae214db6b305b02b4a78864989ef7e797c7196d1dca6ef04b8d8ae732",
     "runbooks/AGENTS.md": "d4e58674c0a224818d15af6822165d091ce48a9220605b944db884e466518376",
     "runbooks/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "skills/AGENTS.custom.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -92,10 +92,10 @@
     "tickets/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "binary_sha256": {
-    "darwin-amd64": "3bbbb4c755bf3e3ce70d2b7d665263ae02d8569a5979fc8808cd0243aba2283b",
-    "darwin-arm64": "d24c7dbb4ddae6eb588984a43298db8b9c9fc0dbde5ddb5ef7c2f0baa7faca00",
-    "linux-amd64": "d06095d36c6306276bb3a9f0babf0ea77c51c6543743212731fef480ada1cc12",
-    "linux-arm64": "50a1d34417a2a85df92d4dc384409d670d58008fd047190e93feef2b9e6f94b2",
-    "windows-amd64": "723044bdd27619085b2d7f02cf7087dcf44165362e18a9fb2c786f681384f30e"
+    "darwin-amd64": "3bc398aeb2e61e758d0fb058c673d916651c827a5994a649832dac54e802eaea",
+    "darwin-arm64": "98e15bb384619f84346a91fb7e458b221f6f012ed840d490f5d81e6a4e93f800",
+    "linux-amd64": "ed1a1335f98acaf442d460b89a1841e28f2ed792cb87896aed5b3f7d64b376a1",
+    "linux-arm64": "52f85ee49bcade1deee9c602178bed9d8a8ecd66e71f02717ba6d8b536531e41",
+    "windows-amd64": "00f6840892bd0000e4254e776f99bdea4477b54f8dcc6ccf1869e2da753a2f8b"
   }
 }
