@@ -1,7 +1,7 @@
 ---
-title: "Cipher Type Conversion With Field Disposition"
+title: "ADR 0125. Cipher Type Conversion With Field Disposition"
 type: decision
-status: proposed
+status: accepted
 created: 2026-12-13
 updated: 2026-12-13
 owners:
@@ -18,7 +18,9 @@ description: "Cipher type conversion is one daemon route that maps natural targe
 tags: [adr]
 ---
 
-# Cipher Type Conversion With Field Disposition
+# ADR 0125. Cipher Type Conversion With Field Disposition
+
+> Status: Accepted (2026-12-13)
 
 ## Context
 
