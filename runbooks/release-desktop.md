@@ -63,8 +63,8 @@ Check libgit2-sys releases before each release (`just dep-freshness`): Linux bin
 5. Run the shared package pipeline: `just release-repositories` (starts with `dist-collect`, signs, builds apt/dnf/Arch trees, syncs `../baluard-packages`). Gate: `just release-repositories`.
 6. Review, commit, and push the `../baluard-packages` diff. This publishes `packages.baluard.app`.
 7. Stage the GitHub upload set: `just release-stage` (stable names, signed `SHA256SUMS`, stamped updater sigs). Gate: `just release-stage`.
-8. Publish the release: `just release-publish <tag> <notes-file>` (approved verbatim, closer rule enforced; ends printing the follow-up gate). Gate: `just release-publish`.
-9. Publish the update channels: `just updates-publish <X.Y.Z>`. The recipe reads the published release body, so this runs after step 8. Gate: `just updates-publish`.
+8. Publish the release: `just release-publish <tag> <notes-file>` (approved verbatim, closer rule enforced; ends printing the follow-up gate). Confirm `gh release view <tag> --json isDraft -q .isDraft` is `false`: a Draft release returns HTTP 404 on every asset download and breaks the in-app updater. Gate: `just release-publish`.
+9. Publish the update channels: `just updates-publish <X.Y.Z>`. The recipe reads the published release body, so this runs after step 8. Never re-save the release as a Draft in the GitHub UI after this step (clicking "Save draft" instead of "Update release" leaves `updates-stable/latest.json` pointing at 404 URLs, as happened in 0.19.0). Gate: `just updates-publish`.
 10. Master gate: `bash scripts/verify-release-live.sh <tag> --packages-sha <packages-sha>` (full 40-char SHA). Must pass 0 failed, 0 warned.
 11. Run the extension verdicts and Play read-backs from the sibling runbooks, then the spine teardown.
 
@@ -90,6 +90,7 @@ Check libgit2-sys releases before each release (`just dep-freshness`): Linux bin
 - iroh 0.35 pins `netwatch 0.5`. Its macOS route monitor needs the vendored patch under `vendor/netwatch`, wired in BOTH the root and desktop/src-tauri Cargo.toml. A netwatch-touching dependency change requires rerunning the macOS leg. A host `cargo check` never compiles the macOS-only `bsd.rs`.
 - Replacing an updater payload at the same version needs four actions. Re-stamp its `.sig`, re-upload the asset with the sig and `SHA256SUMS`, and regenerate the manifest. The update path stays broken until all four land.
 - A leg that assembles inside `dist/` must clean its staging directory, or the residue joins the stage audit's prune list. The audit refusing unknown files is the feature.
+- Leaving or re-saving a release as a Draft (`isDraft: true`) breaks every client updater with `404 Not Found`: GitHub serves 404 for unauthenticated asset downloads on drafts while `updates-stable/latest.json` still advertises the version (0.19.0 incident). Always use `just release-publish` (`--latest`, not draft), never click "Save draft" when editing release notes in GitHub UI, and verify `isDraft == false` plus `verify-release-live.sh` 0 failed before closing out.
 
 ## Known gaps
 
