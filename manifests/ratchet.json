@@ -10,7 +10,8 @@
     "zone:plans": 200,
     "zone:proposals": 115,
     "zone:quirks": 6,
-    "zone:references": 191
+    "zone:references": 191,
+    "zone:tickets": 2
   },
   "proof_coverage": {
     "proven_contracts": 0,
