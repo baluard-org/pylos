@@ -6,9 +6,6 @@ created: 2026-11-10
 updated: 2026-12-07
 owners:
   - Esteban
-packages:
-  - browser
-  - baluard-daemon
 artifact: "repo://baluard/browser/shared/src/passkey-page.js"
 description: "Implemented design migrated from baluard/docs/designs/browser-passkeys.md."
 tags: [plan, shipped]

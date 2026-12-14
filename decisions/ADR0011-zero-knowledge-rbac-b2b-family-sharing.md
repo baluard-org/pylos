@@ -23,7 +23,7 @@ Business and family spaces need member invitations and revocation while keeping 
 
 ## Decision
 
-Space access uses asymmetric envelope wrapping. A Space key is encrypted to each member's public key. A member opens it with a locally held private key. And the Git host stores only wrapped keys. Revocation rotates keys and re-encrypts, and an administrator drives both.
+[Space](../domain/entities/space.md) access uses asymmetric envelope wrapping. A Space key is encrypted to each member's public key. A member opens it with a locally held private key. And the Git host stores only wrapped keys. Revocation rotates keys and re-encrypts, and an administrator drives both.
 
 The founding design placed the wrapped Group Key for each member in `meta/access_list.json`. It was keyed by an invitee email whose public key `baluard-core` would fetch from the Git host. That file and that flow were never built in this form. The implementation instead uses these mechanics, specified in ADR 0085:
 

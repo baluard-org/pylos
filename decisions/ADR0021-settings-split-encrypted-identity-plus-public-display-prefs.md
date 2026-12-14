@@ -44,7 +44,7 @@ Only theme and language remain plaintext for pre-unlock use by this decision. Id
 
 Later records extend the plaintext file and must be read with this one:
 
-- `settings-pub.json` also carries the Space classification fields, the `space` flag and the `purpose` enum (ADR 0032, ADR 0086). This is because they must be readable before unlock. They are non-secret classification, but they are a second deliberate plaintext leak. Writers of this file (`save_settings`, `save_locale`) must merge with the existing JSON and preserve unknown keys. This is because an earlier version rebuilt the file and silently dropped the space flag (ADR 0032).
+- `settings-pub.json` also carries the [Space](../domain/entities/space.md) classification fields, the `space` flag and the `purpose` enum (ADR 0032, ADR 0086). This is because they must be readable before unlock. They are non-secret classification, but they are a second deliberate plaintext leak. Writers of this file (`save_settings`, `save_locale`) must merge with the existing JSON and preserve unknown keys. This is because an earlier version rebuilt the file and silently dropped the space flag (ADR 0032).
 - `settings.enc` now also holds per-device display names, keyed by device id.
 - The device registry is Git-tracked, and a name such as "Esteban's laptop" is personal data. So it moved into the encrypted file.
 - Writes to settings and locale on a Space are limited to the managing device (ADR 0060). Including the pre-unlock locale write, so that a member device cannot create a commit that peers refuse.
@@ -59,3 +59,5 @@ Later records extend the plaintext file and must be read with this one:
 - `.baluard` marker and vault registry
 - ADR 0016 for `meta/profile.enc`, which follows the same encryption pattern.
 - ADR 0032, ADR 0060, and ADR 0086 for the later plaintext fields and write rules.
+
+See also: [Vault](../domain/entities/vault.md).

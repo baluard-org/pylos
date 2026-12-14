@@ -28,3 +28,5 @@ Maestro DADB opens phone USB nodes directly, conflicting with a running `adb` se
 1. Run `adb kill-server` and clear stale Maestro processes before flows; never run `adb` during a Maestro flow.
 2. Chunk strings over ~200 chars into separate `inputText` steps.
 3. `tapOn` the target field, run `inputText`, then `hideKeyboard` before tapping the next field.
+
+See also: [Device](../domain/entities/device.md).

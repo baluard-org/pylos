@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-Space owners need to communicate recommended organization settings without making stale or missing recommendations affect security or prevent member operations. The existing S3-6 catalog pattern stores shared metadata under the `meta/**` Admin row.
+[Space](../domain/entities/space.md) owners need to communicate recommended organization settings without making stale or missing recommendations affect security or prevent member operations. The existing S3-6 catalog pattern stores shared metadata under the `meta/**` Admin row.
 
 ## Decision
 

@@ -323,3 +323,5 @@ Source was preferred over the original plan text. Differences found: the read ca
 - `crates/baluard-daemon/src/handler.rs`
 - `browser/shared/src/`
 - `browser/README.md`
+
+See also: [Vault](../domain/entities/vault.md).

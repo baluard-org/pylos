@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0087-power-pack.md."
 tags: [adr]
 ---
 
-# ADR 0087. Space Administration Power Pack
+# ADR 0087. [Space](../domain/entities/space.md) Administration Power Pack
 
 > Status: Accepted (2026-09-28). Complete: all items shipped or resolved between 2026-09-28 and 2026-09-30, and the later hardening rounds are recorded in ADR 0078 through 0081. Deferred and parked sharing work is listed under Decision.
 
@@ -82,7 +82,7 @@ Organization policies are advisory plaintext in `meta/policies.json`, governed b
 
 ### Recovery kit and ownership
 
-The Space Recovery Kit escrows the RootKey to an offline BIP-39 phrase for the physical safe and supports enable, disable, status, and recovery. The kit file `meta/recovery-kit.json` is plaintext and git-tracked under the Admin row so it survives total machine loss. It carries only an HPKE wrap of the RootKey to a key derived from the phrase, bound to one vault, under HPKE context `space-recovery-kit`. Format 2 adds a `root_check` seal, and version 1 kits must be re-enabled. Domain separation keeps it apart from the personal vault's `recovery-keywrap` and the trusted-contact `emergency-escrow`. The kit holds no status machinery on purpose. Whoever holds the phrase can unwrap while the file exists, because owner incapacitation cannot wait for an in-band approval. And removal of the file by an administrator is the only off switch. The phrase is shown exactly once, at enable time, and rotation rewraps the escrow in both paths.
+The Space Recovery Kit escrows the RootKey to an offline BIP-39 phrase for the physical safe and supports enable, disable, status, and recovery. The kit file `meta/recovery-kit.json` is plaintext and git-tracked under the Admin row so it survives total machine loss. It carries only an HPKE wrap of the RootKey to a key derived from the phrase, bound to one vault, under HPKE context `space-recovery-kit`. Format 2 adds a `root_check` seal, and version 1 kits must be re-enabled. [Domain](../domain/AGENTS.md) separation keeps it apart from the personal vault's `recovery-keywrap` and the trusted-contact `emergency-escrow`. The kit holds no status machinery on purpose. Whoever holds the phrase can unwrap while the file exists, because owner incapacitation cannot wait for an in-band approval. And removal of the file by an administrator is the only off switch. The phrase is shown exactly once, at enable time, and rotation rewraps the escrow in both paths.
 
 The kit is an offline recovery authority for owner incapacity or total device loss. It does not grant repository access, which remains with the provider seat. The escrow wraps the RootKey, flipped members never hold that key, and a recovered owner device unlocks as an administrator and converges. The recovery ceremony verifies the canary, writes the device registry entry, and refuses a recovery that would brick the vault. As first designed it bound the device to the live Owner row. The shipped ceremony is phrase-only and ends in a fresh member row (ADR 0086). Surfaces are the host-level `vault.recover_kit`, administrator-gated `space.kit_*` routes, the desktop Space settings kit section, and the CLI path `baluard vaults recover-kit`. A login-screen recovery interface on desktop and any mobile recovery surface are deferred. The full analysis of emergency access, organizations, and identity is `docs/security/emergency-org-identity.md`.
 
@@ -136,3 +136,5 @@ The access review does not discover all outbox mirrors or local contact-key gran
 - ADR 0071 (`docs/adr/0071-history-is-the-ledger.md`). And the hardening wave ADR 0078 (`docs/adr/0078-the-hardening-wave.md`).
 - `docs/security/emergency-org-identity.md`.
 - `crates/baluard-core/src/vault/approvals.rs`, `crates/baluard-core/src/vault/groups.rs`, `crates/baluard-core/src/vault/policies.rs`, `crates/baluard-core/src/vault/recovery_kit.rs`, `crates/baluard-core/src/sync/timeline.rs`, `crates/baluard-runtime/src/host.rs`, `mobile/shared/src/commonMain/kotlin/app/baluard/mobile/auth/MultiVaultSession.kt`.
+
+See also: [Vault](../domain/entities/vault.md).

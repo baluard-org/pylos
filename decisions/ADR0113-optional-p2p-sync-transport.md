@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0113-optional-p2p-sync-transport.md
 tags: [adr]
 ---
 
-# ADR 0113. Optional P2P Sync Transport Across Desktop, Mobile, and CLI
+# ADR 0113. Optional [P2P Sync](../domain/entities/p2p-sync.md) Transport Across Desktop, Mobile, and CLI
 
 > Status: Accepted (2026-11-18; implemented). Ships over iroh with `p2p` in the default feature set of baluard-runtime, baluard-daemon, baluard-cli, and baluard-uniffi.
 
@@ -38,4 +38,6 @@ Some users want direct device-to-device sync without any third-party storage pro
 - Devices already enrolled in a Baluard vault reuse their existing cryptographic identity and revocation rules.
 - Mobile background OS limits mean two mobile-only devices must be open at the same time to sync. This holds unless a desktop/CLI daemon or a Git/folder remote is also present.
 - Pure P2P mode carries a clear "no off-device recovery" trade-off. This holds unless paired with a Git remote, folder sync, or encrypted backup (ADR 0099).
-- Relay and discovery metadata: the default `iroh` relay map is operated by n0. And DNS plus pkarr discovery publish reachability for device NodeIds. With P2P sync enabled, these third-party services see NodeIds, IP addresses, connection timing, and traffic sizes. Vault data stays end-to-end encrypted at the transport, and no Baluard-operated server appears in the path. The security white paper and the privacy page disclose this metadata holder.
+- Relay and discovery metadata: the default `iroh` relay map is operated by n0. And DNS plus pkarr discovery publish reachability for device NodeIds. With P2P sync enabled, these third-party services see NodeIds, IP addresses, connection timing, and traffic sizes. [Vault](../domain/entities/vault.md) data stays end-to-end encrypted at the transport, and no Baluard-operated server appears in the path. The security white paper and the privacy page disclose this metadata holder.
+
+See also: [Device](../domain/entities/device.md).

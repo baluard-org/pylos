@@ -325,7 +325,7 @@ All commands route through the daemon by default. Use `--direct` to run in-proce
 - **HPKE key wrapping** (X25519 + Ed25519 device identity)
 - **Git-native sync** - vault is a git repository. Debounced push + event-driven pull + 30-min idle fallback + offline retry + keep-local conflict resolve.
 - **Git online providers**: GitHub (device flow), GitLab (device flow + 2h refresh), Codeberg (web-OAuth PKCE). PAT fallback under Advanced Options for all three.
-- **Vault detach**: safe UI arm (drops registry entry); destructive `--delete-from-disk` arm is CLI-only.
+- **[Vault](../domain/entities/vault.md) detach**: safe UI arm (drops registry entry); destructive `--delete-from-disk` arm is CLI-only.
 - **SO_PEERCRED** peer UID verification on Unix sockets
 - **Auto-lock timer** (configurable per vault, daemon-side)
 - **Zeroize** all sensitive memory after use; `mlock` on key material; aggregate `mlock_budget` logged per unlock
@@ -377,3 +377,5 @@ sudo apt install libwebkit2gtk-4.1-dev libjavascriptcoregtk-4.1-dev \
 ```bash
 cargo install just
 ```
+
+See also: [Device](../domain/entities/device.md), [Space](../domain/entities/space.md).

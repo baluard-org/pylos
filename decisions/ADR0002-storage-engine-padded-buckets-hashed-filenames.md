@@ -45,3 +45,5 @@ Entry sizes fall into a small set of public tiers and filenames do not reveal en
 - `crates/baluard-core/src/crypto/aead.rs` (`build_aad`)
 - `crates/baluard-core/src/types.rs` (`Tier`)
 - ADR 0004 for index rebuild after sync writes
+
+See also: [Space](../domain/entities/space.md).

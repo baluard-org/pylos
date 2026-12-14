@@ -35,3 +35,5 @@ Approval records remain on the `meta/**` Admin sync row, so asks are visible to 
 
 - `meta/approvals`
 - §6.5 quorum setting
+
+See also: [Space](../domain/entities/space.md).

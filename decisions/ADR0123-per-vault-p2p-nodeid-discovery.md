@@ -55,7 +55,7 @@ P2P participants are always unlocked when they sync. The encrypted settings map 
 ## Consequences
 
 - Enrolled, unlocked, entitled devices dial each other with no NodeId copy-paste and no account.
-- Vault repositories stop disclosing P2P reachability. Remotes hold NodeIds only as ciphertext inside `settings.enc`.
+- [Vault](../domain/entities/vault.md) repositories stop disclosing P2P reachability. Remotes hold NodeIds only as ciphertext inside `settings.enc`.
 - One derived key per device per vault replaces key reuse. Derivation is deterministic, so existing vaults need no migration file.
 - The n0 relay and discovery metadata exposure remains for live traffic. The white paper and privacy page disclose it since 2026-12-09.
 - The device signing key keeps its single purpose. The iroh key is a derived, per-vault credential that revocation retires with the roster delta.

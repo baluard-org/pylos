@@ -29,3 +29,5 @@ Every [Vault Sync](pylos://domain/entities/vault-sync.md) cycle must execute str
 ## Rationale
 
 Pulling before committing risks overwriting uncommitted local vault changes, and `checkout_head(None)` leaves stale worktree files that revert remote updates on the next commit.
+
+See also: [Vault](../domain/entities/vault.md).

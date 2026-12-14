@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0120-device-enrollment-over-message
 tags: [adr]
 ---
 
-# ADR 0120. Persistent Device Enrollment over the Side-Channel Message Bus
+# ADR 0120. Persistent [Device](../domain/entities/device.md) Enrollment over the Side-Channel Message Bus
 
 > Status: Accepted (2026-12-07; shipped in 0.16.0). Amends [ADR 0101](ADR0101-domain-appendix.md), [ADR 0107](ADR0107-side-channel-message-bus.md), and [ADR 0119](ADR0119-standalone-ephemeral-access-requests.md).
 
@@ -28,7 +28,7 @@ This ADR adds `refs/notes/baluard-msgs` as a third transport for the existing `E
 ## Decision
 
 1. **Scope and trust boundaries.**
-   - **Owner-only, fail closed on team vaults:** Only an Owner device (`holds_root == true`) can approve enrollment. In v1, remote message-bus enrollment fails closed on `team`-shape vaults (non-owner Shared Space members require collection-key wraps per [ADR 0085](ADR0085-sharing.md)).
+   - **Owner-only, fail closed on team vaults:** Only an Owner device (`holds_root == true`) can approve enrollment. In v1, remote message-bus enrollment fails closed on `team`-shape vaults (non-owner Shared [Space](../domain/entities/space.md) members require collection-key wraps per [ADR 0085](ADR0085-sharing.md)).
    - **All `git2-rs` providers:** Unlike browser standalone mode (GitHub REST API only in v1). Desktop and mobile use `git2-rs` and can push `refs/notes/baluard-msgs` to GitHub, GitLab, Codeberg, and custom SSH/HTTP remotes.
    - **ADR 0003 & ADR 0081 preserved:** Master password alone still cannot enroll a device. Device B's private keys remain sealed locally in `meta/device-privkey.json` (and OS keystore / hardware chip per [ADR 0097](ADR0097-hardware-backed-keys.md)). And they are never committed to Git. Device A is already in the `main` roster and signs the enrollment commit with its existing Ed25519 key. So no recovery-kit self-enrollment proof (`ADR 0081`) is needed.
    - **Quorum note**. With `ceil(N/2)` rotation quorum, enrolling a second device (`N=2`) means either device can rotate and evict the other if compromised. The 24-word phrase remains the mandatory fallback when no enrolled device is available.

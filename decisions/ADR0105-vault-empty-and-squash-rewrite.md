@@ -48,3 +48,5 @@ Emptying a vault required a hand-rolled loop over `list`/`delete`/`trash purge`,
 - `sync revoke` from an un-pulled old device cannot land post-rewrite (non-ff) and that entry is lost on re-clone.
 - Remote hosts may retain unreachable objects until their own gc — absolute erasure can use `sync remote` to a fresh repo.
 - The phrase flows over daemon IPC like the enroll route does, zeroized on every exit. A `vault.add` landing between the wipe and the squash is captured by the rewrite (documented, acceptable).
+
+See also: [Vault](../domain/entities/vault.md).

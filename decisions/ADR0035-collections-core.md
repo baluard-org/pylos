@@ -25,7 +25,7 @@ Sharing at organization granularity needs a data and key layer for collections. 
 
 **Data layer.** `meta/collections/<id>.json` carries plaintext grants (`{member_id, access: read|write, expires_at?}`) and the collection's display name sealed under a random per-collection content key (CK). The plan rule is that plaintext is UUIDs, names, and trust. A non-grantee sees an opaque id and grantees see real names.
 
-**Key layer**. The CK is wrapped under a key HKDF-derived from the Space Group Key and bound to its epoch (plan: "collection key, random; wrapped under SGK"). This is why rotation re-seals. Both `rotate_root_key` and `revoke_device_and_rekey` decrypt every collection's CK with the outgoing SGK before the swap and re-seal it after the swap, following the outbox-registry pattern.
+**Key layer**. The CK is wrapped under a key HKDF-derived from the [Space](../domain/entities/space.md) Group Key and bound to its epoch (plan: "collection key, random; wrapped under SGK"). This is why rotation re-seals. Both `rotate_root_key` and `revoke_device_and_rekey` decrypt every collection's CK with the outgoing SGK before the swap and re-seal it after the swap, following the outbox-registry pattern.
 
 **API.** Six admin-gated handle methods, runtime wrappers, and daemon routes: `collections.create`, `list`, `rename`, `delete`, `grant`, and `revoke`. The five mutating routes are in `COVER_MUTATION_ACTIONS` and the desktop allowlist is updated. `collections_list` returns grant rows (member, access, expiry), so an admin can see who has what before revoking.
 

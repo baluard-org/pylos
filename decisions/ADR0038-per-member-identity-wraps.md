@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0038-per-member-identity-wraps.md."
 tags: [adr]
 ---
 
-# ADR 0038. Per-Member Identity Wraps (P1 Space Parts groundwork)
+# ADR 0038. Per-Member Identity Wraps (P1 [Space](../domain/entities/space.md) Parts groundwork)
 
 > Status: Accepted (2026-09-23)
 

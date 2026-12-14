@@ -6,10 +6,6 @@ created: 2026-11-10
 updated: 2026-12-07
 owners:
   - Esteban
-packages:
-  - browser
-  - mobile
-  - baluard-core
 artifact: "pylos://decisions/ADR0114-browser-tethered-to-mobile.md"
 description: "Implemented design migrated from baluard/docs/designs/browser-tethered-to-mobile.md."
 tags: [plan, shipped]

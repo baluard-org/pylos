@@ -34,3 +34,5 @@ Sibling of BL0002. Copy fix only; error surfacing is BL0002.
 ## Outcome
 
 Fixed in baluard commit dfb415fb (2026-12-12). New keys `deviceApproval.requestFailed` and `deviceApproval.requestInProgress` in en/es/fr/pt; the requester poll-failure and busy paths use them, and `deviceApproval.failed` stays only on the approver card. I18n parity test and android compile pass.
+
+See also: [Device](../domain/entities/device.md).

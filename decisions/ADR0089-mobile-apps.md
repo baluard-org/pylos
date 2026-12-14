@@ -176,3 +176,5 @@ The KMP module (`mobile/shared/build.gradle.kts`) already declares `iosX64`, `io
 - `crates/baluard-runtime/src/`
 - `crates/baluard-uniffi/src/lib.rs`
 - `mobile/shared/src/`
+
+See also: [Domain](../domain/AGENTS.md), [Device](../domain/entities/device.md).

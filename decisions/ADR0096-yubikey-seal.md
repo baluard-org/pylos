@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0096-yubikey-seal.md."
 tags: [adr]
 ---
 
-# ADR 0096. FIDO2 Security Key Vault Seal
+# ADR 0096. FIDO2 Security Key [Vault](../domain/entities/vault.md) Seal
 
 > Status: Accepted (2026-10-30). Slices 0 through 4C are implemented and peer-reviewed. Slice 4D (mobile parity closure) and the slice 5 physical acceptance checklist remain open. Android ships NFC and USB-OTG for 1.0; iOS is a post-1.0 follow-up. Existing hardware seals require re-enrollment after the credential-bound authenticated-data change.
 

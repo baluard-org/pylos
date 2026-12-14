@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0029-domain-equivalence-app-to-web-
 tags: [adr]
 ---
 
-# ADR 0029. Domain Equivalence & App-to-Web Matching with Per-App Trust
+# ADR 0029. [Domain](../domain/AGENTS.md) Equivalence & App-to-Web Matching with Per-App Trust
 
 > Status: Accepted (2026-09-17)
 
@@ -40,3 +40,5 @@ App-to-web suggestions are opt-in through `suggest_app_logins`, and untrusted ap
 ## References
 
 - `docs/adr/0090-android-autofill.md` for background and verification
+
+See also: [Vault](../domain/entities/vault.md).

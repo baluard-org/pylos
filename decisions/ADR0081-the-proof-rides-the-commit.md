@@ -40,3 +40,5 @@ An initial clone can structurally accept a forged parallel history because it ha
 - `EnrollVerifyKey`
 - `e2e_multi_device_join_and_sync`
 - `e2e_multi_device_enrollment_proof_forgery_refused`
+
+See also: [Vault](../domain/entities/vault.md).

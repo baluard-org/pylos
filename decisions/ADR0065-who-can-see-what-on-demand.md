@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-Space administrators need an audit view of members, collections, grants, pending asks, join requests, access requests, and owner-side outbox mirrors. Removed or reset members' grant rows remain after tombstoning until expiry because revocation does not rotate collection keys. Data already read cannot be recalled.
+[Space](../domain/entities/space.md) administrators need an audit view of members, collections, grants, pending asks, join requests, access requests, and owner-side outbox mirrors. Removed or reset members' grant rows remain after tombstoning until expiry because revocation does not rotate collection keys. Data already read cannot be recalled.
 
 ## Decision
 

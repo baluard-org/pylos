@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-A Space-wide activity feed is useful, but a shared event file would create mutable shared history and record reads. Git commits already provide signed, roster-attributed, policy-checked history.
+A [Space](../domain/entities/space.md)-wide activity feed is useful, but a shared event file would create mutable shared history and record reads. Git commits already provide signed, roster-attributed, policy-checked history.
 
 ## Decision
 

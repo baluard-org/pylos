@@ -23,7 +23,7 @@ Families need one shared vault with distinct visibility for shared household dat
 
 The product owner ruled that scoping is a requirement: family members must see only what is shared with them. And some items must stay hidden from some members. Two earlier models were dropped. The first modeled the family as an unflipped vault where every member decrypts everything, with privacy living only in personal vaults and separate Spaces. The second used an umbrella of several family vaults. There is exactly one family vault.
 
-The shipped Space model already provides roles, collections, member and group grants, scoped key wraps, quorum asks, and recovery kits (ADR 0085 and ADR 0087). The design is deliberately shaped like Bitwarden's organization model. And the work is family ergonomics on top so the vault never feels like an organization console. Family behavior should use those mechanisms while setting safer defaults for a non-technical household.
+The shipped [Space](../domain/entities/space.md) model already provides roles, collections, member and group grants, scoped key wraps, quorum asks, and recovery kits (ADR 0085 and ADR 0087). The design is deliberately shaped like Bitwarden's organization model. And the work is family ergonomics on top so the vault never feels like an organization console. Family behavior should use those mechanisms while setting safer defaults for a non-technical household.
 
 Family membership does not encode legal relationships. An Admin acts as a guardian, so wards, step-families, and multi-generation households use the same model. The product records only an optional guardian-controlled minor flag, not age evidence.
 
@@ -150,3 +150,5 @@ Open items. The graphical wording for departure and grant narrowing is a separat
 - Per-slice history: ADR 0062 through 0077. `docs/adr/0064-two-keys-to-the-owner-s-chair.md` for the contest window, `docs/adr/0067-the-phrase-is-the-last-key.md` and `docs/adr/0068-recovery-is-a-fresh-clone-and-a-phrase.md` for the kit. `docs/adr/0070-the-department-holds-a-key.md` for groups, `docs/adr/0074-the-flip-keeps-keys-from-members-not-from-admins.md` for scoped keys.
 - `docs/security/emergency-org-identity.md`.
 - `crates/baluard-core/src/vault/family.rs`, `crates/baluard-core/src/vault/space.rs`, `crates/baluard-core/src/vault/collections.rs`, `crates/baluard-core/src/vault/recovery_kit.rs`, `crates/baluard-core/src/sync/policy.rs`, `crates/baluard-core/src/device_manager.rs`, `crates/baluard-runtime/src/state.rs`.
+
+See also: [Vault](../domain/entities/vault.md).

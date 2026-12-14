@@ -88,3 +88,5 @@ Biometric authentication is mandatory for a cold autofill session. Separate proc
 - `crates/baluard-runtime/src/state.rs`
 - `crates/baluard-uniffi/src/lib.rs`
 - `mobile/androidApp/src/androidMain/kotlin/app/baluard/mobile/autofill/`
+
+See also: [Domain](../domain/AGENTS.md), [Vault](../domain/entities/vault.md).

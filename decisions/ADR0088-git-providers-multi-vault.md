@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0088-git-providers-multi-vault.md."
 tags: [adr]
 ---
 
-# ADR 0088. Git Providers and Multi-Vault Foundation
+# ADR 0088. Git Providers and Multi-[Vault](../domain/entities/vault.md) Foundation
 
 > Status: Accepted. Implemented in six phases: slug, marker and registry. Provider trait and GitHub authentication. GitHub repository operations and first sync. Remote clone. GitLab and Codeberg. And vault switching. Phase 5 landed 2026-06-15 and Phase 6 on 2026-06-17. One acceptance item remains open from the plan (see Consequences).
 
@@ -47,7 +47,7 @@ Tokens are stored in the OS keyring under `baluard-<provider>-<username>`. `prov
 
 | Provider | Primary flow | Fallback | Notes |
 |----------|--------------|----------|-------|
-| GitHub | Device flow via octocrab | PAT (validated against the API before storing) | Scope `repo`. |
+| GitHub | [Device](../domain/entities/device.md) flow via octocrab | PAT (validated against the API before storing) | Scope `repo`. |
 | GitLab | RFC 8628 device flow via reqwest, public client, GitLab 17.9 or later | PAT (`glpat-` prefix, sent as `PRIVATE-TOKEN`), validated against `/api/v4/user` | Scopes `read_repository` and `write_repository` for OAuth. The PAT needs `api`, because narrower scopes cannot `POST /projects`. OAuth tokens expire after two hours and carry a refresh token. |
 | Codeberg | Authorization-code OAuth with PKCE and a localhost `TcpListener` callback | Scoped PAT with `write:repository` | Forgejo has no device flow. Forgejo OAuth tokens have no scope support, so the scoped PAT is the least-privilege option. Scope string `repository`. |
 
@@ -101,7 +101,7 @@ CLI behavior: `baluard vaults list` shows slug, display name, provider, state, a
 
 ### Security model of keep-unlocked
 
-Keeping N vaults unlocked holds up to N Root Keys, Space Group Keys, and active Item Keys in daemon memory at once. That holds for as long as each stays inside its own auto-lock window. This is a deliberate trade of exposure for switching speed, recorded as T15 in `docs/security/threat-model.md`. Existing controls are unchanged: key material is `mlock`ed and zeroized on drop, the socket is `0600` with peer-credential checks, and tokens are per vault. Multi-vault widens the amount of resident material, not per-key protection. Mitigations: each vault expires on its own idle timer. The default `auto_lock_minutes` should not be raised for multi-vault setups. The desktop locks every vault when the window loses focus. Tauri `WindowEvent::Focused(false)` calls `vaults.lock_all`, and the frontend clears its token cache and refreshes on focus regain. And `VaultHost::log_mlock_budget` logs resident key bytes (96 bytes per vault for the Root Key and SGK, plus Item Keys) against `RLIMIT_MEMLOCK` after every unlock. It logs with a warning at twice the budget on Unix. Older Linux defaults of 64 KB can be approached with many vaults; `mlock` failure stays best-effort (logged, not fatal). Showing the unlocked-vault count and timers in settings is recommended so the exposure is legible.
+Keeping N vaults unlocked holds up to N Root Keys, [Space](../domain/entities/space.md) Group Keys, and active Item Keys in daemon memory at once. That holds for as long as each stays inside its own auto-lock window. This is a deliberate trade of exposure for switching speed, recorded as T15 in `docs/security/threat-model.md`. Existing controls are unchanged: key material is `mlock`ed and zeroized on drop, the socket is `0600` with peer-credential checks, and tokens are per vault. Multi-vault widens the amount of resident material, not per-key protection. Mitigations: each vault expires on its own idle timer. The default `auto_lock_minutes` should not be raised for multi-vault setups. The desktop locks every vault when the window loses focus. Tauri `WindowEvent::Focused(false)` calls `vaults.lock_all`, and the frontend clears its token cache and refreshes on focus regain. And `VaultHost::log_mlock_budget` logs resident key bytes (96 bytes per vault for the Root Key and SGK, plus Item Keys) against `RLIMIT_MEMLOCK` after every unlock. It logs with a warning at twice the budget on Unix. Older Linux defaults of 64 KB can be approached with many vaults; `mlock` failure stays best-effort (logged, not fatal). Showing the unlocked-vault count and timers in settings is recommended so the exposure is legible.
 
 ## Consequences
 

@@ -29,10 +29,12 @@ Only the on-screen vault remains unlocked across backgrounding. `ON_STOP` locks 
 
 ## Consequences
 
-The three-session limit is constant. A fourth Space requires another unlock ceremony. Session entries do not survive process exit. Resident keys are held for at most three vaults, Argon2id remains transient and user-serialized, and the `:autofill` process retains its KEK-only path. Per-vault biometric quick unlock is unchanged and remains available across process exit.
+The three-session limit is constant. A fourth [Space](../domain/entities/space.md) requires another unlock ceremony. Session entries do not survive process exit. Resident keys are held for at most three vaults, Argon2id remains transient and user-serialized, and the `:autofill` process retains its KEK-only path. Per-vault biometric quick unlock is unchanged and remains available across process exit.
 
 ## References
 
 - Desktop `VaultHost`
 - `AuthViewModel`
 - `doAutoLock`
+
+See also: [Vault](../domain/entities/vault.md).

@@ -6,10 +6,6 @@ created: 2026-11-10
 updated: 2026-12-07
 owners:
   - Esteban
-packages:
-  - baluard-core
-  - baluard-runtime
-  - baluard-daemon
 artifact: "pylos://decisions/ADR0106-attachment-blobs-off-main.md"
 description: "Implemented design migrated from baluard/docs/designs/attachment-storage.md."
 tags: [plan, shipped]

@@ -32,7 +32,7 @@ Baluard already runs two side channels on `refs/notes`, both invisible in forge 
 |---|---|
 | `v` | Integer, 1. |
 | `type` | Dot-separated segments, each in `[a-z0-9-]`. The first segment is the topic. |
-| `from` | Device uuid. Never rendered as identity. Unauthenticated on unsigned messages. |
+| `from` | [Device](../domain/entities/device.md) uuid. Never rendered as identity. Unauthenticated on unsigned messages. |
 | `at` | Epoch seconds. Informational only. Must equal the `at` in the file name. |
 | `id` | Lowercase hex SHA-256 (64 characters) over the canonical envelope with `id` and `sig` excluded. The reader hashes the parsed generic document, not its own typed struct, so unknown fields stay in the hash. |
 | `body` | Numeric and enum fields only. |

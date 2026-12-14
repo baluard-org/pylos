@@ -29,3 +29,5 @@ The hybrid key field landed 2026-12-03 (573b3fcf). Any older build that deserial
 ## Outcome
 
 Already shipped: the serde(flatten) extra maps on DeviceRegistry and DeviceEntry landed 2026-12-03 with ADR 0117 PQ-0 (822c2dab), and devices.rs::roundtrip_preserves_unknown_hybrid_fields proves the registry and per-entry round-trip. The 12-03..12-06 live-vault strips came from binaries built before that guard; the current fleet (0.18.1+) preserves unknown fields. No code change needed.
+
+See also: [Device](../domain/entities/device.md).

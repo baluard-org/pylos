@@ -40,3 +40,5 @@ The periodic 3-minute heartbeat pull is replaced by event-driven triggers and a 
 The fixed timing fingerprint is removed and idle desktops no longer pull on a schedule.
 
 The 30-minute fallback is still required. Under the keep-unlocked model (ADR 0022) with N unlocked vaults. An event-driven-only design can miss the case where device A made an edit while device B sat idle and none of B's events fired. The timer is the quiet backstop, not the primary sync path.
+
+See also: [Vault](../domain/entities/vault.md).

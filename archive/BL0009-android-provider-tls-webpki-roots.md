@@ -33,7 +33,7 @@ Found on the Pixel 8 device test on 2026-12-12, while verifying BL0006. Also fix
 
 ## Outcome
 
-Fixed in baluard commits 5c53f356 and 26f05b44 (2026-12-12). `types::provider_http_client` hands reqwest a preconfigured `rustls::ClientConfig` over webpki roots; reqwest stays on its `rustls` feature so the types unify. Device verification of the OAuth leg is still open until the rebuilt APK runs on the phone.
+Fixed in baluard commits 5c53f356 and 26f05b44 (2026-12-12). `types::provider_http_client` hands reqwest a preconfigured `rustls::ClientConfig` over webpki roots; reqwest stays on its `rustls` feature so the types unify. [Device](../domain/entities/device.md) verification of the OAuth leg is still open until the rebuilt APK runs on the phone.
 
 ## Review amendment (2026-12-12, Claude session review)
 

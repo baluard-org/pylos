@@ -18,7 +18,7 @@ Numbered in design chronology. Each record carries its context, decision, and co
 |--------|-------|
 | [0001](pylos://decisions/ADR0001-rust-core-memory-security.md) | Rust Core and Memory Security |
 | [0002](pylos://decisions/ADR0002-storage-engine-padded-buckets-hashed-filenames.md) | Storage Engine: Padded Buckets and Hashed Filenames |
-| [0003](pylos://decisions/ADR0003-key-hierarchy-device-bootstrapping.md) | Key Hierarchy and Device Bootstrapping |
+| [0003](pylos://decisions/ADR0003-key-hierarchy-device-bootstrapping.md) | Key Hierarchy and [Device](../domain/entities/device.md) Bootstrapping |
 | [0004](pylos://decisions/ADR0004-conflict-auto-resolution-index-healing.md) | Conflict Auto-Resolution and Index Healing |
 | [0005](pylos://decisions/ADR0005-mobile-jit-sync.md) | Mobile Just-in-Time Synchronization |
 | [0006](pylos://decisions/ADR0006-desktop-auto-sync.md) | Desktop Auto-Synchronization |
@@ -44,7 +44,7 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0026](pylos://decisions/ADR0026-event-driven-sync-pull.md) | Event-Driven Sync Pull |
 | [0027](pylos://decisions/ADR0027-sync-header-refactor-plus-favicons.md) | Sync Header Refactor + Favicons |
 | [0028](pylos://decisions/ADR0028-android-autofill-quick-settings-accessibility-architecture.md) | Android Autofill & Quick-Settings Accessibility Architecture |
-| [0029](pylos://decisions/ADR0029-domain-equivalence-app-to-web-matching-with-per-app-trust.md) | Domain Equivalence & App-to-Web Matching with Per-App Trust |
+| [0029](pylos://decisions/ADR0029-domain-equivalence-app-to-web-matching-with-per-app-trust.md) | [Domain](../domain/AGENTS.md) Equivalence & App-to-Web Matching with Per-App Trust |
 | [0030](pylos://decisions/ADR0030-one-shot-item-packages-plus-contact-card-v2.md) | One-Shot Item Packages (IS-3) + Contact Card v2 |
 | [0031](pylos://decisions/ADR0031-field-scoped-reveals-two-flavors.md) | Field-Scoped Reveals, Two Flavors (IS-6) |
 | [0032](pylos://decisions/ADR0032-pair-space.md) | Pair Space (IS-5) |
@@ -127,7 +127,7 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0110](pylos://decisions/ADR0110-ssh-agent-serve.md) | The Daemon Serves Vault SSH Keys Over an OpenSSH Agent Socket |
 | [0111](pylos://decisions/ADR0111-agent-serves-imported-rsa.md) | The Agent Serves Imported RSA Keys |
 | [0112](pylos://decisions/ADR0112-local-folder-sync-transport.md) | Local Folder Sync Transport (Dropbox, Drive, iCloud Drive, Syncthing) |
-| [0113](pylos://decisions/ADR0113-optional-p2p-sync-transport.md) | Optional P2P Sync Transport Across Desktop, Mobile, and CLI |
+| [0113](pylos://decisions/ADR0113-optional-p2p-sync-transport.md) | Optional [P2P Sync](../domain/entities/p2p-sync.md) Transport Across Desktop, Mobile, and CLI |
 | [0114](pylos://decisions/ADR0114-browser-tethered-to-mobile.md) | Browser Extension Tethered to the Mobile App (unlock authority over a relay) |
 | [0115](pylos://decisions/ADR0115-dependency-advisory-backlog.md) | Dependency Advisory Backlog (accepted-risk families) |
 | [0116](pylos://decisions/ADR0116-mcp-agent-server.md) | MCP Agent Server (coding agents read logins and TOTP under per-read approval) |

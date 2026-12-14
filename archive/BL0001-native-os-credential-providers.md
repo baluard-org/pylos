@@ -93,3 +93,5 @@ Recorded recommendation, order matters:
 ## Verdict
 
 Research delivered to the user 2026-11-19. No product defect found; this is an integration roadmap with prerequisites (MSIX/Store packaging variant, Apple entitlement request, credentialsd tracking). Recorded for later implementation; the platform facts above were current as of 2026-11-19 and should be re-verified before implementation starts. The Linux portal spec and the Windows API surface are both moving targets.
+
+See also: [Vault](../domain/entities/vault.md).

@@ -6,9 +6,6 @@ created: 2026-11-10
 updated: 2026-12-07
 owners:
   - Esteban
-packages:
-  - baluard-core
-  - baluard-cli
 artifact: "pylos://decisions/ADR0105-vault-empty-and-squash-rewrite.md"
 description: "Implemented design migrated from baluard/docs/designs/vault-empty.md."
 tags: [plan, shipped]

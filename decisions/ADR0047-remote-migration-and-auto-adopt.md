@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-A Space's git remote is transport and may need to move. Followers must not adopt a remote until it contains the history they need. Pointer data must also be authenticated as committed state before it changes a device's remote.
+A [Space](../domain/entities/space.md)'s git remote is transport and may need to move. Followers must not adopt a remote until it contains the history they need. Pointer data must also be authenticated as committed state before it changes a device's remote.
 
 An automatic move to a hostile host could expose provider credentials during an authentication challenge. Failed migration attempts must preserve local user work.
 

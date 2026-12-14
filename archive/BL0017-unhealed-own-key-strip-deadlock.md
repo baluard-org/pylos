@@ -36,7 +36,7 @@ Two gaps combine:
 
 ## Notes
 
-- Evidence: S25U diagnostics 2026-12-12 (app 0.18.2, head 0f2228f ahead 1 / behind 75). Base 5dc79f274 shows d7624c07 enc 1216; tip cd0c39c shows d7624c07 keyless. Vault-history walk: strips at 42c21a679, 5b4f72cde, 924743656, 4a5ebf782 healed for 4d7209ce and f40d89be only.
+- Evidence: S25U diagnostics 2026-12-12 (app 0.18.2, head 0f2228f ahead 1 / behind 75). Base 5dc79f274 shows d7624c07 enc 1216; tip cd0c39c shows d7624c07 keyless. [Vault](../domain/entities/vault.md)-history walk: strips at 42c21a679, 5b4f72cde, 924743656, 4a5ebf782 healed for 4d7209ce and f40d89be only.
 - Guard semantics preserved: counting the local HEAD as refusal evidence stays forbidden (0.14.0 unpublished-bump tolerance). This change only skips a refusal; it never adds one.
 - Related: BL0011 (head-level refusal rule), BL0016 (pin re-pin on rotation), BL0013 (strip-writer class). The pins on other clients must not fight the heal. d7624c07's key is unchanged since 5dc79f274. So a heal re-publish is a first sighting or a match, never a mismatch.
 

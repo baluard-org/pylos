@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-After a vault is flipped to team shape, members must not hold the Root Key, while admins still need keys to administer the Space. The invite and unlock paths initially ignored role, preventing elevated joiners from acting as admins. A reset admin's old device also retained a keywrap and could otherwise pass an admin-role check.
+After a vault is flipped to team shape, members must not hold the Root Key, while admins still need keys to administer the [Space](../domain/entities/space.md). The invite and unlock paths initially ignored role, preventing elevated joiners from acting as admins. A reset admin's old device also retained a keywrap and could otherwise pass an admin-role check.
 
 ## Decision
 

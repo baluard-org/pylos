@@ -6,8 +6,6 @@ created: 2026-11-10
 updated: 2026-12-07
 owners:
   - Esteban
-packages:
-  - baluard-mcp
 artifact: "repo://baluard/crates/baluard-mcp/src/lib.rs"
 description: "Implemented design migrated from baluard/docs/designs/mcp-server.md."
 tags: [plan, shipped]

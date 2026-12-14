@@ -35,7 +35,7 @@ Settings reads used by the gate are encrypted. A handle with a stale root after 
 
 Approval is consumed even if a later operation fails, including a seat-strike failure. Retrying requires new co-approval because state may have changed. The pending-asks card is desktop-first; the mobile bridge method exists without a card.
 
-Groups, broader dual-control generalization, access review, the full timeline, advisory policies, and the mobile multi-Space host remain S4 work.
+Groups, broader dual-control generalization, access review, the full timeline, advisory policies, and the mobile multi-[Space](../domain/entities/space.md) host remain S4 work.
 
 ## References
 

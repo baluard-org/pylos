@@ -82,3 +82,5 @@ A viewer-accepted capture would otherwise wedge at push time, because cipher pat
 - `crates/baluard-nmh/`
 - `browser/{shared,chrome,firefox}/`, with about 95% shared code and target wrappers
 - `desktop/src/components/BridgeTab.jsx`
+
+See also: [Vault](../domain/entities/vault.md).

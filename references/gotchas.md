@@ -20,7 +20,7 @@ tags: [reference, dev]
 
 - **Master Password Verification:** `vault.unlock` proves the master password on every invocation path. The already-unlocked short-circuit verifies the supplied password against the KEK canary before acknowledging or minting a session token. A wrong password burns the rate-limit budget. `VaultState::reprompt_verify` is the dedicated 30-second tokenless verification path.
 - **Index Key Derivation:** The cipher index key derives from `RootKey` (`derive_index_key`), not `SpaceGroupKey`. Index read failures degrade gracefully to a full vault entry scan.
-- **Single Master Password per Vault:** Each vault has exactly one `meta/kek-canary.enc` and one KDF salt. `change_master_password` updates the single canary. Multi-user spaces use identity-rooted envelope wrapping.
+- **Single Master Password per [Vault](../domain/entities/vault.md):** Each vault has exactly one `meta/kek-canary.enc` and one KDF salt. `change_master_password` updates the single canary. Multi-user spaces use identity-rooted envelope wrapping.
 - **Software AES Execution:** No hardware-AES compiler flags are configured; the codebase uses `aes 0.8.4` fixslice implementation (25–40 MB/s on mid-range devices).
 - **Rekey Survivor Unlock:** `rotate_root_key` generates HPKE wraps of the new `RootKey` for every enrolled device in the roster. Survivors adopt their wrapped keys from `meta/rekey/<epoch>.txn` before cross-device healing.
 - **Rotation Coverage:** Both key rotation functions must re-encrypt and cover `settings.enc`, generator history, attachments, emergency escrow, and avatars (`meta/avatar.enc`).
@@ -56,7 +56,7 @@ tags: [reference, dev]
 ## 4. Android Autofill and Mobile Invariants
 
 - **Autofill Memory Footprint:** The `:autofill` process uses `unlock_with_kek` to avoid running the memory-heavy Argon2id KDF on memory-constrained service paths.
-- **App-to-Web Trust Isolation:** Domain candidate matching from application package labels requires explicit user confirmation. Trust decisions are bound to exact package names (`trusted_app_packages`); lookalike package names cannot inherit trust.
+- **App-to-Web Trust Isolation:** [Domain](../domain/AGENTS.md) candidate matching from application package labels requires explicit user confirmation. Trust decisions are bound to exact package names (`trusted_app_packages`); lookalike package names cannot inherit trust.
 - **Save Token Handoff:** Intent handoffs between `:autofill` and `MainActivity` use random UUID tokens stored in app sandbox storage (`AutofillSaveToken`). This bypasses spoofing risks on older Android versions.
 - **TileService Intent Dispatch:** Android 14+ (targetSdk 34+) rejects `startActivityAndCollapse(Intent)`. Handlers must branch to use the `PendingIntent` overload on API 34+.
 - **Accessibility Service Concurrency:** `BaluardAccessibilityService` must run session decrypts on a background coroutine scope (`AutofillSession.scope`). It must never call `runBlocking` on the Android accessibility main thread.
@@ -93,3 +93,5 @@ tags: [reference, dev]
 - **Build Preflight Environment:** Homebrew's `pkg-config` may shadow system paths on Linux; set `PKG_CONFIG_PATH=/usr/lib64/pkgconfig` when building desktop packages.
 - **Release Protocol:** All release processes must follow `docs/dev/release-protocol.md`, ensuring version synchronization across the seven canonical version manifests.
 - **Changelog Maintenance:** User-facing pull requests must update `CHANGELOG.md` under `## [UNRELEASED]`.
+
+See also: [Space](../domain/entities/space.md).

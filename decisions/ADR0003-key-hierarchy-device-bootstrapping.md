@@ -13,13 +13,13 @@ description: "Migrated from baluard/docs/adr/0003-key-hierarchy-device-bootstrap
 tags: [adr]
 ---
 
-# ADR 0003. Key Hierarchy and Device Bootstrapping
+# ADR 0003. Key Hierarchy and [Device](../domain/entities/device.md) Bootstrapping
 
 > Status: Accepted
 
 ## Context
 
-Vault access must support encrypted storage, device identity, new-device setup through Git providers, and secure storage of credentials used for background synchronization. The original record described a device key escrowed in the repository and a Space Group Key wrapped in `meta/access_list.json`. The implementation moved on from both, and this record states the model as built.
+[Vault](../domain/entities/vault.md) access must support encrypted storage, device identity, new-device setup through Git providers, and secure storage of credentials used for background synchronization. The original record described a device key escrowed in the repository and a [Space](../domain/entities/space.md) Group Key wrapped in `meta/access_list.json`. The implementation moved on from both, and this record states the model as built.
 
 ## Decision
 

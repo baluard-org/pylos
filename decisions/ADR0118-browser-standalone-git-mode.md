@@ -38,13 +38,13 @@ Three constraints shape the design:
 3. **Unlock without enrolling a device, using the 24-word recovery phrase.**
    - Unwrap the Root Key in WASM from `meta/recovery-kit.json` (or legacy `meta/recovery.json`) using the user's 24-word BIP-39 phrase. Verifying `root_check` on format 2 kits.
    - When `meta/kek-canary.enc` is present, optionally verify the master password as an extra local check before revealing entries. Without persisting either secret.
-   - Derive the Space Group Key and per-item keys in WASM memory, decrypt `ciphers/<uuid>.enc` envelopes (since `meta/index.enc` is gitignored and local-only). Build the in-memory index, and run URI matching (`uri-match`).
+   - Derive the [Space](../domain/entities/space.md) Group Key and per-item keys in WASM memory, decrypt `ciphers/<uuid>.enc` envelopes (since `meta/index.enc` is gitignored and local-only). Build the in-memory index, and run URI matching (`uri-match`).
    - Team-mode Shared Spaces (ADR 0085) where the user is a non-Owner member without a Root Key. Remain out of scope for standalone mode and require an enrolled device (desktop or ADR 0114 tether).
 
 4. **Fetch encrypted vault files directly over provider HTTPS APIs.**
    - Support GitHub, GitLab, and Codeberg using the extension's existing `host_permissions` (`http://*/*`, `https://*/*`), avoiding page CORS restrictions.
    - Fetch the repository tree and required encrypted blobs (`meta/recovery-kit.json`, `meta/rk-canary.enc`, `meta/kdf-params.json`, `meta/kek-canary.enc`, and `ciphers/<uuid>.enc` files). Via provider REST APIs, or read-only Git Smart HTTP (`git-upload-pack`) as a future optimization.
-   - Authenticate with a fine-grained read-only Personal Access Token (recommended for borrowed PCs) or OAuth Device Flow / PKCE. Never request write scopes when a read-only token suffices.
+   - Authenticate with a fine-grained read-only Personal Access Token (recommended for borrowed PCs) or OAuth [Device](../domain/entities/device.md) Flow / PKCE. Never request write scopes when a read-only token suffices.
 
 5. **Compile a minimal `baluard-core` WASM subset to `wasm32-unknown-unknown`.**
    - Feature-gate `baluard-core` (or add a thin `crates/baluard-browser-wasm` crate) with `default-features = false`. So `git-sync` (`git2`), `p2p` (`iroh`), `fido2`, `keyring`, `reqwest`, `tokio`, and `dirs` are excluded.

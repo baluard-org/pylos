@@ -39,3 +39,5 @@ Process isolation keeps credential evaluation off the main UI process. And the O
 ## References
 
 - `docs/adr/0090-android-autofill.md` and `docs/adr/0091-android-accessibility-tile.md` for requirements and verification
+
+See also: [Domain](../domain/AGENTS.md), [Vault](../domain/entities/vault.md).

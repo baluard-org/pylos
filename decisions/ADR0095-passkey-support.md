@@ -189,3 +189,5 @@ Source was preferred over the plan text. Differences: the plan's phase 2 ceremon
 - `crates/baluard-daemon/src/handler.rs`
 - `crates/baluard-uniffi/src/lib.rs`
 - `mobile/androidApp/src/androidMain/kotlin/app/baluard/mobile/passkeys/`
+
+See also: [Vault](../domain/entities/vault.md).

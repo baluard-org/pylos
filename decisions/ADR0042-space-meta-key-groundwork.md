@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0042-space-meta-key-groundwork.md."
 tags: [adr]
 ---
 
-# ADR 0042. Space Meta Key Groundwork (S3-7a)
+# ADR 0042. [Space](../domain/entities/space.md) Meta Key Groundwork (S3-7a)
 
 > Status: Accepted (2026-09-24)
 

@@ -28,7 +28,7 @@ The fields `display_name`, `subtitle`, and `avatar_ext` are stored in `meta/prof
 The avatar is a separate file in the vault directory, synchronized through Git, so that image bytes do not bloat the settings diffs. The original decision stored it as unencrypted `meta/avatar.{ext}` on the rationale that the vault is encrypted at rest. That rationale was wrong for a Git-synchronized vault, because the file reached the remote in cleartext as personal data. The implementation was changed (the M1 audit fix) and the encrypted layout is now authoritative:
 
 - The image is stored as `meta/avatar.enc` regardless of the source extension. As an AES-256-GCM envelope of the form 12-byte nonce, ciphertext, 16-byte tag. That is the same envelope as attachments. The plaintext extension is kept only inside the encrypted `profile.enc` as `avatar_ext`.
-- The key is derived by a domain-separated derivation (`derive_avatar_key`), separate from item keys. It originally derived from the Space Group Key. And it now derives from the member-visible metadata key material. That is so that member devices can read the avatar after a team-shape flip (ADR 0060). Reads try the metadata key first and fall back to the legacy SGK derivation. Any rewrite migrates the blob, and rotation re-encrypts it.
+- The key is derived by a domain-separated derivation (`derive_avatar_key`), separate from item keys. It originally derived from the [Space](../domain/entities/space.md) Group Key. And it now derives from the member-visible metadata key material. That is so that member devices can read the avatar after a team-shape flip (ADR 0060). Reads try the metadata key first and fall back to the legacy SGK derivation. Any rewrite migrates the blob, and rotation re-encrypts it.
 - Legacy plaintext `meta/avatar.{ext}` files are deleted when a new avatar is set. All whitelisted extensions are removed, not only the previous one, so that no stray plaintext copy remains.
 
 Input constraints are enforced by the daemon before any write. The extension must be one of `png`, `jpg`, `jpeg`, `gif`, or `webp`; the whitelist is the path-traversal guard for the legacy file names. The base64 payload is capped at 350,000 characters, which is about 256 KB of decoded image data. The core encryption helper has its own plaintext limit of 350 KiB. Setting an empty payload removes the avatar and clears `avatar_ext`. The managing-device rule from ADR 0060 applies: avatar writes are refused on devices that are not allowed to write shared metadata.
@@ -48,3 +48,5 @@ Profile fields and the avatar image are encrypted. The avatar is a separate Git-
 - `vault.avatar.get`, `vault.avatar.set`
 - ADR 0021 for `meta/settings-pub.json` and `meta/settings.enc`
 - ADR 0060 for the member-visible avatar key and the write-gate rule
+
+See also: [Vault](../domain/entities/vault.md).

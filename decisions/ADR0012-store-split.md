@@ -53,4 +53,6 @@ The record describes the structure as decided on 2026-06-04. The implementation 
 ## References
 
 - ADR 0013 for the refactors and frontend constraints that followed.
-- ADR 0101 for the original Domain 7 grouping.
+- ADR 0101 for the original [Domain](../domain/AGENTS.md) 7 grouping.
+
+See also: [Vault](../domain/entities/vault.md).

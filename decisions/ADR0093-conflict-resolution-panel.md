@@ -139,3 +139,5 @@ The panel remains non-dismissable until a verdict is selected.
 - `crates/baluard-runtime/src/autosync.rs`
 - `desktop/src/components/ConflictResolutionPanel.jsx`
 - `desktop/src/lib/conflictFlow.js`
+
+See also: [Device](../domain/entities/device.md), [Vault](../domain/entities/vault.md), [Space](../domain/entities/space.md).

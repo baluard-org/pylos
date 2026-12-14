@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-The Space Recovery Kit requires a disaster recovery ceremony for a fresh clone. A fresh multi-device clone cannot open a `VaultHandle`: device resolution needs a local keystore to match keywraps, and the clone has none.
+The [Space](../domain/entities/space.md) Recovery Kit requires a disaster recovery ceremony for a fresh clone. A fresh multi-device clone cannot open a `VaultHandle`: device resolution needs a local keystore to match keywraps, and the clone has none.
 
 ## Decision
 
@@ -36,3 +36,5 @@ The ceremony assumes the master password is known; the kit covers device loss, n
 - ADR 0067
 - `create_introduction`
 - `join.introduce`
+
+See also: [Vault](../domain/entities/vault.md).

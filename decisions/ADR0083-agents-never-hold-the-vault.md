@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0083-agents-never-hold-the-vault.md
 tags: [adr]
 ---
 
-# ADR 0083. Agents Never Hold the Vault
+# ADR 0083. Agents Never Hold the [Vault](../domain/entities/vault.md)
 
 > Status: Accepted (2026-10-30; amended by [ADR 0116](ADR0116-mcp-agent-server.md), 2026-11-22: MCP ships before beta over daemon HTTP and CLI stdio, and Windows named-pipe IPC is implemented).
 

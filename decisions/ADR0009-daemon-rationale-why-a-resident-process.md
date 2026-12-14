@@ -23,7 +23,7 @@ Every mainstream competitor ships a daemonless desktop app: an Electron or stand
 
 ## Decision
 
-The vault engine will run in a separate daemon process, owned as a sidecar by the desktop application. It is not folded into the UI process. The daemon is the only process that holds the KEK, Root Key, and Space Group Keys (SGKs). The reasons, in priority order:
+The vault engine will run in a separate daemon process, owned as a sidecar by the desktop application. It is not folded into the UI process. The daemon is the only process that holds the KEK, Root Key, and [Space](../domain/entities/space.md) Group Keys (SGKs). The reasons, in priority order:
 
 1. **Key-process isolation (the load-bearing reason).** The desktop webview parses remote-influenced content, including favicons, imported files, and entry strings. A decoder or rendering flaw in the UI tier can reach displayed plaintext and the clipboard, but not key material. Keeping `baluard-runtime` inside the application process would convert a compromised UI into a compromised vault. Bitwarden accepts this exposure because its cryptography already runs in the renderer; Baluard does not require that design.
 2. **Single synchronization writer per machine**. The daemon is the sole synchronization writer for the on-disk repository. And its `cycle_lock` prevents parallel synchronization cycles (ADR 0006). Without the daemon, the NMH and CLI would run commit, pull, and push cycles in separate processes. Git file locks serialize raw writes but not semantic intent. So concurrent cycles would churn merge conflicts and race on `sync-state.json`. Bitwarden's server arbitrates per-object revisions, while a Git remote arbitrates far less. With the weaker arbiter, a single writer is not optional.

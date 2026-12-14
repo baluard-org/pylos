@@ -15,7 +15,7 @@ tags: [adr]
 
 # ADR 0085. Sharing Spaces, Roles, and Collections
 
-> Status: Accepted (2026-09-28). Complete: every planned phase shipped (P, S1a, S1b, S2 with its UI waves, S3-1 through S3-9). And the six sharing screens on desktop and mobile, the Space settings knobs, and S4-1. The organization power pack is recorded in ADR 0087, which also owns the deferred and parked sharing items. Per-slice implementation history lives in ADR 0030 through 0084 and is not repeated here.
+> Status: Accepted (2026-09-28). Complete: every planned phase shipped (P, S1a, S1b, S2 with its UI waves, S3-1 through S3-9). And the six sharing screens on desktop and mobile, the [Space](../domain/entities/space.md) settings knobs, and S4-1. The organization power pack is recorded in ADR 0087, which also owns the deferred and parked sharing items. Per-slice implementation history lives in ADR 0030 through 0084 and is not repeated here.
 
 ## Context
 
@@ -100,7 +100,7 @@ Personal rotation covers the content key, identity re-encryption, settings, gene
 
 Membership is stored per file everywhere, and plaintext is limited to identifiers, display names, and trust levels. Email addresses are never shipped.
 
-- `meta/members/<member_id>.json` holds the identifier, display name, role, trust, and the forge username used for provider seat wiring. Device bindings live at `meta/members/<member>/devices/<device>.json`.
+- `meta/members/<member_id>.json` holds the identifier, display name, role, trust, and the forge username used for provider seat wiring. [Device](../domain/entities/device.md) bindings live at `meta/members/<member>/devices/<device>.json`.
 - `meta/collections/<id>.json` holds the grants (`{member, access, expires_at?}`) in plaintext and the collection name encrypted under the CK. Grantees see real names; non-grantees see an opaque identifier. An organization may opt in to a plaintext catalog of collection identifiers (`meta/collections/catalog.json`). So requesters can name what they ask for, and the names stay encrypted.
 - `meta/members/<member>/requests/<id>.json` holds just-in-time access asks, sealed to the approver set. With one random payload key wrapped per live Owner or Admin row. The seal binds request, requester, and approver, so a pending file copied into another member's subtree is inert.
 - Every member must hold an account on the Space's provider. Cross-provider membership is impossible, and the product says so at first run.

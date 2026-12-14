@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-Team-vault members who need access to one collection must not receive the vault Root Key. Before this change, member devices held the Root Key and the Space Group Key, even when their access was limited to a collection.
+Team-vault members who need access to one collection must not receive the vault Root Key. Before this change, member devices held the Root Key and the [Space](../domain/entities/space.md) Group Key, even when their access was limited to a collection.
 
 The change must also prevent offline key distribution through every sync and approval path. A member device can open any committed key wrap addressed to its device, regardless of the unlock path enforced by the application.
 

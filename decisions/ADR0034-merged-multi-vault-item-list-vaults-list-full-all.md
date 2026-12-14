@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0034-merged-multi-vault-item-list-v
 tags: [adr]
 ---
 
-# ADR 0034. Merged Multi-Vault Item List, `vaults.list_full_all` (S2-5)
+# ADR 0034. Merged Multi-[Vault](../domain/entities/vault.md) Item List, `vaults.list_full_all` (S2-5)
 
 > Status: Accepted (2026-09-22)
 

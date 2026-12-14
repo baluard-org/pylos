@@ -6,11 +6,6 @@ created: 2026-11-10
 updated: 2026-12-07
 owners:
   - Esteban
-packages:
-  - baluard-core
-  - desktop
-  - mobile
-  - browser
 artifact: "repo://baluard/crates/baluard-core/src/providers/"
 description: "Implemented design migrated from baluard/docs/designs/bitbucket-provider.md."
 tags: [plan, shipped]

@@ -47,3 +47,5 @@ Root cause of the user-reported failure on 2026-12-12. Confirmed by source revie
 ## Outcome
 
 Fixed in baluard commit cf20092 (2026-12-12). New uniffi export `open_vault_for_remote_enroll` builds the `VaultState` without `state.open()`; `VaultRepository.beginRemoteEnroll` calls it. Runtime test `remote_enroll_survives_multi_device_clone_without_open` in `repo://baluard/crates/baluard-runtime/src/state.rs` reproduces the exact clone failure and drives begin/approve/poll to unlocked on the unopened state. Clippy and the Kotlin android compile pass. The bindings regen trap on this host is recorded in memory: hand-extended the committed generated files in the existing column-0 facade style.
+
+See also: [Vault](../domain/entities/vault.md).

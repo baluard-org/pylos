@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0032-pair-space.md."
 tags: [adr]
 ---
 
-# ADR 0032. Pair Space (IS-5)
+# ADR 0032. Pair [Space](../domain/entities/space.md) (IS-5)
 
 > Status: Accepted (2026-09-22)
 

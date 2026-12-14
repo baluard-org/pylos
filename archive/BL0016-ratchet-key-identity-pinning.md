@@ -33,3 +33,5 @@ Implemented in commit 67e4e2d0 (2026-12-12), tighter than the design note above:
 ## Review amendment (2026-12-12, Claude session review)
 
 HARDWARE-SEAL ROTATION: the original premise (no sanctioned in-place hybrid key swap) was wrong. Rotate_and_seal swaps both the hybrid and the signing key under the same device id. Commit a8251b57 redesigned the pin: device_key_pins (BTreeMap of struct {hybrid_sha256, signing_sha256}) records both halves. The both-halves change re-pins as the rotation shape (audited). Hybrid-only change refuses with VaultError::Corrupt. Pins evaluate at heads only; a refused pull persists no pins. Known limit: the rotation shape is forgeable by the signing-key holder (device compromise, out of scope).
+
+See also: [Vault](../domain/entities/vault.md).

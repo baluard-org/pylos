@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-A Space must remain recoverable if every admin device is lost. In that case no admin quorum can approve recovery. The personal-vault phrase recovery resets its device registry, but a Space roster is required for peers to verify signatures.
+A [Space](../domain/entities/space.md) must remain recoverable if every admin device is lost. In that case no admin quorum can approve recovery. The personal-vault phrase recovery resets its device registry, but a Space roster is required for peers to verify signatures.
 
 ## Decision
 

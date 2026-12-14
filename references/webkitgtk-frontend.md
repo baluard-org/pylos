@@ -59,3 +59,5 @@ echo "deb [trusted=yes] http://snapshot.debian.org/archive/debian/20240101T00000
 ```
 
 - The real-app check is the e2e harness: `run-e2e-desktop.sh` seeds a sandbox vault and serves the frontend with vite. It drives the actual WebKitGTK webview through tauri-driver under Xvfb. It rebuilds the daemon, CLI, and desktop binary before each run. If the desktop build fails, build it by hand with `cargo build --manifest-path desktop/src-tauri/Cargo.toml`.
+
+See also: [Vault](../domain/entities/vault.md).

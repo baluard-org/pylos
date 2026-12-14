@@ -32,3 +32,5 @@ Fixed in commit aa6a1a63 (2026-12-12): the blocking task re-reads the epoch from
 ## Review amendment (2026-12-12, Claude session review)
 
 REVIEW AMENDMENT: matching on the post-pull epoch was not enough. The root key and SGK are captured pre-pull, so approving across a rotation lands a dead keywrap. Commit ceda004d aborts approval with a retryable error when the post-pull epoch differs from the unlock-time epoch. Rotation-mid-approval test still open (expensive fixture).
+
+See also: [Device](../domain/entities/device.md).

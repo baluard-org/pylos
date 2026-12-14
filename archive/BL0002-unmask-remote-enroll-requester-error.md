@@ -35,3 +35,5 @@ Root cause of the observed failure is BL0006. This ticket removes the masking so
 ## Outcome
 
 Fixed in baluard commit 9554a540 (2026-12-12). Removed the tap-handler overwrite of `vm.error` (the screen renders `error ?: vm.error`), the busy guard now sets an error, and `BaluardException.WrongPassword` maps to `login.wrongPassword`. Kotlin android compile passes.
+
+See also: [Device](../domain/entities/device.md).

@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0110-ssh-agent-serve.md."
 tags: [adr]
 ---
 
-# ADR 0110. The Daemon Serves Vault SSH Keys Over an OpenSSH Agent Socket
+# ADR 0110. The Daemon Serves [Vault](../domain/entities/vault.md) SSH Keys Over an OpenSSH Agent Socket
 
 > Status: Accepted (2026-11-15).
 

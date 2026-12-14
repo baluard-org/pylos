@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0055-defaults-are-a-contract-writte
 tags: [adr]
 ---
 
-# ADR 0055. Defaults Are a Contract Written Twice (§6.5 Space settings and provider gate)
+# ADR 0055. Defaults Are a Contract Written Twice (§6.5 [Space](../domain/entities/space.md) settings and provider gate)
 
 > Status: Accepted (2026-09-27)
 

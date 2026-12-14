@@ -39,3 +39,5 @@ Run the refusal check against the merge tip after applying all commits, not per 
 ## Outcome
 
 Fixed in commit 7a250f0c (2026-12-12). Refusal moved to heads with remote-side evidence only; per-commit PQ-2 observation kept; PQ refusals now record to meta/refusals.log. Semantics preserved: absent device rows and tombstoned member files are offboarding, never strips. Full baluard-core suite green (1292 passed).
+
+See also: [Device](../domain/entities/device.md).

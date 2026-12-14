@@ -48,7 +48,7 @@ Implements all cryptographic primitives, key hierarchy management, padded-bucket
 
 ## Exposes (stable surface; safe to build on)
 
-- Vault CRUD, key hierarchy, crypto primitives, sync engine, and `ForgeProvider` trait in `crates/baluard-core/src/lib.rs`.
+- [Vault](../domain/entities/vault.md) CRUD, key hierarchy, crypto primitives, sync engine, and `ForgeProvider` trait in `crates/baluard-core/src/lib.rs`.
 
 ## Does NOT expose (internal; may change without notice)
 

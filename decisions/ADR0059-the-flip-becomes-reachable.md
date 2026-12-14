@@ -25,7 +25,7 @@ The status and preparation payloads contain similarly named fields with differen
 
 ## Decision
 
-Expose status, prepare, and the one-way upgrade on the desktop Space tab and mobile administrator Space card. Provide three thin UniFFI methods over the shared runtime wrappers and require typed `team` confirmation on both platforms.
+Expose status, prepare, and the one-way upgrade on the desktop [Space](../domain/entities/space.md) tab and mobile administrator Space card. Provide three thin UniFFI methods over the shared runtime wrappers and require typed `team` confirmation on both platforms.
 
 Use a prepare-then-flip flow. Preparation reports the number of members who need to open Baluard and sign in once. Keep the upgrade unavailable until the missing count is zero; the daemon rechecks readiness in all cases. Keep the payload shapes explicit in repository parsing. Treat a failed prepare, including a null result, as failure rather than success.
 

@@ -10,7 +10,7 @@ description: "Migrated from baluard/docs/dev/key-concepts.md."
 tags: [reference, dev]
 ---
 
-# Key Concepts and Domain Architecture
+# Key Concepts and [Domain](../domain/AGENTS.md) Architecture
 
 > Architectural models, domain concepts, and subsystem design patterns for Baluard.
 
@@ -18,7 +18,7 @@ tags: [reference, dev]
 
 ## 1. Key Hierarchy
 
-Master Password -> KEK (Argon2id) -> Device Private Key (X25519, HPKE-escrowed) -> Root Key (512-bit, per-epoch) -> Space Group Key (256-bit) -> Item Keys (256-bit, HKDF-derived).
+Master Password -> KEK (Argon2id) -> [Device](../domain/entities/device.md) Private Key (X25519, HPKE-escrowed) -> Root Key (512-bit, per-epoch) -> [Space](../domain/entities/space.md) Group Key (256-bit) -> Item Keys (256-bit, HKDF-derived).
 
 For detailed cryptographic ceremony specifications, see [Software Architecture](software-architecture.md#4-key-lifecycle--cryptographic-design) and the [Security White Paper](repo://baluard/docs/security/security-white-paper.md).
 
@@ -50,7 +50,7 @@ JSON strings inside `GatewayRequest.payload`. `get_cipher` returns BOTH nested `
 ### IPC Socket Security
 Unix domain sockets. 0600 permissions enforced via umask (`0177`) before binding to eliminate TOCTOU races. Peer credential verification via `SO_PEERCRED` (Linux) / `getpeereid` (macOS/BSD). `--socket` overrides default path. Token-gated capability broker: 256-bit session token issued on unlock, constant-time verified; client holds an opaque capability, never raw key material. All platform paths are centralized in `baluard_core::paths` (`crates/baluard-core/src/paths.rs`).
 
-### VaultHost (Multi-Vault Architecture)
+### VaultHost (Multi-[Vault](../domain/entities/vault.md) Architecture)
 Daemon shares `Arc<VaultHost>` across handlers. `VaultHost` wraps ONE `RwLock<VaultHostInner>` holding both `vaults: HashMap<String, Arc<VaultState>>` AND `active: Option<String>`.
 - **Invariant:** If `active` is `Some(slug)`, `slug` MUST be present in the map.
 - Switch is a pointer flip only (no zeroization, no token change).
@@ -71,7 +71,7 @@ All vault commands route through the background daemon by default. `--direct` fa
 
 ## 4. Vault Lifecycle and Synchronization
 
-### Auto-Sync Coordinator
+### [Auto-Sync](../domain/entities/auto-sync.md) Coordinator
 When a vault has a remote and a connected provider, the daemon coordinator (`crates/baluard-runtime/src/autosync.rs`) syncs automatically.
 - **Debounced push (5s coalesce):** After every CRUD mutation via `COVER_MUTATION_ACTIONS` in `handler.rs`. A burst of edits becomes one commit + one round-trip. The push cycle is commit -> pull -> push, so concurrent remote edits land immediately after a local change.
 - **Event-driven pull:** Pull runs immediately on vault unlock (`VaultState::unlock` calls `pull_only` after `activate`). It also runs on window focus (desktop fires `sync.autosync_nudge_pull` with a 10-minute `FOCUS_PULL_MIN_GAP_SECS` guard).

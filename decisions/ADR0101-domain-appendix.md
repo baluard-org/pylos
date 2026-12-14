@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0101-domain-appendix.md."
 tags: [adr]
 ---
 
-# ADR 0101. Domain Appendix: Device Fleet, Lifecycle, Terminology, and Tags
+# ADR 0101. [Domain](../domain/AGENTS.md) Appendix: [Device](../domain/entities/device.md) Fleet, Lifecycle, Terminology, and Tags
 
 > Status: Accepted. Reference appendix retained from the original architecture record and reconciled with the current implementation.
 
@@ -38,7 +38,7 @@ User-facing text hides the machinery. The original translation table is:
 
 | Technical term | Consumer wording |
 |---|---|
-| Git repository or remote URL | "Space" (for example Personal Space, Work Space) |
+| Git repository or remote URL | "[Space](../domain/entities/space.md)" (for example Personal Space, Work Space) |
 | Git clone, SSH, or PAT setup | "Sign in with GitHub" (silent OAuth) |
 | Git merge conflict | "Two updates happened at once. Which do you keep?" |
 | Asymmetric device keypair | "Your Device Digital Identity" |
@@ -347,3 +347,5 @@ The original multi-user section listed per-user device registries, role-based re
 - `docs/security/forward-secrecy-model.md`
 - `docs/security/threat-model.md`
 - `docs/security/emergency-org-identity.md`
+
+See also: [Vault](../domain/entities/vault.md).

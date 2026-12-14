@@ -41,3 +41,5 @@ Provides the shared in-memory vault session runtime, multi-vault host, auto-sync
 ## Does NOT expose (internal; may change without notice)
 
 - Internal cycle lock and PIN escrow buffers.
+
+See also: [Vault](../domain/entities/vault.md).

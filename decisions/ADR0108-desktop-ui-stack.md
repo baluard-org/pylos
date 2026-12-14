@@ -180,7 +180,7 @@ Status for Rune: the first four are core-owned and upstream-tested (see Rune pro
 2. The accessibility gate is closed for the framework primitive layer. That is: trigger 1 of the original plan is met by Rune at that layer (Linux instrumented, Windows observed once). Baluard's own screens and any custom widgets still inherit per-widget a11y cost. So the spike's screen-reader pass is the product-level gate. No framework-level re-evaluation trigger remains unmet for Rune as a candidate.
 3. Run the one-week spike, target `crates/baluard-desktop-rune` (throwaway, no merge):
    - Open a real vault read-only via the existing daemon socket.
-   - Vault list with search; decrypted titles asserted via Rune's Runtime test API.
+   - [Vault](../domain/entities/vault.md) list with search; decrypted titles asserted via Rune's Runtime test API.
    - Secure master-password unlock screen with a wrong-password error.
    - Screen-reader pass on both OSes (Orca on the Ubuntu VM, NVDA and Narrator on the Windows smoke VM). And every control announced and keyboard-reachable.
    - Recorded numbers: build pain, binary size, RAM, rune-kit gaps, daemon glue. And the primary new metric: rewrite velocity, a real feature implemented in Rune versus its SolidJS counterpart. And to price the frontend-rewrite cost.

@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0023-quick-unlock-per-vault-biometr
 tags: [adr]
 ---
 
-# ADR 0023. Quick Unlock: Per-Vault Biometric Scoping + Session PIN
+# ADR 0023. Quick Unlock: Per-[Vault](../domain/entities/vault.md) Biometric Scoping + Session PIN
 
 > Status: Accepted (2026-06)
 

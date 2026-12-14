@@ -59,3 +59,5 @@ Status of the three open follow-ups, checked against the code on 2026-11-02:
 
 - ADR 0012 for the store split these refactors build on.
 - ADR 0015 for the `FocusTrap` component and ADR 0017 for the toast signal, which were introduced in the same period.
+
+See also: [Vault](../domain/entities/vault.md).

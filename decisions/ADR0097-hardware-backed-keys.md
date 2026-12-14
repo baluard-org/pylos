@@ -13,7 +13,7 @@ description: "Migrated from baluard/docs/adr/0097-hardware-backed-keys.md."
 tags: [adr]
 ---
 
-# ADR 0097. Hardware-Backed Device Key Seals
+# ADR 0097. Hardware-Backed [Device](../domain/entities/device.md) Key Seals
 
 > Status: Accepted (2026-10-21). The plan was drafted on 2026-10-18. Landed by 2026-10-21: the trait, probe, kill-switch, `vault.hw_status`, the v2-hw seal, the desktop toggle, the macOS Secure Enclave, Windows PCP, and Linux TPM backends. And per-use consent on the Secure Enclave. The macOS backend still needs on-device verification, the keychain-access-groups entitlement on the daemon sidecar, and a provisioning profile. The Linux backend was verified against a real TPM (Intel PTT) and `swtpm`. Release and sidecar build recipes now enable `hw-seal` (`just build-release`, `_sidecar`, Windows/macOS installers); `BALUARD_DISABLE_HWKEY=1` disables it at runtime. The FIDO2 security key backend (ADR 0096) extended this framework. Mobile platform keystores are not implemented.
 

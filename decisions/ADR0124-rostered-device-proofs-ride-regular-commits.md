@@ -20,7 +20,7 @@ description: "Verifier admits enrollment-proof writes on regular commits by rost
 tags: [adr]
 ---
 
-# ADR 0124. Rostered-Device Proofs Ride Regular Commits
+# ADR 0124. Rostered-[Device](../domain/entities/device.md) Proofs Ride Regular Commits
 
 ## Context
 

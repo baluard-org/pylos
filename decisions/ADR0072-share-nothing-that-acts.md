@@ -39,3 +39,5 @@ An ask cannot execute after the recorded Owner changes, and a changed target inv
 - ADR 0009 allowlist
 - `SpaceTab`
 - `SettingsScreen`
+
+See also: [Space](../domain/entities/space.md).

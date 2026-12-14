@@ -45,3 +45,5 @@ The gateway decouples client development from native builds in principle and rem
 - `crates/baluard-daemon/src/handler.rs`
 - `crates/baluard-nmh/src/main.rs`
 - ADR 0008, ADR 0024
+
+See also: [Vault](../domain/entities/vault.md).

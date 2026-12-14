@@ -111,3 +111,5 @@ Before opening a pull request for a new translation, run the following checks:
 - [ ] All keys in `STRINGS.en` exist in `STRINGS.<lang>` in `browser/shared/src/i18n.js`, and `just test-browser` passes.
 - [ ] Android strings file exists at `mobile/androidApp/src/main/res/values-<lang>/strings.xml`.
 - [ ] Full project check passes: `just check`.
+
+See also: [Vault](../domain/entities/vault.md).

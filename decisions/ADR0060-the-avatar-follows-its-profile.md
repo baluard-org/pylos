@@ -21,7 +21,7 @@ tags: [adr]
 
 After the team-shape flip, member devices could not read `meta/avatar.enc` because it used an epoch-bound SGK derivation. The avatar must use the same member-visible metadata key material as the profile it decorates.
 
-Member-reachable operations that write git-tracked metadata can create commits that peers refuse, preventing the Space from syncing. The issue applies to metadata mutations generally, not only the avatar.
+Member-reachable operations that write git-tracked metadata can create commits that peers refuse, preventing the [Space](../domain/entities/space.md) from syncing. The issue applies to metadata mutations generally, not only the avatar.
 
 ## Decision
 

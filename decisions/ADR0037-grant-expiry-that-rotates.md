@@ -37,10 +37,12 @@ tags: [adr]
 
 Expired-but-unenforced grants keep authorizing at the git layer until the admin's sweep lands. They surface as `grant_expired`. A grantee can replant content with pre-expiry knowledge until rotation converges. This is the plan's accepted eventual-revocation boundary.
 
-There are no per-member wraps yet (P1 Space parts), so CK rotation is future-proofing for the Team shape. The sweep is triggered only by unlock or by the route, with no background timer. Clock-clamp note 11 holds: the sweep clock is the admin's local clock only for its own writes.
+There are no per-member wraps yet (P1 [Space](../domain/entities/space.md) parts), so CK rotation is future-proofing for the Team shape. The sweep is triggered only by unlock or by the route, with no background timer. Clock-clamp note 11 holds: the sweep clock is the admin's local clock only for its own writes.
 
 No review finding was declined.
 
 ## References
 
 - `docs/adr/0085-sharing.md`, grant-expiry and rotation decisions
+
+See also: [Vault](../domain/entities/vault.md).

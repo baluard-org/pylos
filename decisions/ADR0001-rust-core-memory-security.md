@@ -27,7 +27,7 @@ The `baluard-core` crate will implement all cryptographic operations, Git operat
 
 **Zeroization.** All wiping uses `zeroize::Zeroize`, which performs volatile writes. Hand-written wipe loops are forbidden because the compiler can eliminate them as dead stores in release builds. Key types implement a redacting `Debug` so a key cannot reach a log line through formatting.
 
-**Locked memory**. Root Key (64 bytes), Space Group Key (32 bytes), and Item Keys (32 bytes) are heap-allocated in a `Box`. So their address stays stable across moves. And each is locked with `mlock` at construction. `Clone` re-locks the new copy, and the region is unlocked on drop. Locking is best-effort: a failure (for example `RLIMIT_MEMLOCK` exhaustion) is silent and never blocks unlock. The implementation calls `libc::mlock` directly on Unix. Non-Unix targets compile the lock calls as no-ops, so Windows relies on zeroization alone for key material in the daemon.
+**Locked memory**. Root Key (64 bytes), [Space](../domain/entities/space.md) Group Key (32 bytes), and Item Keys (32 bytes) are heap-allocated in a `Box`. So their address stays stable across moves. And each is locked with `mlock` at construction. `Clone` re-locks the new copy, and the region is unlocked on drop. Locking is best-effort: a failure (for example `RLIMIT_MEMLOCK` exhaustion) is silent and never blocks unlock. The implementation calls `libc::mlock` directly on Unix. Non-Unix targets compile the lock calls as no-ops, so Windows relies on zeroization alone for key material in the daemon.
 
 **Residency budget**. With several vaults unlocked at once, resident key bytes scale with the vault count. After every unlock the host logs the fixed baseline (96 bytes per vault: Root Key plus SGK) against the soft `RLIMIT_MEMLOCK`. And it warns when the baseline is within twice the limit. Older Linux defaults are 64 KB. The baseline is a floor, not the full footprint: it excludes transient Item Keys. And the KEK and device private key may also be resident while a vault is unlocked.
 
@@ -42,3 +42,5 @@ Secrets remain in memory only for the operations that need them and are zeroized
 - `crates/baluard-core/src/keys/hierarchy.rs`
 - `crates/baluard-runtime/src/host.rs` (`VaultHost::log_mlock_budget`)
 - `docs/security/threat-model.md` (T6, T15, actor E)
+
+See also: [Vault](../domain/entities/vault.md).

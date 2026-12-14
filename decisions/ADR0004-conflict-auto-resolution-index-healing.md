@@ -53,3 +53,5 @@ Non-overlapping changes merge without user input, and conflicting changes are pr
 - `SyncEngine::resolve_conflict_keep_local`
 - `crates/baluard-runtime/src/state.rs` (masked conflict, verdict handlers)
 - ADR 0006, ADR 0025, ADR 0093
+
+See also: [Vault](../domain/entities/vault.md), [Space](../domain/entities/space.md).

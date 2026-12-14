@@ -26,7 +26,7 @@ All three providers follow the same model:
 |-----------|----------------|
 | Project-owned app, not personal | App lives under a project namespace (GitHub org / GitLab group / Codeberg org or user), never an individual's personal account. Consent screens attribute to the project brand. |
 | Automatic flow primary | OAuth browser/device flow is the default. User logs in, grants permission, Baluard handles the rest. No token-pasting for non-technical users. |
-| No client_secret shipped | Device flow and PKCE public-client flows need no secret. Nothing secret lives in the binary. |
+| No client_secret shipped | [Device](../domain/entities/device.md) flow and PKCE public-client flows need no secret. Nothing secret lives in the binary. |
 | PAT fallback | Every provider supports a Personal Access Token path for headless, CI, air-gapped, or self-hosted instances. Surfaced under "Advanced options" in the desktop UI. |
 | Advanced Options override | Power users can supply their own client_id and/or instance URL to run fully independently of Baluard's infrastructure. Defaults are embedded; overrides are per-connection. |
 

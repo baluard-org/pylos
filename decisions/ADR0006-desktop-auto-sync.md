@@ -55,3 +55,5 @@ Debouncing reduces commits and round trips during bursts of edits. Event-trigger
 - `AutoSyncContext`, `AutoSyncIndicator`, and `ConflictBanner`
 - `crates/baluard-runtime/src/autosync.rs`
 - ADR 0004, ADR 0026
+
+See also: [Auto-Sync](../domain/entities/auto-sync.md), [Vault](../domain/entities/vault.md).

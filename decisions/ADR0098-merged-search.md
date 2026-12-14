@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-Baluard keeps each vault's master password and key hierarchy independent, and a joined Space (family, organization) is a separate vault. Users expect what other password managers offer: autofill and search list all entries together, with a badge for the origin vault. Users may keep personal and family vaults unlocked together and expect search and autofill to find entries across them. Organization entries must remain separate from personal surfaces: companies do not want personal and company items mixed. So organization entries never surface in a member's personal search or autofill. And organization Spaces keep the vault-switch friction on purpose.
+Baluard keeps each vault's master password and key hierarchy independent, and a joined [Space](../domain/entities/space.md) (family, organization) is a separate vault. Users expect what other password managers offer: autofill and search list all entries together, with a badge for the origin vault. Users may keep personal and family vaults unlocked together and expect search and autofill to find entries across them. Organization entries must remain separate from personal surfaces: companies do not want personal and company items mixed. So organization entries never surface in a member's personal search or autofill. And organization Spaces keep the vault-switch friction on purpose.
 
 Before this decision the surfaces stood as follows. The desktop already merged: `vaults.list_full_all` fans out over unlocked vaults, the frontend tags foreign ciphers with their vault. And the list renders a vault chip (ADR 0034). That desktop merge mixed every unlocked vault, including organization Spaces, so it had to be retrofitted to the same eligibility rule. Otherwise organization members would meet friction in the extension and none on the desktop. The browser extension was single-vault: `bridge.match` resolved against the active vault only. And it called a list-all path that decrypted and serialized every cipher including passwords on every tab event, with a loose hostname matcher. Android autofill held one vault in its isolated process. Mobile application search covered the active session only. The CLI had no search.
 
@@ -106,3 +106,5 @@ A merge operation is not an access-control boundary. It only controls which entr
 - `crates/baluard-core/src/vault/registry.rs`, `merge_eligible`.
 - `crates/baluard-daemon/src/handler.rs`, merge fan-out and scoped routes.
 - `crates/baluard-core/src/bridge/token.rs`, bridge allowlist.
+
+See also: [Vault](../domain/entities/vault.md).

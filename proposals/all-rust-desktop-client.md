@@ -6,8 +6,6 @@ created: 2026-12-06
 updated: 2026-12-07
 owners:
   - Esteban
-packages:
-  - desktop
 description: "Proposed all-Rust desktop client (desktop/src-rune) plan operationalizing ADR 0108."
 tags: [plan, desktop, rust]
 ---
@@ -280,3 +278,5 @@ Re-estimated after the review and the 2026-12-07 Rune pass: likely 17 engineer-m
 - rune::Tray menu coverage vs Baluard's needs (flat menus only today, #3835 open): confirmed at Spike C.
 - Kit OS text-scale support (#3626 open): decide at Spike B. The question is whether a Baluard-side text-scale override is needed for the low-vision parity item.
 - Desktop passkey ceremonies (browser-passkeys design): confirm the daemon owns the whole ceremony and the UI only renders prompts. Nothing new lands in the client.
+
+See also: [Device](../domain/entities/device.md), [Vault](../domain/entities/vault.md), [Space](../domain/entities/space.md).

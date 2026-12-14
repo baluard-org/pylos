@@ -29,7 +29,7 @@ Mobile administrator surfaces use the shared one-parser bridge. The client recog
 
 Where JSON construction remains manual, escape backslashes before quotes. Prefer structural JSON construction over string interpolation. Parse each collection's inline grants from one response and derive both collection and grant views from that response.
 
-Keep destructive member controls (reset, remove, transfer), the Space flip, and collection create, rename, and delete on desktop until dedicated mobile confirmation flows exist.
+Keep destructive member controls (reset, remove, transfer), the [Space](../domain/entities/space.md) flip, and collection create, rename, and delete on desktop until dedicated mobile confirmation flows exist.
 
 ## Consequences
 
