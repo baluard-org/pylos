@@ -2,10 +2,10 @@
 title: "BL0008: Test gap for remote enrollment on an un-enrolled multi-device clone"
 type: ticket
 kind: task
-status: open
+status: done
 priority: high
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-14
 owners:
   - Esteban
 components:
@@ -31,3 +31,5 @@ No Rust test or e2e suite covers `begin_remote_enroll` on mobile against an un-e
 ## Notes
 
 The fail-first test lives with BL0006. This ticket holds the broader coverage so the gap does not close with one test only.
+
+Closed 2026-12-14: `remote_enroll_survives_multi_device_clone_without_open` in baluard-runtime/src/state.rs covers the un-enrolled clone shape with two enrolled devices, exercised end to end through enroll_requests, approve_enroll, and poll_remote_enroll. The uniffi and mobile layers ride the same state API.

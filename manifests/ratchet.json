@@ -1,7 +1,5 @@
 {
-  "counts": {
-    "zone:archive": 2
-  },
+  "counts": {},
   "proof_coverage": {
     "proven_contracts": 0,
     "total_stable_contracts": 0,

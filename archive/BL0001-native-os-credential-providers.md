@@ -2,10 +2,10 @@
 title: "BL0035: Native OS credential providers (passkeys + passwords)"
 type: ticket
 kind: task
-status: open
+status: done
 priority: low
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-14
 owners:
   - Esteban
 components:
@@ -19,7 +19,7 @@ tags: [ticket, passkeys, autofill, desktop, browser]
 # BL0035: Native OS credential providers (passkeys + passwords): platform research and integration path
 
 - Date: 2026-11-19
-- Status: open (platform research recorded for later implementation)
+- Status: done (research deliverable recorded; OS-provider implementation remains future work)
 - Severity: low (feature research, no defect; carries packaging and entitlement prerequisites with long lead times)
 - Area: desktop app, packaging (MSIX/Store, Mac App Store/notarization), baluard-core passkey provider routes, browser extension (provider collision design)
 - Origin: user report (Bitwarden native passkey blog, 2026-11-19)
