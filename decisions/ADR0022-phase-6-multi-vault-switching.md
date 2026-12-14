@@ -29,7 +29,7 @@ Before Phase 6 the daemon held a single `Arc<VaultState>`, so only one vault cou
 - Session tokens are per vault. `vault.unlock` returns `{slug, token}` and the desktop keeps a `Map<slug, token>`. The token check is per vault, so a vault A token is rejected for a vault B operation.
 - The handler snapshots the target `Arc<VaultState>` once per request, so a mid-request `switch` cannot cause a TOCTOU error.
 - `vaults.close` drains the `Arc`. It removes the entry, clears `active` if needed, and returns immediately. In-flight handlers finish and zeroize on the last drop.
-- The auto-lock walker iterates the map every 30 seconds and applies each vault's own `auto_lock_minutes` and `last_activity`. When the active vault auto-locks, `active` is left pointing at it, so the user sees the re-unlock screen and not the vault picker.
+- The auto-lock walker iterates the map every 30 seconds and applies each vault's own `auto_lock_minutes` and `last_activity`. When the active vault auto-locks, `active` is left pointing at it. So the user sees the re-unlock screen and not the vault picker.
 - Cover-commit timers are per vault and keyed to the locked or unlocked state, never to `active`. A switch touches no cover timer.
 - The desktop locks all vaults on Tauri `WindowEvent::Focused(false)`. It clears its token cache and refreshes on focus regain.
 - `log_mlock_budget` logs the aggregate resident key bytes (96 B per vault for RootKey and SGK) and `RLIMIT_MEMLOCK` after every unlock.

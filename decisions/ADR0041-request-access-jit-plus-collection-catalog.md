@@ -23,7 +23,7 @@ A member should be able to ask for collection access instead of waiting for an a
 
 ## Decision
 
-**Request file.** The ask lives at `meta/members/<m>/requests/<id>.json`. The members own-subtree Any policy row makes writing it self-service at any role, and another member's subtree stays Admin-only. Approval and denial (which deletes the file) are therefore an admin commit by construction. `collection_id` and `access` ride as plaintext (plan rule: plaintext is UUIDs, names, and trust). The free-text note is HPKE-sealed to the approver set (live Owner and Admin rows that carry identity wrap pubkeys) through one random payload key wrapped per approver. The plaintext fields are bound inside the sealed payload, so a tampered file decrypts to a mismatch and counts as inert instead of granting what the plaintext claims.
+**Request file.** The ask lives at `meta/members/<m>/requests/<id>.json`. The members own-subtree Any policy row makes writing it self-service at any role, and another member's subtree stays Admin-only. Approval and denial (which deletes the file) are therefore an admin commit by construction. `collection_id` and `access` ride as plaintext (plan rule: plaintext is UUIDs, names, and trust). The free-text note is HPKE-sealed to the approver set. That is: live Owner and Admin rows that carry identity wrap pubkeys. Through one random payload key wrapped per approver. The plaintext fields are bound inside the sealed payload. So a tampered file decrypts to a mismatch and counts as inert instead of granting what the plaintext claims.
 
 **Catalog.** The optional `meta/collections/catalog.json` is the plan's explicit opt-in. Publishing it exposes display names to requesters, whose alternative view is an opaque id. It lives inside `meta/collections/`, so the Admin policy row gates it and the UUID-stem walkers skip it inertly.
 
@@ -32,9 +32,9 @@ A member should be able to ask for collection access instead of waiting for an a
 **Accepted review findings**
 
 - Blocker 1: a crafted `access: manage` ask (consistent plaintext and seal) would have minted delegated-admin powers at approval. Manage is now refused at submit, at decrypt, and at approve, and the route parser never produces it. Manage grants go through `collections.grant`.
-- Blocker 2: the seals did not bind the requester, so a pending file copied into another member's requests directory redirected the grant. The HPKE context and sealed payload now pin the requester, and a transplanted file counts as inert.
-- The inbox walk is deterministic with a per-member cap, because submit-side caps are not enforceable at verification and a crafted flood must not starve the inbox.
-- Submit is grant-aware. An ask covered by a live grant refuses, expired grants lapse, upgrade asks are legitimate, and viewer plus write is unmintable at ask time too.
+- Blocker 2: the seals did not bind the requester. So a pending file copied into another member's requests directory redirected the grant. The HPKE context and sealed payload now pin the requester, and a transplanted file counts as inert.
+- The inbox walk is deterministic with a per-member cap, because submit-side caps are not enforceable at verification. And a crafted flood must not starve the inbox.
+- Submit is grant-aware. An ask covered by a live grant refuses, expired grants lapse, upgrade asks are legitimate. And viewer plus write is unmintable at ask time too.
 - The desktop ADR 0024 allowlist additions.
 - Zeroizing on the decrypted payload key.
 - Read-side validation: the sealed note is re-validated, and catalog rows are capped, validated, and filtered against deleted collections.

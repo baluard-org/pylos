@@ -19,13 +19,13 @@ tags: [adr]
 
 ## Context
 
-Users with several vaults need one combined item list. The merged call must stay under the response cap, must not weaken the browser extension's no-export boundary (ADR 0024), and must not leave stale foreign secrets on screen. The work completes S2 and was recorded as D31. An external review round produced 10 findings: 8 accepted and 2 declined, with one blocker.
+Users with several vaults need one combined item list. The merged call must stay under the response cap, must not weaken the browser extension's no-export boundary (ADR 0024). And it must not leave stale foreign secrets on screen. The work completes S2 and was recorded as D31. An external review round produced 10 findings: 8 accepted and 2 declined, with one blocker.
 
 ## Decision
 
 **Route.** One daemon call, `vaults.list_full_all`, returns every registered vault as a row with slug, display name, space flag, active flag, and presence.
 
-- Unlocked vaults carry their full `vault.list_full` envelope (active row) or only the cipher list (sibling rows). Folders, trash, and tags belong to their own vault's view, and skipping them keeps the merged frame under the response cap.
+- Unlocked vaults carry their full `vault.list_full` envelope (active row) or only the cipher list (sibling rows). Folders, trash, and tags belong to their own vault's view. And skipping them keeps the merged frame under the response cap.
 - Locked and closed vaults carry metadata only.
 - Rows sort by slug, because the registry is a HashMap.
 - A vault that locks mid-scan degrades to a metadata row with corrected `presence` and never fails the merge.
@@ -37,7 +37,7 @@ Users with several vaults need one combined item list. The merged call must stay
 
 - `VaultContext` pulls the merge alongside every cipher refresh and tags foreign ciphers with `_vault {slug, name, space}`.
 - The merged list shows foreign rows with a vault-name chip in every category except trash and archive. Folder, tag, and search filters apply naturally, because foreign folder and tag ids never match the active vault's.
-- Foreign entries open a read-only detail. Edit, archive, delete, and passkey delete are gated off. TOTP and attachment downloads are slug-routed to the source vault, using the desktop's per-slug token cache with sibling tokens minted at their unlock. A read-only notice points the user at the source vault.
+- Foreign entries open a read-only detail. Edit, archive, delete, and passkey delete are gated off. TOTP and attachment downloads are slug-routed to the source vault. That is: using the desktop's per-slug token cache with sibling tokens minted at their unlock. A read-only notice points the user at the source vault.
 - A sibling vault can lock (idle timer, blur policy, close) without the merge context hearing about it. Foreign rows therefore re-pull on focus regain and on a 30-second heartbeat. The daemon stays authoritative, the same design as the switcher's presence refresh.
 - The sidebar All-items badge and row highlight count and compare across vaults using a composite `slug:id` key.
 

@@ -19,7 +19,7 @@ tags: [ticket, mobile, build]
 
 ## Summary
 
-Step 1c of `mobile/scripts/build-android-apk.sh` compares `lib.rs` mtime against `shared/src/commonMain/kotlin/xyz/actitud/baluard/baluard_uniffi.kt`. That path does not exist in the repo, so the missing-file branch fires on every run and regenerates the bindings unconditionally. On a Linux host the regeneration emits a different Kotlin layout (indented block bodies, no column-0 facade functions), which breaks the KMP bridge parse and wipes the expect/actual top-level functions.
+Step 1c of `mobile/scripts/build-android-apk.sh` compares `lib.rs` mtime against `shared/src/commonMain/kotlin/xyz/actitud/baluard/baluard_uniffi.kt`. That path does not exist in the repo, so the missing-file branch fires on every run and regenerates the bindings unconditionally. On a Linux host the regeneration emits a different Kotlin layout (indented block bodies, no column-0 facade functions). That layout breaks the KMP bridge parse and wipes the expect/actual top-level functions.
 
 ## Acceptance Criteria
 
@@ -33,4 +33,4 @@ Found on 2026-12-12: a routine `--install` run clobbered the hand-extended bridg
 
 ## Outcome
 
-Fixed in commit 39cf8ad6 (2026-12-12): the guard path now points at shared/src/androidMain/kotlin/app/baluard/mobile/uniffi/baluard_uniffi.kt (matches regen-bindings.sh OUT_DIR), and auto-regen is Darwin-only with an explicit skip warning on Linux, because the pinned uniffi-bindgen emits a layout there that breaks the committed KMP bridge parse. An unchanged lib.rs now skips regeneration.
+Fixed in commit 39cf8ad6 (2026-12-12): the guard path now points at shared/src/androidMain/kotlin/app/baluard/mobile/uniffi/baluard_uniffi.kt (matches regen-bindings.sh OUT_DIR). Auto-regen is Darwin-only, with an explicit skip warning on Linux. The pinned uniffi-bindgen emits a layout there that breaks the committed KMP bridge parse. An unchanged lib.rs now skips regeneration.

@@ -27,11 +27,11 @@ The inbox contract also crosses the client and daemon boundary. A mismatched pay
 
 Use one collection listing route. Administrators receive all collections, the grant table, and an `access:"admin"` marker. Members receive only collections they can open, with names decrypted through their grant wraps. The server derives the marker from `holds_root`.
 
-Derive `CipherMeta.collection_id` from the cipher's on-disk location using one directory-map pass. Do not accept collection membership from client input. Entry creation accepts a collection id and writes the entry into that collection in one operation, avoiding an intermediate flat entry that a Read-grantee could move.
+Derive `CipherMeta.collection_id` from the cipher's on-disk location using one directory-map pass. Do not accept collection membership from client input. Entry creation accepts a collection id and writes the entry into that collection in one operation. Avoiding an intermediate flat entry that a Read-grantee could move.
 
 Treat the inbox payload as a client-daemon contract: `requester_member_id` is required for approve and deny, and expiry must be parsed and enforced. Verify payload shape at both ends of the contract.
 
-The SolidJS 2.0.0-rc.1 build requires the existing `onSettled` convention because its default entry no longer exports `onMount`; both importers use that convention, and the Vite build smoke check covers the toolchain constraint.
+The SolidJS 2.0.0-rc.1 build requires the existing `onSettled` convention because its default entry no longer exports `onMount`. Both importers use that convention, and the Vite build smoke check covers the toolchain constraint.
 
 ## Consequences
 

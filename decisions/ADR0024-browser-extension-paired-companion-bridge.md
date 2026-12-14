@@ -23,21 +23,25 @@ Baluard has no server, so the Bitwarden and 1Password model where the extension 
 
 ## Decision
 
-MV3 extensions talk to `baluard-daemon` through a new native messaging host, `baluard-nmh`. The extension is a paired companion. It never unlocks and never holds the vault session token. It rides the desktop's unlock state through a scoped bridge token. (Revised 2026-11-25, BL0036: the extension transits a user-typed master password once, at the UV re-auth popout, to the daemon's rate-limited `passkey.verify` proof — it never stores it; JS strings cannot be zeroized, so the daemon owns zeroization.)
+MV3 extensions talk to `baluard-daemon` through a new native messaging host, `baluard-nmh`. The extension is a paired companion. It never unlocks and never holds the vault session token. It rides the desktop's unlock state through a scoped bridge token. (Revised 2026-11-25, BL0036: the extension transits a user-typed master password once. At the UV re-auth popout, to the daemon's rate-limited `passkey.verify` proof — it never stores it. JS strings cannot be zeroized, so the daemon owns zeroization.)
 
 **Components**
 
 - `baluard-nmh` is a standalone, stateless Rust binary that relays stdio JSON to varint protobuf.
-- The new `core/bridge/` module (`mod.rs`, `pairing.rs`, `token.rs`) holds the pairing file format with atomic writes, bridge token mint and verify, and the action allowlist.
+- The new `core/bridge/` module (`mod.rs`, `pairing.rs`, `token.rs`) holds the pairing file format with atomic writes.
+- The module also holds bridge token mint and verify, and the action allowlist.
 - The scoped bridge token (`TokenKind::Bridge { pairing_id }`) lives in a host-level registry (`VaultHost::bridges`, `HashMap<pairing_id, BridgeTokenEntry>`). It is vault-agnostic, because the extension follows the desktop's active pointer. Its TTL equals the per-vault session token TTL (`SESSION_TOKEN_TTL_SECONDS`, 4 hours).
 
 **Action allowlist.** The server enforces it in `verify_session_token` after token verification.
 
 - Allowed: `bridge.match`, `vault.get` (single entry, on fill or copy only), `vault.add`, `vault.update`, `cipher.totp_code`, `generator.history_add`, `generator.history_clear`, `sync.autosync_status`, and `bridge.config`.
 - `vault.update` is field-gated. Password, username, notes, and TOTP are accepted. `fido2_credentials` and `uris` are rejected for bridge tokens.
-- Excluded, and rejected even with a valid bridge token: `vault.list_full`, `vault.delete`, `vault.export`, `vault.change_password`, `device.revoke`, all `sync.*` mutations, all `provider.*`, `vault.attach_*`, `ssh.generate_key`, `passkey.*`, `vault.clone_*`, `folder.*`, `tag.*`, `vault.archive` and `unarchive`, `cipher.clone`, `settings.*`, `vault.trash.*`, `generator.history_list`, and `favicon.get`.
+- Excluded, and rejected even with a valid bridge token: `vault.list_full`, `vault.delete`, `vault.export`, `vault.change_password`, `device.revoke`.
+- More exclusions: all `sync.*` mutations, all `provider.*`, `vault.attach_*`, `ssh.generate_key`, `passkey.*`, `vault.clone_*`.
+- More exclusions: `folder.*`, `tag.*`, `vault.archive` and `unarchive`, `cipher.clone`, `settings.*`, `vault.trash.*`.
+- Also excluded: `generator.history_list`, and `favicon.get`.
 
-**Pairing flow: approve, do not type.** The desktop user clicks "Add browser extension", which calls `bridge.pair_start` (gated by the desktop session token, sets a one-shot pending-approval flag with a short TTL). The extension calls `bridge.pair_complete`, which is held pending. The desktop UI shows "A Baluard extension wants to connect" with Approve and Deny. Approve consumes the flag, writes the pairing file, and returns the pairing secret to the NMH.
+**Pairing flow: approve, do not type.** The desktop user clicks "Add browser extension", which calls `bridge.pair_start` (gated by the desktop session token. It sets a one-shot pending-approval flag with a short TTL). The extension calls `bridge.pair_complete`, which is held pending. The desktop UI shows "A Baluard extension wants to connect" with Approve and Deny. Approve consumes the flag, writes the pairing file, and returns the pairing secret to the NMH.
 
 **Rate cap.** `bridge.match` and `vault.get` are capped per `pairing_id` through the existing `RateLimiter` (about 10 to 20 per minute). Burst abuse escalates to `bridge.revoke`.
 
@@ -45,7 +49,7 @@ MV3 extensions talk to `baluard-daemon` through a new native messaging host, `ba
 
 - Fill is popup-driven with a per-fill user gesture. There is no auto-fill on load.
 - The content script runs in the top frame only (`frameIds: [0]`).
-- At fill time the content script re-checks `location.origin` against the credential's stored URI before writing to the DOM, and fails closed on mismatch.
+- At fill time the content script re-checks `location.origin` against the credential's stored URI before writing to the DOM. And it fails closed on mismatch.
 
 **Pairing file ownership.** The daemon is the sole writer of `<data_dir>/bridge/pairings.json`, using atomic tmp and rename. The desktop mutates it only through daemon routes. The NMH reads its own entry read-only.
 
@@ -53,13 +57,13 @@ MV3 extensions talk to `baluard-daemon` through a new native messaging host, `ba
 
 **Shared-vault write scope (2026-09-22, sharing plan S1b-5).** The allowlist is action-scoped, and sharing added a session-scope dimension. Over a bridge token, `vault.add` and `vault.update` additionally require the active vault's member row to carry cipher write scope (`VaultState::bridge_write_allowed`). Legacy vaults without `meta/members` stay owner-equivalent. Viewer rows and unbound or tombstoned devices are refused at a point where the extension can show the error. Reads are unchanged: `bridge.match`, `vault.get`, and `cipher.totp_code` stay open to viewers.
 
-The same wave shipped `ensure_access_accepted` (sharing plan §4.5) through the notices transport check. Expired GitHub invitations (status `None`) are healed by a permission-matched re-invite and surfaced per member. For GitLab and Codeberg, `None` is reported only, because their grants are immediate and `None` may be a deliberate out-of-band removal that auto re-adding would resurrect.
+The same wave shipped `ensure_access_accepted` (sharing plan §4.5) through the notices transport check. Expired GitHub invitations (status `None`) are healed by a permission-matched re-invite and surfaced per member. For GitLab and Codeberg, `None` is reported only, because their grants are immediate. And `None` may be a deliberate out-of-band removal that auto re-adding would resurrect.
 
-**Phone-tether credential (2026-11-20, ADR 0114, Accepted).** ADR 0114 adds a tether path where the phone app is the unlock authority over a user-hosted relay. That path makes one deliberate deviation from the never-holds-anything model above: for tethered sessions the extension stores a non-extractable WebCrypto signing credential, remote-capable and valid until the phone revokes the pairing (threat-model T17). ADR 0114 also reads the no-server statement as **no Baluard-operated server sees vault data**: the optional relay is metadata-only infrastructure. The desktop-daemon path of this record is unchanged and remains the default.
+**Phone-tether credential (2026-11-20, ADR 0114, Accepted).** ADR 0114 adds a tether path where the phone app is the unlock authority over a user-hosted relay. That path makes one deliberate deviation from the never-holds-anything model above. For tethered sessions the extension stores a non-extractable WebCrypto signing credential, remote-capable and valid until the phone revokes the pairing (threat-model T17). ADR 0114 also reads the no-server statement as **no Baluard-operated server sees vault data**: the optional relay is metadata-only infrastructure. The desktop-daemon path of this record is unchanged and remains the default.
 
 ## Consequences
 
-The extension sees metadata and one credential at a time. A direct `vault.list_full` for the extension was rejected because it returns the entire decrypted vault in one call, which is a de facto export and the real blast radius. The rate cap bounds a browser compromise to a handful of credentials instead of the whole vault.
+The extension sees metadata and one credential at a time. A direct `vault.list_full` for the extension was rejected because it returns the entire decrypted vault in one call. Which is a de facto export and the real blast radius. The rate cap bounds a browser compromise to a handful of credentials instead of the whole vault.
 
 The pairing ceremony has no codes to transcribe, no brute-force surface, and no vault nuke on ceremony abuse. A 5-strike nuke was rejected earlier because it was a denial-of-service risk for non-technical users.
 

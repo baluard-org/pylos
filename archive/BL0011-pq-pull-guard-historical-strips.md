@@ -19,14 +19,14 @@ tags: [ticket, baluard-core, sync, post-quantum]
 
 ## Summary
 
-`check_pq_ratchet_in_commit` (engine.rs) runs per incoming commit and refuses the pull when a ratcheted device or member loses its hybrid key while the direct parent carries it. A pre-hybrid-field client (built before 573b3fcf, 12-03) rewrote `meta/devices.json` without the hybrid rows four times between 12-03 and 12-06 in the live vault; later commits repaired every strip. Devices whose ratchet state predates the strips now refuse on the first historical strip commit they walk into and can never sync again, even though the tip roster is fully consistent. Observed on the S25 on 2026-12-12 as "sync error: git error: sync failed: post-quantum downgrade".
+`check_pq_ratchet_in_commit` (engine.rs) runs per incoming commit. It refuses the pull when a ratcheted device or member loses its hybrid key while the direct parent carries it. A pre-hybrid-field client (built before 573b3fcf, 12-03) rewrote `meta/devices.json` without the hybrid rows four times between 12-03 and 12-06 in the live vault. Later commits repaired every strip. Devices whose ratchet state predates the strips now refuse on the first historical strip commit they walk into. They can never sync again, even though the tip roster is fully consistent. Observed on the S25 on 2026-12-12 as "sync error: git error: sync failed: post-quantum downgrade".
 
 ## Acceptance Criteria
 
 - [x] The pull PQ check evaluates the net roster between the pull base and the tip, not each historical commit.
 - [x] A pull whose history contains healed strips succeeds when the tip is consistent.
 - [x] A genuine strip at the tip still refuses.
-- [x] Test: history with a strip healed by a later commit pulls clean on a ratcheted device; test with an unhealed tip strip still fails.
+- [x] Test: a strip healed by a later commit pulls clean on a ratcheted device. An unhealed tip strip still fails.
 
 ## Notes
 

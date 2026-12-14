@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-Users need to share a few fields of a Login with an expiring, view-only file, either with a known contact or with someone who has no identity or vault. The work is slice S2-2 and was recorded as D28. Two review findings shaped the design. A captured signature could re-seal a stale or relabeled send, and the guest envelope's Argon2id parameters are attacker-controlled. Without a clamp, a hostile file could set `memory_kib` to terabytes and abort the daemon on allocation the moment the victim types the passphrase (a blocker).
+Users need to share a few fields of a Login with an expiring, view-only file. Either with a known contact or with someone who has no identity or vault. The work is slice S2-2 and was recorded as D28. Two review findings shaped the design. A captured signature could re-seal a stale or relabeled send, and the guest envelope's Argon2id parameters are attacker-controlled. Without a clamp, a hostile file could set `memory_kib` to terabytes. And abort the daemon on allocation the moment the victim types the passphrase (a blocker).
 
 ## Decision
 

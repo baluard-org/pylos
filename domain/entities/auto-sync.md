@@ -22,7 +22,7 @@ tags: [domain, sync]
 
 ## Definition
 
-The background coordinator that serializes unlocked vault mutations and periodic or debounced [Vault Sync](pylos://domain/entities/vault-sync.md) cycles under a single cycle lock, pausing when a merge conflict requires a decision.
+The background coordinator serializes unlocked vault mutations and periodic or debounced [Vault Sync](pylos://domain/entities/vault-sync.md) cycles under a single cycle lock. It pauses when a merge conflict requires a decision.
 
 ## Invariants
 

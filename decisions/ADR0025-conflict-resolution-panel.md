@@ -19,9 +19,9 @@ tags: [adr]
 
 ## Context
 
-The auto-sync path silently kept the local version on any file-level conflict. This can lose non-overlapping field edits from the remote device (finding F1: same item, non-overlapping fields, high severity), and a non-technical user has no way to see that it happened. `merge_ciphers` exists and is tested in `sync/conflict.rs`, but it was not wired into the sync cycle.
+The auto-sync path silently kept the local version on any file-level conflict. This can lose non-overlapping field edits from the remote device (finding F1: same item, non-overlapping fields, high severity). And a non-technical user has no way to see that it happened. `merge_ciphers` exists and is tested in `sync/conflict.rs`, but it was not wired into the sync cycle.
 
-The panel is the user surface for the destructive cases that conflict resolution Phase 1 surfaces. It could be built first because it consumes a structured `PendingConflict` queue, which for the mock case is derivable in the frontend from the `sync.autosync_status` payload. This was recorded as D22. The original decision built the UI first and deferred the backend wiring, which still fell back to `resolve_conflict_keep_local`. The backend has since been wired (Phase 2).
+The panel is the user surface for the destructive cases that conflict resolution Phase 1 surfaces. It could be built first because it consumes a structured `PendingConflict` queue. Which for the mock case is derivable in the frontend from the `sync.autosync_status` payload. This was recorded as D22. The original decision built the UI first and deferred the backend wiring, which still fell back to `resolve_conflict_keep_local`. The backend has since been wired (Phase 2).
 
 ## Decision
 
@@ -31,7 +31,7 @@ The panel is the user surface for the destructive cases that conflict resolution
 - `ConflictResolutionContext.jsx` holds a queue of `PendingConflict` entries.
 - Three options are offered, ordered simplest first: keep local, keep remote, keep both as separate entries. Granularity is per entry.
 - Per-field picking is intentionally excluded, because it would require shipping secret values to the UI.
-- The panel may show the entry name, the cipher type, and the list of conflicting field labels with a `sensitive` flag. The secret value never crosses IPC.
+- The panel may show the entry name, the cipher type, and the list of conflicting field labels. That is: with a `sensitive` flag. The secret value never crosses IPC.
 
 **Backend (Phase 2)**
 

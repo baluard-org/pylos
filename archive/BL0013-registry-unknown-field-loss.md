@@ -19,7 +19,7 @@ tags: [ticket, baluard-core, sync, post-quantum]
 
 ## Summary
 
-The hybrid key field landed 2026-12-03 (573b3fcf). Any older build that deserializes `meta/devices.json` into its narrower `DeviceRegistry` struct and writes it back re-serializes WITHOUT the unknown field, silently stripping hybrid keys. The live vault logged four such strips between 12-03 and 12-06 before a healed build stabilized the roster (BL0011 diagnosis). Root-cause fix: preserve unknown fields across round-trips (for example a `#[serde(flatten)]` extra map, the same pattern the ratchet file already uses), so future schema additions survive older writers.
+The hybrid key field landed 2026-12-03 (573b3fcf). Any older build that deserializes `meta/devices.json` into its narrower `DeviceRegistry` struct and writes it back re-serializes WITHOUT the unknown field, silently stripping hybrid keys. The live vault logged four such strips between 12-03 and 12-06 before a healed build stabilized the roster (BL0011 diagnosis). Root-cause fix: preserve unknown fields across round-trips, so future schema additions survive older writers. Example: a `#[serde(flatten)]` extra map, the same pattern the ratchet file already uses.
 
 ## Acceptance Criteria
 

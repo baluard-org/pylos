@@ -50,7 +50,7 @@ This matrix drove every app-type decision. Researched 2026-06-15.
 
 ### 2.1 Key constraints that forced decisions
 
-- **GitHub App vs OAuth App**: Device flow is OAuth App only. GitHub Apps do not support `/login/device/code`. Since Baluard's UX is device-flow-based, GitHub App is ruled out unless we deliberately switch to a web-redirect flow. Tradeoff accepted: OAuth App requires the broad `repo` scope and long-lived tokens, forfeiting GitHub App's fine-grained permissions and 8h short-lived tokens.
+- **GitHub App vs OAuth App**: Device flow is OAuth App only. GitHub Apps do not support `/login/device/code`. Since Baluard's UX is device-flow-based, GitHub App is ruled out unless we deliberately switch to a web-redirect flow. Tradeoff accepted: OAuth App requires the broad `repo` scope and long-lived tokens. That forfeits GitHub App's fine-grained permissions and 8h short-lived tokens.
 - **GitLab scope**: `POST /api/v4/projects` (create repository) requires the `api` scope. `read_repository` / `write_repository` are insufficient. The broad scope is unavoidable for a managed-sync client.
 - **Codeberg scopes**: Forgejo OAuth2 tokens have no scope support. Any OAuth2 token grants full account access. This is the weakest security posture of the three and is flagged explicitly to users at connect time.
 
@@ -132,7 +132,7 @@ POST {instance}/oauth/token
 -> new access_token + new refresh_token + expires_in
 ```
 
-The daemon must call this before any provider operation when `token.is_expired()` returns true, re-store the refreshed token to the keyring, and surface a re-auth prompt if refresh fails (refresh failure clears credentials, transitions the desktop SyncTab to State D).
+The daemon must call this before any provider operation when `token.is_expired()` returns true. It must re-store the refreshed token to the keyring. It must surface a re-auth prompt if refresh fails. A refresh failure clears credentials and transitions the desktop SyncTab to State D.
 
 ---
 
@@ -169,7 +169,7 @@ This means a Codeberg OAuth2 token grants **full account access**, broader than 
 ### 5.4 Token behavior
 
 - **OAuth token (PKCE flow)**: expires in 3600s (1h). A `refresh_token` is returned. Full account access (no scopes).
-- **PAT fallback**: generated at `https://codeberg.org/user/settings/applications` per `https://docs.codeberg.org/advanced/access-token/`. **Scoped**: the Codeberg web UI (running recent Forgejo) offers both scope selection (`write:repository`, `read:repository`, etc., per `https://forgejo.org/docs/latest/user/token-scope/`) and repository access selection (All / Public only / Specific repositories). For vault sync the target scope is `write:repository`; the user can further restrict it to the specific vault repo once created. Sent as `Authorization: token <PAT>` header. No expiry unless user sets one; no refresh. **This scoped PAT is materially more secure than the OAuth2 flow (which has no scopes).**
+- **PAT fallback**: generated at `https://codeberg.org/user/settings/applications` per `https://docs.codeberg.org/advanced/access-token/`. **Scoped**: the Codeberg web UI (running recent Forgejo) offers scope selection (`write:repository`, `read:repository`, etc., per `https://forgejo.org/docs/latest/user/token-scope/`). It also offers repository access selection (All / Public only / Specific repositories). For vault sync the target scope is `write:repository`. The user can further restrict it to the specific vault repo once created. Sent as `Authorization: token <PAT>` header. No expiry unless user sets one; no refresh. **This scoped PAT is materially more secure than the OAuth2 flow (which has no scopes).**
 - **Self-hosted Forgejo/Gitea**: supported via instance URL override.
 
 ### 5.5 The PAT doc question
@@ -275,11 +275,11 @@ One active instance per provider is supported in v1. Switching instances (e.g. g
 ## 9. Open items for the maintainer
 
 1. **Audit `Ov23liTCidT2TQDLP4No`**: confirm it is org-owned. If personal, re-register under the project org and update `GITHUB_CLIENT_ID`.
-2. **Register the GitLab app** — DONE 2026-11-27. Registered on the personal account (device-flow toggle on, Confidential unchecked, scope `api` only, redirect `http://127.0.0.1/callback` — mandatory field, inert for device flow). Application ID delivered as `BALUARD_GITLAB_CLIENT_ID` in `~/.secrets` and baked into release builds via `option_env!` (`Provider::default_client_id`). Group migration later = same org audit as GitHub item 1.
-3. **Register the Codeberg app** — DONE 2026-11-27. Public client, redirect `http://127.0.0.1/callback` (port-free: Forgejo strips the port for public loopback clients, see item 6). Client ID delivered as `BALUARD_CODEBERG_CLIENT_ID`, baked via `option_env!`. The `BALUARD_GITLAB_CLIENT_SECRET` / `BALUARD_CODEBERG_CLIENT_SECRET` env vars are NOT consumed: both flows are public clients that send no secret, and no secret may ship in the binary.
+2. **Register the GitLab app** — DONE 2026-11-27. Registered on the personal account (device-flow toggle on, Confidential unchecked, scope `api` only). Redirect is `http://127.0.0.1/callback` — a mandatory field, inert for device flow. Application ID delivered as `BALUARD_GITLAB_CLIENT_ID` in `~/.secrets` and baked into release builds via `option_env!` (`Provider::default_client_id`). Group migration later = same org audit as GitHub item 1.
+3. **Register the Codeberg app** — DONE 2026-11-27. Public client, redirect `http://127.0.0.1/callback` (port-free: Forgejo strips the port for public loopback clients, see item 6). Client ID delivered as `BALUARD_CODEBERG_CLIENT_ID`, baked via `option_env!`. The `BALUARD_GITLAB_CLIENT_SECRET` / `BALUARD_CODEBERG_CLIENT_SECRET` env vars are NOT consumed. Both flows are public clients that send no secret, and no secret may ship in the binary.
 4. **Verify the GitLab device-flow toggle** is available for group-owned apps (not just user-owned). Report back if it is group-restricted.
 5. **Decide on the Codeberg full-access warning UX** — DONE. Shipped as an inline banner (`sync.codebergFullAccessWarning`) in `SyncTab.jsx` and `SetupScreen.jsx`.
-6. **H1 manual verification (release gate)**: confirm the registered Codeberg OAuth2 app actually accepts a loopback `redirect_uri` with a dynamic port. Source evidence (2026-11-27): Gitea `ContainsRedirectURI` ignores the port for loopback redirects **only for public (non-confidential) clients**, since gitea 1.18 (PR go-gitea/gitea#21293 / #21373); Forgejo inherited the behavior at fork. Registration must therefore be a public client with `http://127.0.0.1/callback` listed (exact path, port-free), and the "Confidential client" box must stay unchecked. The PKCE flow binds a random ephemeral port at runtime; a confidential registration would break it. Live end-to-end test against codeberg.org still pending; tracked here as the release gate.
+6. **H1 manual verification (release gate)**: confirm the registered Codeberg OAuth2 app accepts a loopback `redirect_uri` with a dynamic port. Source evidence (2026-11-27): Gitea `ContainsRedirectURI` ignores the port for loopback redirects **only for public (non-confidential) clients**. That holds since gitea 1.18 (PR go-gitea/gitea#21293 / #21373). Forgejo inherited the behavior at fork. Registration must therefore be a public client with `http://127.0.0.1/callback` listed (exact path, port-free). And the "Confidential client" box must stay unchecked. The PKCE flow binds a random ephemeral port at runtime; a confidential registration would break it. Live end-to-end test against codeberg.org still pending; tracked here as the release gate.
 
 ---
 

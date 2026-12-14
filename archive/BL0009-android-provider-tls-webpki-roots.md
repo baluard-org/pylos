@@ -37,4 +37,4 @@ Fixed in baluard commits 5c53f356 and 26f05b44 (2026-12-12). `types::provider_ht
 
 ## Review amendment (2026-12-12, Claude session review)
 
-REVIEW AMENDMENT: webpki-only roots would have broken desktop private CAs and TLS-intercepting proxies on self-hosted instances. Commit ceda004d gates the webpki config to Android/iOS (cfg) and restores the reqwest default OS trust store on desktop; the fallback client now always carries the redirect policy, timeouts and user agent.
+REVIEW AMENDMENT: webpki-only roots would have broken desktop private CAs and TLS-intercepting proxies on self-hosted instances. Commit ceda004d gates the webpki config to Android/iOS (cfg) and restores the reqwest default OS trust store on desktop. The fallback client now always carries the redirect policy, timeouts and user agent.

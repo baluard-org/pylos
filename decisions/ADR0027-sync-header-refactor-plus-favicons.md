@@ -27,7 +27,7 @@ The sync header showed git jargon ("push", "pull", "remote", "branch"). Multi-va
 
 **Favicons.** Website icons are opt-in, persisted, and fetched at save time. A new `favicon` field on the cipher envelope has a 16 KB cap, a magic-byte check, and is off by default. The change is in `desktop/src/lib/cipherSchema.js` with an `Avatar` and `CipherRow` chip treatment.
 
-**App icons.** `just app-icons SOURCE OUT` builds 48 and 128 PNG variants from a source logo for macOS, Windows, Linux, Android, and iOS, plus the monochrome tray and system tray icons. It replaces the hand-curated icon set with a deterministic pipeline. `desktop/src-tauri/icons/` is regenerated on build.
+**App icons**. `just app-icons SOURCE OUT` builds 48 and 128 PNG variants from a source logo for macOS, Windows, Linux, Android, and iOS. Plus the monochrome tray and system tray icons. It replaces the hand-curated icon set with a deterministic pipeline. `desktop/src-tauri/icons/` is regenerated on build.
 
 ## Consequences
 

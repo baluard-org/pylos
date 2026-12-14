@@ -23,7 +23,7 @@ tags: [ticket, vault, device-identity]
 
 ## Acceptance Criteria
 
-- [x] The fallback no longer persists a device id into a clone that holds no local private keys, or the persist step is proven safe for that state.
+- [x] The fallback no longer persists a device id into a clone that holds no local private keys. Or the persist step is proven safe for that state.
 - [x] Existing single-device unlock flows still work.
 - [x] A test covers the un-enrolled single-keywrap clone case.
 

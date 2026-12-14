@@ -25,7 +25,7 @@ Hardcoded user-facing text prevents consistent translation across the interface.
 
 All user-facing strings use `t()` translation keys, with no hardcoded strings in components. Coverage includes cipher schema labels, form fields, modal text, toast messages, settings sections, and the SSH key generation UI. The locale files `en.json` and `es.json` must stay key-for-key in sync.
 
-The rule is enforced by a key-parity test that flattens the locale files to dot-path keys and fails the build when the key sets differ, so a missing translation fails at the change that introduced it. The language is chosen at vault creation and persisted in plaintext so that the login screen can be localized before unlock (ADR 0020 and ADR 0021).
+The rule is enforced by a key-parity test that flattens the locale files to dot-path keys and fails the build when the key sets differ. So a missing translation fails at the change that introduced it. The language is chosen at vault creation and persisted in plaintext. So that the login screen can be localized before unlock (ADR 0020 and ADR 0021).
 
 Since this record was written, Portuguese (`pt.json`) was added under the same rule, and the parity test covers all three desktop files. The mobile client follows the same discipline with `StringsEn.kt`, `StringsEs.kt`, and `StringsPt.kt`; `docs/dev/translations.md` describes both.
 

@@ -19,7 +19,7 @@ tags: [ticket, baluard-runtime, sync]
 
 ## Summary
 
-`approve_enroll` (devices.rs ~810) reads `current_epoch` from the in-memory handle, then pulls (devices.rs ~843), then matches requests against that epoch (devices.rs ~857). If the pull changed the vault epoch, every pending request is filtered out and the approval fails with "No pending enrollment request matched" even though the card showed it. Re-read the epoch after the pull, before the match.
+`approve_enroll` (devices.rs ~810) reads `current_epoch` from the in-memory handle, then pulls (devices.rs ~843), then matches requests against that epoch (devices.rs ~857). If the pull changed the vault epoch, every pending request is filtered out. The approval fails with "No pending enrollment request matched", even though the card showed it. Re-read the epoch after the pull, before the match.
 
 ## Acceptance Criteria
 
@@ -27,8 +27,8 @@ tags: [ticket, baluard-runtime, sync]
 
 ## Outcome
 
-Fixed in commit aa6a1a63 (2026-12-12): the blocking task re-reads the epoch from disk via DeviceManager after engine.pull, so the request match and the approval writes use the post-pull state. Runtime remote-enroll tests green (5 passed). No dedicated rotation-mid-approval test (rotation flows are covered by key_lifecycle tests); behavior is identical whenever the pull does not rotate.
+Fixed in commit aa6a1a63 (2026-12-12): the blocking task re-reads the epoch from disk via DeviceManager after engine.pull. So the request match and the approval writes use the post-pull state. Runtime remote-enroll tests green (5 passed). No dedicated rotation-mid-approval test (rotation flows are covered by key_lifecycle tests); behavior is identical whenever the pull does not rotate.
 
 ## Review amendment (2026-12-12, Claude session review)
 
-REVIEW AMENDMENT: matching on the post-pull epoch was not enough — the root key and SGK are captured pre-pull, so approving across a rotation lands a dead keywrap. Commit ceda004d aborts approval with a retryable error when the post-pull epoch differs from the unlock-time epoch. Rotation-mid-approval test still open (expensive fixture).
+REVIEW AMENDMENT: matching on the post-pull epoch was not enough. The root key and SGK are captured pre-pull, so approving across a rotation lands a dead keywrap. Commit ceda004d aborts approval with a retryable error when the post-pull epoch differs from the unlock-time epoch. Rotation-mid-approval test still open (expensive fixture).

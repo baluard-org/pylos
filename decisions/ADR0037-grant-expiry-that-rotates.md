@@ -23,15 +23,15 @@ tags: [adr]
 
 ## Decision
 
-**Enforcement.** `CollectionGrant.expires_at` is now enforced by the admin client. The sweep drops grants whose `expires_at` has passed and rotates the affected collections' content keys in the same atomic save: one write per collection with the grant drop, a fresh CK, and the re-sealed name. A departing grantee's derived item keys then stop matching anything minted later.
+**Enforcement.** `CollectionGrant.expires_at` is now enforced by the admin client. The sweep drops grants whose `expires_at` has passed and rotates the affected collections' content keys in the same atomic save. That is: one write per collection with the grant drop, a fresh CK, and the re-sealed name. A departing grantee's derived item keys then stop matching anything minted later.
 
 **Execution surfaces.** The sweep runs at unlock (the runtime post-pull tail) and on demand through the `collections.sweep` route. The route is token-gated, in `COVER_MUTATION_ACTIONS`, and in the desktop allowlist.
 
-**Notices.** Pending and expired grants surface to members on the notices screen, in en, es, and pt: `grant_expiring` (within 7 days) and `grant_expired` (expired but still present because the sweep has not landed yet). The expired notice reads "will be removed on the next sync", with no unlock prompt, because non-admins cannot act on one.
+**Notices**. Pending and expired grants surface to members on the notices screen, in en, es, and pt. That is: `grant_expiring` (within 7 days) and `grant_expired` (expired but still present because the sweep has not landed yet). The expired notice reads "will be removed on the next sync", with no unlock prompt, because non-admins cannot act on one.
 
 **Enforcement placement (settled).** Commit verification stays clock-free. Expiry enforcement is admin-side, and peers converge on pull. The local write gate (`assign_cipher_to_collection`) does check expiry, because a locally expired grant must not mint new moves. `expires_at = 0` is the IPC convention for "no expiry" and never expires. The sweep gate also keeps the legacy-vault admin-equivalence bypass, matching the other collection mutators.
 
-**Sweep ordering (review blocker).** The sweep originally ran inside core unlock before the unlock pull. The pull's force-checkout would have discarded the uncommitted sweep files, and they would never have been committed or pushed, because unlock is not a cover mutation. The sweep moved to the runtime post-pull tail: pull first, then sweep (admin-gated), then an autosync nudge so the rotation commits and pushes on the normal cycle. Vaults without a remote sweep inline after the handle guard drops. The review also caught a self-deadlock the fix introduced, where the inline no-remote sweep ran while unlock still held the handle guard. The guard now drops before the unlock tail.
+**Sweep ordering (review blocker).** The sweep originally ran inside core unlock before the unlock pull. The pull's force-checkout would have discarded the uncommitted sweep files. And they would never have been committed or pushed, because unlock is not a cover mutation. The sweep moved to the runtime post-pull tail: pull first, then sweep (admin-gated), then an autosync nudge. So the rotation commits and pushes on the normal cycle. Vaults without a remote sweep inline after the handle guard drops. The review also caught a self-deadlock the fix introduced, where the inline no-remote sweep ran while unlock still held the handle guard. The guard now drops before the unlock tail.
 
 ## Consequences
 

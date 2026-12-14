@@ -31,7 +31,7 @@ Represent `guest_enabled` with the existing Option-toggle convention: `None` and
 
 Treat a missing role as legacy founder only when the member directory does not exist. On a strict vault with a member directory, unresolved roles refuse viewer export.
 
-Record organization-Space readiness per provider in `docs/adr/0088-git-providers-multi-vault.md`. The checklist records repository ownership, app approval, scope, seat, and terms-of-service fit. Its findings are: GitHub private repositories have no code-only restriction; GitLab's free tier limits new top-level private groups to five members; Codeberg's 100 MiB non-promoted bucket and FLOSS-mission clause make it personal-only.
+Record organization-Space readiness per provider in `docs/adr/0088-git-providers-multi-vault.md`. The checklist records repository ownership, app approval, scope, seat, and terms-of-service fit. Its findings are: GitHub private repositories have no code-only restriction. GitLab's free tier limits new top-level private groups to five members. Codeberg's 100 MiB non-promoted bucket and FLOSS-mission clause make it personal-only.
 
 ## Consequences
 

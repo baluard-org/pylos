@@ -27,7 +27,7 @@ Related sites such as `google.com` and `youtube.com` should match each other wit
 
 **Custom equivalent domains.** Users configure custom groups in mobile Settings. Groups persist in `meta/settings.enc` as `custom_equivalent_domains: Option<Vec<Vec<String>>>`. Each entry is sanitized to strip pasted schemes and paths, then folded to its registrable domain. `UriMatchStrategy::matches_with` evaluates custom groups alongside global groups.
 
-**App-to-web matching with trust on first use (Path B).** When `suggest_app_logins` is enabled, candidate domains are reversed from package labels (`com.mybank.app` becomes `mybank.com`) and validated against public suffixes. Candidates surface under `app_suggestions` in `VaultState::autofill_query`.
+**App-to-web matching with trust on first use (Path B)**. When `suggest_app_logins` is enabled, candidate domains are reversed from package labels (`com.mybank.app` becomes `mybank.com`) and validated against public suffixes. Candidates surface under `app_suggestions` in `VaultState::autofill_query`.
 
 **Explicit trust boundary.** The first time a native app encounters matching web credentials, `AutofillActivity` shows an explicit trust banner ("Trust this app for <domain>?"). The decision is recorded through `MobileVault::autofill_app_trust` or `autofill_app_reject` into `trusted_app_packages` or `rejected_app_packages` in `settings.enc`. Trust is scoped strictly per `(package, domain)` pair.
 

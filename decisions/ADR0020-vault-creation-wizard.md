@@ -47,11 +47,11 @@ The desktop and CLI collect profile and preference data at different points in c
 
 The desktop flow has evolved since 2026-06-10, and the code is authoritative where it differs from the Decision above:
 
-- A `welcome` state now precedes `init` (new vault, open a local vault, or download from a provider), so the auth table has eight states.
-- Step 3 no longer collects profile fields, theme, or auto-lock. The daemon persists the display name from the vault name during `vault.create`, and `SetupScreen` applies the `system` theme and the selected locale through `settings.set` and `locale.save`. The screen then offers the optional connection to a Git provider for sync (ADR 0088). Profile and avatar are edited later in Settings.
-- Family vault creation shows the Space Recovery Kit phrase once on the recovery screen, next to the vault phrase (ADR 0086), and the CLI exposes `--family` and `--json`.
+- A `welcome` state now precedes `init` (new vault, open a local vault, or download from a provider). So the auth table has eight states.
+- Step 3 no longer collects profile fields, theme, or auto-lock. The daemon persists the display name from the vault name during `vault.create`. And `SetupScreen` applies the `system` theme and the selected locale through `settings.set` and `locale.save`. The screen then offers the optional connection to a Git provider for sync (ADR 0088). Profile and avatar are edited later in Settings.
+- Family vault creation shows the Space Recovery Kit phrase once on the recovery screen. That is: next to the vault phrase (ADR 0086). And the CLI exposes `--family` and `--json`.
 - Every vault slug and remote repository name is normalized to carry the `baluard-` prefix at all entry points.
-- The language and theme writers are subject to the managing-device write gate (ADR 0060), and `settings-pub.json` writers preserve unknown keys such as the space flag and purpose (ADR 0032).
+- The language and theme writers are subject to the managing-device write gate (ADR 0060). And `settings-pub.json` writers preserve unknown keys such as the space flag and purpose (ADR 0032).
 
 ## References
 

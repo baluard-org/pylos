@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-After the store split (ADR 0012), four frontend refactor candidates were analyzed, prioritized, and executed, labelled A to D in the original analysis: A cipher schema, B filter pipeline, C state transition guards, and D SVG icon component. They reduce duplicated SVG markup, filtering logic, state transition handling, and cipher field mapping. The cipher field mapping was the costliest problem, because the mapping between the structured daemon `kind` object and the flat form fields was an implicit contract spread over three files.
+After the store split (ADR 0012), four frontend refactor candidates were analyzed, prioritized, and executed. That is: labelled A to D in the original analysis: A cipher schema, B filter pipeline, C state transition guards, and D SVG icon component. They reduce duplicated SVG markup, filtering logic, state transition handling, and cipher field mapping. The cipher field mapping was the costliest problem. Because the mapping between the structured daemon `kind` object and the flat form fields was an implicit contract spread over three files.
 
 ## Decision
 
@@ -32,7 +32,7 @@ The frontend adopted these refactors (D, B, C, and A in execution order):
 
 At completion, the cipher schema did not yet drive form rendering; `AddEditCipherForm.jsx` retained eight `<Show>` blocks, one per cipher type. Three follow-ups were recorded as open:
 
-- Schema-driven form rendering: replace the eight `<Show>` blocks with schema-driven field iteration, estimated to reduce about 850 lines to about 300.
+- Schema-driven form rendering: replace the eight `<Show>` blocks with schema-driven field iteration. That is estimated to reduce about 850 lines to about 300.
 - `filteredCiphers` in `VaultView` could use `createMemo` because it was called twice per render.
 - Transition guards are advisory only, because raw setters are still exported for external navigation.
 
@@ -42,7 +42,7 @@ The frontend constraints that governed all four refactors, and that remain the w
 2. No external state library; only SolidJS primitives (`createSignal`, `createContext`, `createEffect`).
 3. No behavioral change in a refactor: same UI, same IPC, same daemon protocol.
 4. Each refactor is incremental and independently verifiable through build and tests.
-5. `daemon.js`, `payload.js`, `utils.js`, `app.css`, and the i18n keys are touch-free zones for refactors. The record itself is not consistent on this point: the cipher-schema refactor replaced the body of `payload.buildKind()`, so the rule is best read as "do not change the public contract of these files".
+5. `daemon.js`, `payload.js`, `utils.js`, `app.css`, and the i18n keys are touch-free zones for refactors. The record itself is not consistent on this point: the cipher-schema refactor replaced the body of `payload.buildKind()`. So the rule is best read as "do not change the public contract of these files".
 6. Tests must grow: each refactor adds tests for logic that was previously untested.
 
 ## Consequences
@@ -53,7 +53,7 @@ Status of the three open follow-ups, checked against the code on 2026-11-02:
 
 - Memoization: resolved. `filteredCiphers` in `VaultView` is a `createMemo`.
 - Form rendering: partly resolved. `AddEditCipherForm.jsx` obtains the schema through `getSchema(cipherType())` and renders the generic types from `layoutRows()`. Login, card, and SSH key keep dedicated rendering blocks. The file is about 710 lines, so the 300-line estimate was not reached.
-- Transition guards: still advisory by design. The shared `makeTransitionGuard` in `lib/transitionGuard.js` warns only in development builds, and the state write always runs, so a guard can never block a transition in production. The tables have grown with the product: the auth table has eight states (a `welcome` state was added) and the pane table has four.
+- Transition guards: still advisory by design. The shared `makeTransitionGuard` in `lib/transitionGuard.js` warns only in development builds. And the state write always runs. So a guard can never block a transition in production. The tables have grown with the product: the auth table has eight states (a `welcome` state was added). And the pane table has four.
 
 ## References
 

@@ -37,7 +37,7 @@ Root-Key distribution is gated by the shape marker in the rotation staging filte
 
 The flip is recoverable after interruption because administrator unlock converges files to the new derivation. A member pulling during convergence may fail to read metadata until the administrator's convergence commit lands. This is bounded to the flip window and self-heals on that commit.
 
-Members do not read or write ciphers in this decision. Collection ciphers remain encrypted under SGK-derived item keys; member cipher access requires S3-7c to re-key them under collection keys and provide member CRUD through grant wraps. Flat and personal ciphers remain administrator-only.
+Members do not read or write ciphers in this decision. Collection ciphers remain encrypted under SGK-derived item keys. Member cipher access requires S3-7c to re-key them under collection keys and provide member CRUD through grant wraps. Flat and personal ciphers remain administrator-only.
 
 ## References
 

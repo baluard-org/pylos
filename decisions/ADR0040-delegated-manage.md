@@ -29,7 +29,7 @@ Admins should be able to hand the administration of a single collection to anoth
 
 **Accepted review findings**
 
-- Blocker: the scope builder trusted a def file's inner `id` without binding it to the filename. A manager of collection A could rebrand their def to collection B and inherit B's scope in the next commit's parent walk. Both tree walks now pin stem to id, as `load_dir_map` and `list_collections` do.
+- Blocker: the scope builder trusted a def file's inner `id` without binding it to the filename. A manager of collection A could rebrand their def to collection B. And inherit B's scope in the next commit's parent walk. Both tree walks now pin stem to id, as `load_dir_map` and `list_collections` do.
 - Def deletion was delegable. The policy now takes an `is_deletion` flag. Def removal stays admin-only, and wrap removal stays within manage.
 - A demoted Viewer with a stale manage or write grant passed the local gates and wedged sync. Both local gates now refuse Viewers up front. Role changes never strip grants.
 - The merge conflict-strip loop authorized with the unscoped policy. It now uses the same parent-tree scope.

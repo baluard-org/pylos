@@ -26,7 +26,7 @@ tags: [ticket, passkeys, autofill, desktop, browser]
 
 ## Claim
 
-Bitwarden ships OS-level passkey provider integration on Windows and macOS (GA Nov 2025). The same integration is reachable for Baluard, per platform, with these ground rules: Windows exposes a "plugin passkey manager" API (passkey-only, MSIX/Store packaging required, no third-party password autofill in native apps exists at all), macOS exposes the Credential Provider extension covering passwords AND passkeys in native apps (macOS 13+/14+, restricted Apple entitlement required), and Linux has no OS credential API today (the `credentialsd` xdg portal effort is the future path; a UHID virtual CTAP token is a working-today opt-in hack). Consequence if we pursue this: Baluard passkeys/passwords gain OS-wide reach in native apps, gated on new packaging variants and an Apple entitlement request, and a provider-vs-extension collision design mirroring what Bitwarden learned.
+Bitwarden ships OS-level passkey provider integration on Windows and macOS (GA Nov 2025). The same integration is reachable for Baluard, per platform, with these ground rules. Windows exposes a "plugin passkey manager" API: passkey-only, MSIX/Store packaging required, and no third-party password autofill in native apps exists at all. macOS exposes the Credential Provider extension covering passwords AND passkeys in native apps, on macOS 13+/14+, with a restricted Apple entitlement required. Linux has no OS credential API today. The `credentialsd` xdg portal effort is the future path, and a UHID virtual CTAP token is a working-today opt-in hack. Consequence if we pursue this: Baluard passkeys/passwords gain OS-wide reach in native apps. This is gated on new packaging variants and an Apple entitlement request. It also needs a provider-vs-extension collision design mirroring what Bitwarden learned.
 
 ## Platform findings
 
@@ -34,24 +34,24 @@ Bitwarden ships OS-level passkey provider integration on Windows and macOS (GA N
 
 - GA with the November 2025 security update. 1Password and Bitwarden are launch partners; Microsoft partnered with both.
 - Docs: learn.microsoft.com/en-us/windows/apps/develop/security/third-party. Reference app: microsoft/Windows-classic-samples, Samples/PasskeyManager (Contoso).
-- Mechanics: app registers as a passkey provider (MSIX package identity required). User enables it in Settings > Accounts > Passkeys > Advanced options. Every WebAuthn ceremony (browser or native app) goes through Windows UI; Windows Hello performs user verification; the provider supplies storage and vault logic.
+- Mechanics: app registers as a passkey provider (MSIX package identity required). User enables it in Settings > Accounts > Passkeys > Advanced options. Every WebAuthn ceremony (browser or native app) goes through Windows UI. Windows Hello performs user verification. The provider supplies storage and vault logic.
 - Hard requirement: appx / Microsoft Store distribution. Bitwarden ships Store-only for this feature. Our current Windows install (NSIS-style under %LOCALAPPDATA%\Programs\Baluard) cannot register as a provider; an MSIX/Store variant is a prerequisite.
 - Passwords in native apps: NO third-party API. The Nov 2025 API is passkey-only. Only first-party Microsoft Password Manager (from Edge) autofills passwords in other apps (Settings > Passwords and autofill). Credential Manager, CredUI, and UWP PasswordVault are app-owned storage APIs, not autofill. RoboForm fills desktop apps via its own UI automation; fragile hack class, do not copy.
-- Design note: Windows Hello UV is OS-driven for every ceremony. The provider decides what that means for vault state. Bitwarden lets Hello satisfy verification and keeps an optional vault passkey lock; we need the equivalent decision (Hello UV vs explicit vault unlock mapping).
+- Design note: Windows Hello UV is OS-driven for every ceremony. The provider decides what that means for vault state. Bitwarden lets Hello satisfy verification and keeps an optional vault passkey lock. We need the equivalent decision (Hello UV vs explicit vault unlock mapping).
 
 ### macOS: Credential Provider extension (passwords + passkeys, one API)
 
 - Passwords since macOS 13, passkeys since macOS 14 (`ProvidesPasskeys` capability, `ASPasskeyCredentialRequest` macOS 14.0+), verification codes/OTPs later. Enabled in System Settings > Passwords > AutoFill. Newer macOS allows selecting multiple providers.
-- The extension is a separate native (Swift) process. Baluard shape: thin Swift extension host talking to baluard-core via a bundled static lib or the daemon socket, returning ASPasswordCredential / ASPasskeyCredential objects.
+- The extension is a separate native (Swift) process. Baluard shape: thin Swift extension host talking to baluard-core via a bundled static lib or the daemon socket. It returns ASPasswordCredential / ASPasskeyCredential objects.
 - Gate: entitlement `com.apple.developer.authentication-services.credential-provider` is restricted; must be requested from Apple with a justification form (Bitwarden, 1Password, Dashlane hold it). Long pole; start early if we want this.
 - Works in apps using standard AppKit/SwiftUI text fields; Electron apps bypass it (known Discord gap). Browsers always work.
 - Precedent: 1Password shipped native macOS AutoFill GA August 2026; Bitwarden, Strongbox, KeePassium use the same path.
 
 ### Linux: no OS API today
 
-- Nothing ships. Firefox and Chromium implement WebAuthn themselves; no passkey portal, no DBus API, no GNOME/KDE provider. Password autofill in native apps does not exist either; the Secret Service API (org.freedesktop.secrets, gnome-keyring/KWallet, xdg Secret portal for sandboxes) is programmatic storage apps call themselves, no fill UI.
-- Forward path: `credentialsd` (github.com/linux-credentials), a proposed xdg portal D-Bus credentials API with WebAuthn support. Status as of FOSDEM 2026: WIP PR open against xdg-desktop-portal; Firefox experimental add-on plus a patched Firefox submitted upstream for review (SUSE's Martin Sirringhaus); packages exist for Fedora/openSUSE; core contributors include a Bitwarden engineer (Isaiah Inuwa); roadmap explicitly includes third-party credential providers, passwords/OTPs, and a TPM platform authenticator. Open unsolved problems: origin scoping and caller app identity. Not mainstream before mid/late 2026 at the earliest; Chromium not consuming it yet.
-- Works-today hack: virtual CTAP token over /dev/uhid (`passless`/soft-fido2, PassKeeZ, built on the Rust `libwebauthn` crate with USB/BLE/NFC/hybrid transports). Browsers and libfido2 consumers see a hardware key. Tradeoffs: udev rule + `fido` group; Flatpak/Snap sandbox gaps (--device=all breaks sandbox goals); the token cannot verify request origin itself (browser does origin binding, so browser phishing resistance survives; non-browser CTAP clients are unscoped); occupies the single virtual-device slot. Defensible opt-in power-user feature, not a default for a password manager selling origin-verified passkeys.
+- Nothing ships. Firefox and Chromium implement WebAuthn themselves; no passkey portal, no DBus API, no GNOME/KDE provider. Password autofill in native apps does not exist either. The Secret Service API (org.freedesktop.secrets, gnome-keyring/KWallet, xdg Secret portal for sandboxes) is programmatic storage. Apps call it themselves; it has no fill UI.
+- Forward path: `credentialsd` (github.com/linux-credentials), a proposed xdg portal D-Bus credentials API with WebAuthn support. Status as of FOSDEM 2026: WIP PR open against xdg-desktop-portal. A Firefox experimental add-on plus a patched Firefox are submitted upstream for review (SUSE's Martin Sirringhaus). Packages exist for Fedora/openSUSE. Core contributors include a Bitwarden engineer (Isaiah Inuwa). The roadmap explicitly includes third-party credential providers, passwords/OTPs, and a TPM platform authenticator. Open unsolved problems: origin scoping and caller app identity. Not mainstream before mid/late 2026 at the earliest; Chromium not consuming it yet.
+- Works-today hack: virtual CTAP token over /dev/uhid (`passless`/soft-fido2, PassKeeZ, built on the Rust `libwebauthn` crate with USB/BLE/NFC/hybrid transports). Browsers and libfido2 consumers see a hardware key. Tradeoffs: udev rule + `fido` group; Flatpak/Snap sandbox gaps (--device=all breaks sandbox goals). The token cannot verify request origin itself. The browser does origin binding, so browser phishing resistance survives. Non-browser CTAP clients are unscoped. It also occupies the single virtual-device slot. Defensible opt-in power-user feature, not a default for a password manager selling origin-verified passkeys.
 
 ## Code references
 
@@ -78,7 +78,7 @@ Desktop research, 2026-11-19, sources read in full during the session:
 - 1Password community announcement "macOS AutoFill is now available to everyone" (Aug 2026, native Credential Provider GA)
 - github.com/linux-credentials/credentialsd README; FOSDEM 2026 talk "Credentials for Linux: Bringing Passkeys to the Linux desktop" (slides: archive.fosdem.org/2026/schedule/event/838A8N); linux-credentials org (libwebauthn, oo7)
 - github.com/pando85/passless (soft-fido2 UHID virtual authenticator, systemd user service + udev + fido group)
-- Corroborating community threads: r/sysadmin (third-party vaults register as Windows passkey providers), support.google.com (Chrome is not a Windows-wide passkey provider), r/MicrosoftEdge (Microsoft Password Manager app autofill is first-party)
+- Corroborating community threads: r/sysadmin (third-party vaults register as Windows passkey providers), plus support.google.com (Chrome is not a Windows-wide passkey provider). Also r/MicrosoftEdge (Microsoft Password Manager app autofill is first-party)
 
 ## Remediation sketch
 
@@ -86,10 +86,10 @@ Recorded recommendation, order matters:
 
 1. Windows first. Stable, GA, documented, biggest base. Work: MSIX/Store packaging variant plus a provider surface over the existing authenticator routes in baluard-core. Decide the Hello-UV vs vault-unlock mapping. Keep `enablePasskeys` default-off until the collision design lands.
 2. macOS second. Same core work plus the Swift extension host. File the Apple entitlement request when we commit to this platform; it is the long pole.
-3. Linux: track and join `credentialsd` (Matrix #credentials-for-linux, GitHub discussions) as an interested credential provider; we are Rust and ship Fedora/openSUSE packages, so we fit their model. Implement a provider once the portal API stabilizes. No UHID default; revisit as a separate opt-in feature.
-4. Collision design belongs in the desktop provider design doc: extension passkeys and OS provider must not race (Bitwarden's lesson: turn extension passkeys off when the desktop provider is on; our browser-passkeys design already chose enablePasskeys off-by-default).
+3. Linux: track and join `credentialsd` (Matrix #credentials-for-linux, GitHub discussions) as an interested credential provider. We are Rust and ship Fedora/openSUSE packages, so we fit their model. Implement a provider once the portal API stabilizes. No UHID default; revisit as a separate opt-in feature.
+4. Collision design belongs in the desktop provider design doc: extension passkeys and OS provider must not race. Bitwarden's lesson: turn extension passkeys off when the desktop provider is on. Our browser-passkeys design already chose enablePasskeys off-by-default.
 5. Native-app password autofill is macOS-only buildable; Windows and Linux stay extension-only by OS design.
 
 ## Verdict
 
-Research delivered to the user 2026-11-19. No product defect found; this is an integration roadmap with prerequisites (MSIX/Store packaging variant, Apple entitlement request, credentialsd tracking). Recorded for later implementation; the platform facts above were current as of 2026-11-19 and should be re-verified before implementation starts (the Linux portal spec and the Windows API surface are both moving targets).
+Research delivered to the user 2026-11-19. No product defect found; this is an integration roadmap with prerequisites (MSIX/Store packaging variant, Apple entitlement request, credentialsd tracking). Recorded for later implementation; the platform facts above were current as of 2026-11-19 and should be re-verified before implementation starts. The Linux portal spec and the Windows API surface are both moving targets.

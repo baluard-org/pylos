@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-Sharing must not transfer live credentials. The sharing review also identified a deadlock in voluntary ownership transfer when the quorum threshold is raised: the Owner initiates consent but cannot provide the required second approval.
+Sharing must not transfer live credentials. The sharing review also identified a deadlock in voluntary ownership transfer when the quorum threshold is raised. The Owner initiates consent but cannot provide the required second approval.
 
 ## Decision
 

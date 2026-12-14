@@ -25,7 +25,7 @@ The team-shape flip restricts which keys a member holds. Collection ciphers ther
 
 Collection ciphers use item keys derived from the collection's random content key (CK) with the existing `baluard-item-v1` HKDF info. The derivation discipline remains the same as the SGK path; only the input key material differs.
 
-A path-domain resolver is the single source of truth for cipher key selection: collection paths use CK, flat paths use SGK, and trash paths preserve their source domain. Administrators unwrap CK from the collection file; members open their per-member grant wrap. Trash retains the origin subdirectory so restore is a byte-identical move within the same domain. Assigning a cipher to a collection re-encrypts it because the path defines its key domain.
+A path-domain resolver is the single source of truth for cipher key selection. Collection paths use CK, flat paths use SGK, and trash paths preserve their source domain. Administrators unwrap CK from the collection file; members open their per-member grant wrap. Trash retains the origin subdirectory so restore is a byte-identical move within the same domain. Assigning a cipher to a collection re-encrypts it because the path defines its key domain.
 
 Root rotation re-keys collection ciphers as `ck@new_epoch`. The CK value does not change, so member grant wraps remain valid across rotation. The rotation inventory includes collection ciphers as well as flat paths.
 

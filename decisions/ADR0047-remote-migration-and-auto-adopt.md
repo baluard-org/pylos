@@ -25,7 +25,7 @@ An automatic move to a hostile host could expose provider credentials during an 
 
 ## Decision
 
-The administrator migrates a remote in this order: push the full history to the new remote, publish a plaintext pointer commit to the old remote for peers still following it, repoint the administrator's origin, and publish the pointer at the new address. Followers read the pointer from verified committed HEAD on their next pull and follow automatically only within the same forge host.
+The administrator migrates a remote in this order. Push the full history to the new remote. Publish a plaintext pointer commit to the old remote for peers still following it. Repoint the administrator's origin, and publish the pointer at the new address. Followers read the pointer from verified committed HEAD on their next pull and follow automatically only within the same forge host.
 
 Cross-host moves require the explicit `vaults repoint` command. Provider credentials are host-gated at the credential callback and refused for hosts outside the provider's enrolled instances. Environment-variable and file tokens have no enrolled-host list; they rely only on the same-host follow gate and remain an explicit-choice residual.
 
@@ -33,7 +33,7 @@ Migration rollback does not use `reset --hard` on a commit that `commit_all` may
 
 ## Consequences
 
-Followers only adopt a remote after its referenced history is present. A cross-provider migration requires the new provider to be connected before followers can fetch. A pointer to a repository the administrator cannot push to can strand followers until a newer pointer or manual repoint is available; commit signature verification remains in force.
+Followers only adopt a remote after its referenced history is present. A cross-provider migration requires the new provider to be connected before followers can fetch. A pointer to a repository the administrator cannot push to can strand followers until a newer pointer or manual repoint is available. Commit signature verification remains in force.
 
 Environment-variable and file tokens remain outside enrolled-host credential checks. Organization settings and readiness remain deferred.
 

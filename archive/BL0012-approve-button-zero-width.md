@@ -28,7 +28,7 @@ tags: [ticket, mobile, ui]
 
 ## Notes
 
-Diagnosed by Claude code review, corroborated by the device screenshots; no Compose UI test infra may exist, so verification is compile plus a visual check on the next APK build.
+Diagnosed by Claude code review, corroborated by the device screenshots. No Compose UI test infra may exist, so verification is compile plus a visual check on the next APK build.
 
 ## Outcome
 

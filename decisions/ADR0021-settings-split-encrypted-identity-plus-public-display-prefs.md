@@ -19,7 +19,7 @@ tags: [adr]
 
 ## Context
 
-The legacy plaintext `meta/settings.json` was synchronized through Git and exposed the vault `slug`, language, theme, enrollment policy, favicon-fetch setting, and default URI matching strategy to anyone with read access to the remote. These fields are not secrets, but exposing vault metadata conflicts with the privacy goals of the password manager.
+The legacy plaintext `meta/settings.json` was synchronized through Git. And it exposed the vault `slug`, language, theme, enrollment policy, favicon-fetch setting, and default URI matching strategy. That exposed them to anyone with read access to the remote. These fields are not secrets, but exposing vault metadata conflicts with the privacy goals of the password manager.
 
 ## Decision
 
@@ -34,9 +34,9 @@ The language preference previously appeared in both plaintext `settings.json` an
 
 On the first `save_settings` after the split, the legacy `settings.json` is read through a fallback path, split into the two new files, and deleted. `get_settings` reassembles the complete `VaultSettings` structure from both new files, with a legacy fallback so callers remain unchanged.
 
-The split does not alter `kdf-params.json`, whose salt and cost are public by design and cannot be encrypted without circularity; `recovery.json`, which contains an HPKE-wrapped blob and public keys; or `keywrap/*.json`, which contains wrapped material.
+The split does not alter `kdf-params.json`, whose salt and cost are public by design and cannot be encrypted without circularity. It does not alter `recovery.json`, which contains an HPKE-wrapped blob and public keys. Or `keywrap/*.json`, which contains wrapped material.
 
-The rule for placing a field is whether any consumer needs it before unlock. A field with no pre-unlock consumer belongs in `settings.enc`; only a field the login screen must read before the master password is entered may live in plaintext. The remaining plaintext fields are a deliberate residual leak to anyone with read access to the remote: the theme and the language.
+The rule for placing a field is whether any consumer needs it before unlock. A field with no pre-unlock consumer belongs in `settings.enc`. Only a field the login screen must read before the master password is entered may live in plaintext. The remaining plaintext fields are a deliberate residual leak to anyone with read access to the remote: the theme and the language.
 
 ## Consequences
 
@@ -44,10 +44,11 @@ Only theme and language remain plaintext for pre-unlock use by this decision. Id
 
 Later records extend the plaintext file and must be read with this one:
 
-- `settings-pub.json` also carries the Space classification fields, the `space` flag and the `purpose` enum (ADR 0032, ADR 0086), because they must be readable before unlock. They are non-secret classification, but they are a second deliberate plaintext leak. Writers of this file (`save_settings`, `save_locale`) must merge with the existing JSON and preserve unknown keys, because an earlier version rebuilt the file and silently dropped the space flag (ADR 0032).
-- `settings.enc` now also holds per-device display names, keyed by device id (the device registry is Git-tracked, and a name such as "Esteban's laptop" is personal data, so it moved into the encrypted file).
-- Writes to settings and locale on a Space are limited to the managing device (ADR 0060), including the pre-unlock locale write, so that a member device cannot create a commit that peers refuse.
-- Settings migration is one-way and happens on first save: a vault that still holds `settings.json` is converted and the plaintext file is deleted. Until that first save, readers fall back to the legacy file so that callers are unaffected.
+- `settings-pub.json` also carries the Space classification fields, the `space` flag and the `purpose` enum (ADR 0032, ADR 0086). This is because they must be readable before unlock. They are non-secret classification, but they are a second deliberate plaintext leak. Writers of this file (`save_settings`, `save_locale`) must merge with the existing JSON and preserve unknown keys. This is because an earlier version rebuilt the file and silently dropped the space flag (ADR 0032).
+- `settings.enc` now also holds per-device display names, keyed by device id.
+- The device registry is Git-tracked, and a name such as "Esteban's laptop" is personal data. So it moved into the encrypted file.
+- Writes to settings and locale on a Space are limited to the managing device (ADR 0060). Including the pre-unlock locale write, so that a member device cannot create a commit that peers refuse.
+- Settings migration is one-way and happens on first save. A vault that still holds `settings.json` is converted and the plaintext file is deleted. Until that first save, readers fall back to the legacy file so that callers are unaffected.
 
 ## References
 

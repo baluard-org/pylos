@@ -31,9 +31,9 @@ All modals use the reusable `<FocusTrap containerRef={ref} onEscape={fn} />` com
 - The first interactive element receives focus on mount.
 - Focus returns to the element that had it before the modal opened when the modal unmounts.
 
-The original design described `FocusTrap` as providing the dialog and ARIA attributes. In the implementation, `FocusTrap` is a renderless component that provides only the keyboard and focus behavior (trap, Escape, initial focus, focus restore); the dialog and ARIA attributes are written on each modal's container markup, and shared wrappers (`ConfirmModal`, `ConsolePanel`) write them once for the modals built on them. `containerRef` accepts either an element or a getter, because some containers can be located only after render.
+The original design described `FocusTrap` as providing the dialog and ARIA attributes. In the implementation, `FocusTrap` is a renderless component that provides only the keyboard and focus behavior (trap, Escape, initial focus, focus restore). The dialog and ARIA attributes are written on each modal's container markup. And shared wrappers (`ConfirmModal`, `ConsolePanel`) write them once for the modals built on them. `containerRef` accepts either an element or a getter, because some containers can be located only after render.
 
-The component was first applied to the DeleteConfirm, ArchiveConfirm, Reprompt, Generator, Settings, and EmptyTrash modals. It has since been extended to the setup screen (ADR 0020), the tag-deletion modal (ADR 0018), and later dialogs such as the vault switch unlock, detach, sharing, legacy contact, and conflict resolution surfaces.
+The component was first applied to the DeleteConfirm, ArchiveConfirm, Reprompt, Generator, Settings, and EmptyTrash modals. It has since been extended to the setup screen (ADR 0020), the tag-deletion modal (ADR 0018). And later dialogs such as the vault switch unlock, detach, sharing, legacy contact, and conflict resolution surfaces.
 
 ## Consequences
 

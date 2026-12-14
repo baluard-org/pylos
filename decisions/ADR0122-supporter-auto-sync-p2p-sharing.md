@@ -31,7 +31,7 @@ P2P device sync and automatic background sync add convenience beyond basic manua
 4. TOTP code generation and local storage (passwords, passkeys, cards, identities, notes) stay free and unlimited on every channel.
 5. Home displays a dismissible supporter banner on milestone and 30-day intervals (`SupporterBannerPolicy`) without blocking any free workflow.
 6. The Fellowship phase stays comp'd access for the closed tester group on Android through the companion check (ADR 0104).
-7. All other ADR 0102 and ADR 0121 terms carry forward: free listing forever, no core-layer gating, local vault integrity on lapse, and local purchase evaluation.
+7. All other ADR 0102 and ADR 0121 terms carry forward. Free listing forever, no core-layer gating, local vault integrity on lapse, and local purchase evaluation.
 
 ## Consequences
 

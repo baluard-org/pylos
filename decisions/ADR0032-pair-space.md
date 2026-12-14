@@ -31,7 +31,7 @@ The S1a membership machinery needs to cover the two-person Space shape. The work
 
 **Accepted review findings**
 
-1. The member counter ignored the `reset` tombstone, so a reset predecessor's persisted bindings made the space believe it was full and permanently wedged member reset. Tombstones of both kinds are now skipped (blocker).
+1. The member counter ignored the `reset` tombstone. So a reset predecessor's persisted bindings made the space believe it was full and permanently wedged member reset. Tombstones of both kinds are now skipped (blocker).
 2. `save_settings` and `save_locale` rebuilt `settings-pub.json` wholesale and silently stripped `space: true`, which deactivated the pair gates on the next settings save. Both writers now merge with the existing JSON and preserve unknown keys (blocker).
 3. `transfer_ownership` demoted the old owner to Admin unconditionally. On a pair space, a later reset of that admin would mint an invite the gate refuses, which wedges recovery. The demotion now lands as Editor on space vaults.
 4. (Partial) `handle_space_create` zeroizes the master-password-bearing payload on every path, early returns included, before handing off to `vault.create`.
@@ -41,7 +41,7 @@ The S1a membership machinery needs to cover the two-person Space shape. The work
 
 ## Consequences
 
-Declined: failing the `space.create` response when the flag write fails. The flag is a policy guardrail and not a confidentiality control. The created vault is already unlocked with a token issued (the registry-add warn precedent), and failing closed would strand the client mid-wizard with a live vault to clean up.
+Declined: failing the `space.create` response when the flag write fails. The flag is a policy guardrail and not a confidentiality control. The created vault is already unlocked with a token issued (the registry-add warn precedent). And failing closed would strand the client mid-wizard with a live vault to clean up.
 
 CLI and UI are deferred. The Family-shape silent share sheet belongs to the §4.8 wave and P1. Before P1 a Space still has its own master password. S3 owns `space.adopt` and migration for churn.
 

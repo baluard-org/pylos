@@ -305,7 +305,7 @@ baluard sync push
 baluard-daemon                  # serves the vaults in BALUARD_DATA_DIR's registry; --socket overrides the socket path
 ```
 
-All commands route through the daemon by default. Use `--direct` to run in-process (no daemon needed). The global `--vault <slug>` flag targets a registered vault by slug (the executable spec for every daemon route is the CLI: generator, search, providers, sharing, contacts, rotation all have verbs).
+All commands route through the daemon by default. Use `--direct` to run in-process (no daemon needed). The global `--vault <slug>` flag targets a registered vault by slug. The executable spec for every daemon route is the CLI: generator, search, providers, sharing, contacts, rotation all have verbs.
 
 ## Key Features
 
@@ -331,8 +331,8 @@ All commands route through the daemon by default. Use `--direct` to run in-proce
 - **Zeroize** all sensitive memory after use; `mlock` on key material; aggregate `mlock_budget` logged per unlock
 - **CSP-enforced** webview security
 - **Dark/light/system themes**
-- **Sharing & Spaces**: invite-code joins with role templates and forge seats, member roles, Level-2 contact verification, groups, grant-scoped collections, family Spaces (purpose flag, sealed minor records, phrase-only kit recovery, contest window), merged search/autofill across eligible vaults
-- **Backups**: full-fidelity `baluard.vault` v1 export/import (folder hierarchy restored), logins-only spreadsheet CSV, and the passphrase-encrypted `.bldbak` container (cross-vault restore, golden vector + reference decryptor)
+- **Sharing & Spaces**: invite-code joins with role templates and forge seats. Also member roles, Level-2 contact verification, groups, grant-scoped collections. Family Spaces cover purpose flag, sealed minor records, phrase-only kit recovery, contest window. Merged search/autofill across eligible vaults
+- **Backups**: full-fidelity `baluard.vault` v1 export/import (folder hierarchy restored). Also logins-only spreadsheet CSV. And the passphrase-encrypted `.bldbak` container (cross-vault restore, golden vector + reference decryptor)
 - **Password health** with machine-kind findings localized on every GUI
 - **i18n** (English, Spanish, French, Portuguese; all user-facing strings go through `t()`)
 
@@ -360,7 +360,7 @@ sudo apt install protobuf-compiler  # Linux
 
 ### Desktop build fails on Linux (WebKitGTK)
 
-The desktop crate needs the GTK/WebKit *development* headers (`gtk3-devel`, `webkit2gtk4.1-devel`, `libayatana-appindicator-gtk3-devel` on Fedora) — `just sysdeps` defaults to `scope="all"`, preflighting the core/git deps plus protoc, WebKitGTK/GTK, the appindicator, libudev, and the FIDO udev rules. If a brew `pkg-config` sits earlier in `PATH`, it shadows the system one and the GTK libs stay invisible; point the build at the system pkgconfig directory:
+The desktop crate needs the GTK/WebKit *development* headers (`gtk3-devel`, `webkit2gtk4.1-devel`, `libayatana-appindicator-gtk3-devel` on Fedora). `just sysdeps` defaults to `scope="all"`, preflighting the core/git deps plus protoc, WebKitGTK/GTK, the appindicator, libudev, and the FIDO udev rules. If a brew `pkg-config` sits earlier in `PATH`, it shadows the system one and the GTK libs stay invisible. Point the build at the system pkgconfig directory:
 
 ```bash
 export PKG_CONFIG_PATH=/usr/lib64/pkgconfig

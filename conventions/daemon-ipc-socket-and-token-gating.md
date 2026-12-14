@@ -28,4 +28,4 @@ tags: [conventions, ipc, daemon, security]
 
 ## Rationale
 
-Mode `0600` isolates the socket to the owning OS user, rejecting path keys prevents arbitrary file read/write primitives from compromised webviews, and `spawn_blocking` keeps the UI thread responsive.
+Mode `0600` isolates the socket to the owning OS user. Rejecting path keys prevents arbitrary file read/write primitives from compromised webviews. `spawn_blocking` keeps the UI thread responsive.

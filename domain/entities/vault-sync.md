@@ -24,7 +24,7 @@ tags: [domain, sync]
 
 ## Definition
 
-The single runtime orchestration surface for Git repository operations on a vault, including initialization, remote configuration, manual commit/pull/push, remote probing, locked background fetch, cancelable clone, and revocation.
+The single runtime orchestration surface for Git repository operations on a vault. It covers initialization, remote configuration, manual commit/pull/push, remote probing, locked background fetch, cancelable clone, and revocation.
 
 ## Invariants
 

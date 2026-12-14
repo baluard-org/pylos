@@ -16,7 +16,7 @@ Baluard operates a simple binary F-Droid repository at `https://packages.baluard
 
 The repository signing-key SHA-256 fingerprint is `1CE90DCFE0FB1003F2F66999257B5E6F074E46EE453FB0D44F8CF8E13E6EEAAB`. Confirm this fingerprint when adding the repository.
 
-The signing key identifies as `CN=Baluard, O=Baluard Org, C=CL` with alias `baluard`. `fdroidserver` 2.4.5 ignores `fdroid init -d`, so the build script regenerates the keypair with `keytool` after init to enforce that identity; changing the fingerprint again requires regenerating the key and updating every published copy of it.
+The signing key identifies as `CN=Baluard, O=Baluard Org, C=CL` with alias `baluard`. `fdroidserver` 2.4.5 ignores `fdroid init -d`, so the build script regenerates the keypair with `keytool` after init to enforce that identity. Changing the fingerprint again requires regenerating the key and updating every published copy of it.
 
 ## Local setup
 

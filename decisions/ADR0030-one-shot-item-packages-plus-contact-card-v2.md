@@ -23,7 +23,7 @@ Sharing needs a way to hand a single entry to another person without a live link
 
 ## Decision
 
-**Package.** A cipher exports as a self-contained encrypted file (`crates/baluard-core/src/vault/packages.rs`), HPKE-wrapped to a contact's identity X25519 wrap pubkey and delivered out of band (chat, email, USB). The recipient opens it and gets a fresh entry with a new id and their own vault's item keys. The copy is inert and one-shot. There is no live link, no revocation, and it cannot be un-shared. Level 1 (Channel) trust suffices because packages wrap no live keys. Daemon routes: `packages.export` and `packages.import`, both token-gated. Import is in `COVER_MUTATION_ACTIONS`.
+**Package**. A cipher exports as a self-contained encrypted file (`crates/baluard-core/src/vault/packages.rs`), HPKE-wrapped to a contact's identity X25519 wrap pubkey and delivered out of band (chat, email, USB). The recipient opens it and gets a fresh entry with a new id and their own vault's item keys. The copy is inert and one-shot. There is no live link, no revocation, and it cannot be un-shared. Level 1 (Channel) trust suffices because packages wrap no live keys. Daemon routes: `packages.export` and `packages.import`, both token-gated. Import is in `COVER_MUTATION_ACTIONS`.
 
 **Card v2.** The signed contact card carries the identity X25519 wrap pubkey inside the signed payload (`baluard-contact-v2` domain). The Level 2 verification-code check therefore covers the wrap key, and a swapped wrap key breaks the card signature. Address-book rows stored before v2 load with an empty key (serde default). Package export refuses them with re-share guidance instead of failing cryptically.
 

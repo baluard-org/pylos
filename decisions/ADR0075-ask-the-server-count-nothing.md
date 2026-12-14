@@ -23,7 +23,7 @@ Desktop inferred admin status by counting collection rows. This fails when an ad
 
 ## Decision
 
-Expose read-only, token-gated `vault.is_admin_device`, which reports `holds_root()`, and use it on desktop and mobile. Treat the result as key state rather than a live role lookup: a locked vault reports false, and a device whose role is demoted server-side continues to report admin while its keys remain in the session. Surfaces use the marker for ergonomics only; the daemon revalidates each mutation.
+Expose read-only, token-gated `vault.is_admin_device`, which reports `holds_root()`, and use it on desktop and mobile. Treat the result as key state rather than a live role lookup. A locked vault reports false, and a device whose role is demoted server-side continues to report admin while its keys remain in the session. Surfaces use the marker for ergonomics only; the daemon revalidates each mutation.
 
 Reset vault-scoped context signals on vault switch. `resetNavigation` clears collections and the admin marker with other navigation state. Use the same marker for `CipherDetail`'s admin-only move-to-flat option. On the flipped-vault quorum rotation path, threshold-two rotation requires a second admin; the ask travels through Git and executes on the confirmer's clone. Both admins converge through the rekey wrap, and the SMK remains unchanged, preserving member wraps.
 

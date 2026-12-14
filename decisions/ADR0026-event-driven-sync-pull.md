@@ -31,7 +31,7 @@ The periodic 3-minute heartbeat pull is replaced by event-driven triggers and a 
 - A 30-minute idle fallback (`PULL_INTERVAL_SECS`) catches the rare case of a vault left open on two machines. It is deliberately quiet, with no predictable periodic heartbeat.
 - A `cycle_lock` tokio Mutex (C3 fix) guarantees only one sync cycle touches the on-disk repo at a time. Losing cycles bail cleanly.
 - Activation happens in `VaultState::unlock`, immediately and not lazily. It is deactivated on lock.
-- There is no daemon-side decrypted cache. `get_cipher` and `list_folders` read from disk on every call, so after a pull the handle serves fresh data without a reload. `root_key` and the SGK stay valid.
+- There is no daemon-side decrypted cache. `get_cipher` and `list_folders` read from disk on every call. So after a pull the handle serves fresh data without a reload. `root_key` and the SGK stay valid.
 
 **Frontend.** The desktop polls `sync.autosync_status` every 10 seconds (`AutoSyncContext`). A status pill in the sidebar header (`AutoSyncIndicator`) and a non-blocking conflict banner (`ConflictBanner`) show the state. There is no Tauri event channel, only request and response.
 
@@ -39,4 +39,4 @@ The periodic 3-minute heartbeat pull is replaced by event-driven triggers and a 
 
 The fixed timing fingerprint is removed and idle desktops no longer pull on a schedule.
 
-The 30-minute fallback is still required. Under the keep-unlocked model (ADR 0022) with N unlocked vaults, an event-driven-only design can miss the case where device A made an edit while device B sat idle and none of B's events fired. The timer is the quiet backstop, not the primary sync path.
+The 30-minute fallback is still required. Under the keep-unlocked model (ADR 0022) with N unlocked vaults. An event-driven-only design can miss the case where device A made an edit while device B sat idle and none of B's events fired. The timer is the quiet backstop, not the primary sync path.

@@ -26,7 +26,7 @@ Sharing a live, view-only mirror of selected entries with a recipient needs a tr
 **Layout.** An outbox is a small standalone git repo, one per recipient (`crates/baluard-core/src/vault/outbox.rs`).
 
 - `outbox.json` is a plaintext marker with the outbox id, owner vault id, and owner signed contact card.
-- `share/keywrap.json` holds the HPKE wrap of the content key to the recipient's identity wrap pubkey, plus an Ed25519 signature binding the recipient pubkey and outbox id.
+- `share/keywrap.json` holds the HPKE wrap of the content key to the recipient's identity wrap pubkey. Plus an Ed25519 signature binding the recipient pubkey and outbox id.
 - `entries/<cipher_id>.enc` holds sealed blobs with AAD purpose `outbox-entry-v1/<outbox_id>/<cipher_id>`. Entries carry the sender card, the item, and a signature binding outbox id, entry id, timestamp, and item bytes.
 - The content key is a fresh random AES-256-GCM key per outbox. No vault key ever wraps into it (Level 1 channel trust).
 - The owner registry `meta/outbox-owner.enc` and the recipient links `meta/outbox-links.enc` are sealed under the new RootKey-derived `derive_outbox_key`. Both are re-encrypted in `rotate_root_key` and `revoke_device_and_rekey`.
@@ -35,7 +35,7 @@ Sharing a live, view-only mirror of selected entries with a recipient needs a tr
 
 **Routes.** There are nine routes: publish, unpublish, revoke, list, link, links, forget, read, and entries. All are token-gated, and the five that write the registry are in `COVER_MUTATION_ACTIONS`. Resync normally rides the hook, and review round 2 additionally exposed and pinned the `outbox.resync` route.
 
-**Recipient side.** `outbox.link` verifies the marker card, unwraps the content key with the recipient's own identity, and stores the link with the owner's signing pubkey as seen at link time. Every open re-checks the marker id and owner pubkey against the link. A repo writer who swaps in a complete impostor set (own card, own key, keywrap re-addressed to the victim, which needs no secret for HPKE Base wraps) cannot hijack an existing link. Entry attribution must equal the marker owner's identity, so a repo writer cannot inject entries labeled as someone else. Reads are view-only and nothing is imported.
+**Recipient side**. `outbox.link` verifies the marker card, unwraps the content key with the recipient's own identity. And it stores the link with the owner's signing pubkey as seen at link time. Every open re-checks the marker id and owner pubkey against the link. A repo writer who swaps in a complete impostor set. (Own card, own key, keywrap re-addressed to the victim, which needs no secret for HPKE Base wraps.) It cannot hijack an existing link. Entry attribution must equal the marker owner's identity, so a repo writer cannot inject entries labeled as someone else. Reads are view-only and nothing is imported.
 
 **Review round 1 (10 findings: 7 accepted, 3 of them blockers; 2 declined)**
 
@@ -50,7 +50,7 @@ Sharing a live, view-only mirror of selected entries with a recipient needs a tr
 
 **Review round 2 (13 findings: 10 accepted, 3 declined)**
 
-- Blocker: the unchanged-skip digest was computed over the payload including the live `updated_at` clock, so every resync rewrote, committed, and pushed every entry in every outbox. The digest is now a canonical mirror doc: outbox id, entry id, and item bytes, with no clock.
+- Blocker: the unchanged-skip digest was computed over the payload including the live `updated_at` clock. So every resync rewrote, committed, and pushed every entry in every outbox. The digest is now a canonical mirror doc: outbox id, entry id, and item bytes, with no clock.
 - The keywrap signature binds `sha256(ephemeral|ciphertext|tag)`, so a repo writer cannot swap the ciphertext under a still-valid signature.
 - Unpublishing the last entry keeps the registry record. The on-disk marker still carries the outbox id, and dropping the record wedged republishing to that folder.
 - Embedded passkey material is stripped from mirrored items (`strip_fido2`), so view-only mirrors never carry passkey keys.
@@ -65,7 +65,7 @@ Sharing a live, view-only mirror of selected entries with a recipient needs a tr
 
 Durable rule: a digest used as a change-detection key must be computed over canonical content, never over a document containing a live clock or nonce.
 
-Declined in round 1: a forge-seat strike on revoke (this wave grants no seats, and the future transport wiring pairs grant and strike), and Zeroizing hex key fields (the key rests inside a sealed blob and the decode path already zeroizes). Declined in round 2: re-reading the marker per entry in listing (N is trivial), git error-string detail (repo-tolerated format strings), and typed response DTOs in place of the dynamic key-strip (the existing pattern).
+Declined in round 1: a forge-seat strike on revoke (this wave grants no seats, and the future transport wiring pairs grant and strike). And Zeroizing hex key fields. That is: the key rests inside a sealed blob and the decode path already zeroizes. Declined in round 2: re-reading the marker per entry in listing (N is trivial), git error-string detail (repo-tolerated format strings). And typed response DTOs in place of the dynamic key-strip (the existing pattern).
 
 Only a local-folder transport exists in this wave. Origin push is best-effort, and provider seat grant and strike for outboxes belong to the P8c-facade wave. The UI share sheet belongs to the §4.8 wave. Revoke keeps old-key copies readable, which is the plan's eventual-revocation boundary, stated at share time.
 

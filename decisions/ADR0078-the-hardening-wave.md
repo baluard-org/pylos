@@ -23,13 +23,13 @@ An independent review of the sharing surfaces found inconsistencies across key r
 
 ## Decision
 
-When a grant-expiry sweep rotates a collection key, re-encrypt entries, trash, and attachments, and use a gitignored crash marker so the definition flip and re-encryption converge. Reject duplicate device bindings in the sync walk and both local resolvers; tombstoned subtrees remain inert so reset re-enrollment is legal. Apply surface-diff review to all clients, including join routes.
+When a grant-expiry sweep rotates a collection key, re-encrypt entries, trash, and attachments. And use a gitignored crash marker so the definition flip and re-encryption converge. Reject duplicate device bindings in the sync walk and both local resolvers; tombstoned subtrees remain inert so reset re-enrollment is legal. Apply surface-diff review to all clients, including join routes.
 
-Make peer commit verification evaluate grants against the commit tree, with `now = 0`; expiry remains a local enforcement concern. Prevent consumed quorum approvals from replaying by recording tombstones keyed by kind, digest, and nonce. Add a random nonce to every ask and bind it into the signed message. During removal rotation, skip and name corrupt entries instead of aborting after the tombstone; re-seal member-visible metadata during SMK rotation and heal at the next admin unlock under a marker.
+Make peer commit verification evaluate grants against the commit tree, with `now = 0`; expiry remains a local enforcement concern. Prevent consumed quorum approvals from replaying by recording tombstones keyed by kind, digest, and nonce. Add a random nonce to every ask and bind it into the signed message. During removal rotation, skip and name corrupt entries instead of aborting after the tombstone. And re-seal member-visible metadata during SMK rotation and heal at the next admin unlock under a marker.
 
 For flipped vaults, record `flipped_epoch` in the marker and show a persistent rotation reminder until an epoch bump proves rotation ran. Add `space.rotate_root`, gated by admin role and quorum, and check role authorization at every threshold, including one. Keep show-once ceremony phrases in process memory by ceremony kind so blur-lock unmount does not destroy the display state.
 
-Do not add one-click Approve buttons for operations completed by repeating the operation, rate limits to password-gated routes, or extra orphan-device checks where card validation already precedes enrollment.
+Do not add one-click Approve buttons for operations completed by repeating the operation, rate limits to password-gated routes. Or extra orphan-device checks where card validation already precedes enrollment.
 
 ## Consequences
 
