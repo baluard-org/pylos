@@ -18,7 +18,7 @@ exposes:
     id: repo://baluard/mobile/shared/src/**/*.kt
 sources:
   - repo://baluard/mobile/AGENTS.md
-description: "Kotlin Multiplatform and Compose Multiplatform mobile app (Android shipped, iOS pending)."
+description: "Kotlin Multiplatform and Compose Multiplatform mobile app (Android and iOS shipped)."
 tags: [mobile, kotlin, compose, android]
 ---
 
@@ -26,7 +26,7 @@ tags: [mobile, kotlin, compose, android]
 
 ## Role
 
-Implements the Kotlin Multiplatform mobile client, Android autofill service, quick-settings tile, and Maestro E2E harness.
+Implements the Kotlin Multiplatform mobile client, Android autofill service, quick-settings tile, the iOS credential provider extension, and Maestro E2E harness.
 
 ## Depends on
 
