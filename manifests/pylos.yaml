@@ -2,6 +2,11 @@ version: 1
 
 decision_prefix: ADR
 
+# Non-package zones opted into updated: staleness (PYLON015), 180 days.
+staleness_zones:
+  references: 180
+  runbooks: 180
+
 # Global drop-in extensions enabled across tracked projects.
 extensions:
   - rust

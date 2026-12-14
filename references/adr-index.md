@@ -6,7 +6,7 @@ created: 2026-11-01
 updated: 2026-12-07
 owners:
   - Esteban
-description: "Numbered index of Baluard Architecture Decision Records (ADR 0001 to ADR 0120)."
+description: "Numbered index of Baluard Architecture Decision Records."
 tags: [adr, index, reference]
 ---
 
@@ -139,7 +139,3 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0123](pylos://decisions/ADR0123-per-vault-p2p-nodeid-discovery.md) | Per-vault P2P NodeId derivation and encrypted-roster discovery |
 | [0124](pylos://decisions/ADR0124-rostered-device-proofs-ride-regular-commits.md) | Rostered-Device Proofs Ride Regular Commits |
 | [0125](pylos://decisions/ADR0125-cipher-type-conversion.md) | Cipher Type Conversion With Field Disposition |
-
-Proposals pending acceptance:
-
-- [Per-vault P2P NodeId derivation and encrypted-roster discovery](pylos://decisions/proposals/p2p-nodeid-discovery.md)

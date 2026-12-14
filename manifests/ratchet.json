@@ -1,18 +1,6 @@
 {
   "counts": {
-    "package:baluard-core": 1,
-    "package:baluard-runtime": 1,
-    "zone:archive": 74,
-    "zone:conventions": 2,
-    "zone:decisions": 1105,
-    "zone:domain": 2,
-    "zone:investigations": 135,
-    "zone:plans": 200,
-    "zone:proposals": 115,
-    "zone:quirks": 6,
-    "zone:references": 192,
-    "zone:runbooks": 2,
-    "zone:tickets": 2
+    "zone:archive": 2
   },
   "proof_coverage": {
     "proven_contracts": 0,
