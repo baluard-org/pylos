@@ -1,9 +1,9 @@
 ---
 title: "Design: all-Rust desktop client (desktop/src-rune) for Windows, macOS, Linux"
-type: proposal
+type: plan
 status: proposed
 created: 2026-12-06
-updated: 2026-12-07
+updated: 2026-12-15
 owners:
   - Esteban
 description: "Proposed all-Rust desktop client (desktop/src-rune) plan operationalizing ADR 0108."
@@ -53,7 +53,7 @@ All read from the tree at c635ec67, 2026-12-06.
 - Test assets on this machine: release smoke VMs and e2e suites per client, plus a local git-server fixture. The VMs: windows-11, macos-sequoia, ubuntu-24.04 (built 2026-11-07 for Orca/a11y testing), and fedora-45 for the newest-GNOME edge.
 - Rune HEAD pass (dev f7c0022, 2026-12-07): first-party modules now cover most shell gaps. Tray: `rune::Tray` with its own SNI implementation, tray/sni.rs, cross-OS. Single-instance: `rune::single_instance`, open_url::instance, D-Bus extra interfaces supported. Login items: the `login_item` module covers Windows AppUserModelID and the macOS agent plist. Secret clipboard lifecycle: `clipboard/secret.rs` has a Pending/Holding/Cleared/Replaced/Failed FSM, per-clipboard Hold records, value-checked holding, clear_now and delay-based clearing, keep_alive. Notifications: `rune-notify` covers UNUserNotificationCenter + Windows toasts with AppUserModelID. i18n: `rune-i18n` provides build-time catalogs from flat JSON, compile-time-checked keys, plural keys. GPU loss: `App::gpu_loss_policy(GpuLossPolicy::Recover | Terminal)` with a host-side latched-wake classifier. Focus primitives: `El::on_focus_lost` distinguishes window deactivation from in-window moves, plus `on_focus_gained`. a11y: `El::live_region`, custom actions/VoiceOver rotor, aria-current, an a11y tree dump for tests. Vendored patched accesskit forks cover Windows headings/landmarks and Linux roles/tables. Spellcheck: a Linux backend. Kit widgets: markdown, mermaid, math, chart, diff, code_editor, sortable lists with keyboard moves, tree/table with nested rows, combobox, overlays. Still absent upstream: an updater, biometry, and kit components following OS text scale. Issue #3626 (text scale) is open, as is WCAG desktop audit goal issue #111. Known open framework bugs: tray submenus and shortcut labels (#3835). Windows menu-bar access keys for custom-titlebar windows: #3877. X11 swapchain-resize perf on Cinnamon: #3577.
 
-## Architecture
+## Design
 
 ### Process model
 
@@ -149,7 +149,7 @@ The port is done when every surface below renders, works, and passes its headles
 - Web-platform dependencies, with named replacements where the kit now provides them. Markdown rendering with sanitization: marked + DOMPurify → rune-kit markdown module + a sanitization policy for link targets. Sortable/reorderable lists: kit sortable with keyboard moves and edge auto-scroll #3123; Reorder #1396. Tree/table with nested rows: kit tree/table #3798. Mermaid/math if legacy content needs them: kit mermaid/math. Still needing a named replacement: Intl date/number formatting, canvas avatar resize, and favicon luminance sampling (image-decode crate). Also still needing: blob downloads, HTML file inputs, Inter and Atkinson Mono (embedded fonts), and non-Latin glyph fallback.
 - ADR 0108 held concerns: high contrast, forced colors, OS font scaling, reduced motion. The panic hook never prints secret memory.
 
-## Phases
+## Milestones
 
 Version mapping: 1.0 ships Tauri. 1.1-1.4 = Baluard 1.x Tauri maintenance plus Phase 0a groundwork (prefs migration, channel opt-in command) and the ADR spike. A 1.4-preview channel distributes the Rune build in lockstep (same version line, same bundled daemon version, distinct app identifier). 1.5 = Rune becomes the default desktop if gates G1-G5 all passed. Tauri retires at a fixed version (1.6), shipped as a separate download afterward, not double-packaged.
 
