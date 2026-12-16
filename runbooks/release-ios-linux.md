@@ -69,7 +69,7 @@ Pipeline order:
 6. Team-prefix fill, then rcodesign inside-out: appex first, then app, with `--timestamp-url none`. Apple's TSA is unreachable from this host, and store builds do not require timestamps.
 7. Packaging, offline validation, upload.
 
-The uploaded build needs no encryption answer: Info.plist carries `ITSAppUsesNonExemptEncryption=false`, so ASC reads the answer from the bundle. Post-leg steps (version create, build attach, whatsNew, review submit) match [release-ios.md](pylos://runbooks/release-ios.md) and need the same `asc` CLI, no Mac involved.
+The uploaded build needs no encryption answer: Info.plist carries `ITSAppUsesNonExemptEncryption=false`, so ASC reads the answer from the bundle. Post-leg steps (version create, build attach, whatsNew, review submit) match [release-ios.md](pylos://runbooks/release-ios.md) and need the same `asc` CLI, no Mac involved. After approval, release the version through the API; see the Release the approved version section in [release-ios.md](pylos://runbooks/release-ios.md).
 
 ## Traps
 

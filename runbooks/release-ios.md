@@ -3,7 +3,7 @@ title: "Release: iOS"
 type: runbook
 status: active
 created: 2026-12-09
-updated: 2026-12-10
+updated: 2026-12-15
 owners:
   - Esteban
 artifact: "App Store / TestFlight signed .ipa (Baluard.app + BaluardAutoFill.appex); dev-signed Linux validation .ipa"
@@ -82,6 +82,26 @@ asc builds update --app 6844615233 --latest --uses-non-exempt-encryption=false
 
 5. TestFlight distribution: the **Baluard Internal** internal group picks up every new build automatically. The group carries `hasAccessToAllBuilds=true` and was created once in the ASC web UI. Internal testers need no invite or review. Never attach builds to API-created groups for internal testing. Every API-created group is external. External builds sit behind Beta App Review.
 6. App Store Review notes: Baluard is an offline-first, git-native password and passkey manager with no central server. Include a demo vault password. Or note that reviewers can create a vault in-app. Ask them to enable Face ID / Touch ID in Settings. Ask them to test AutoFill and passkeys in Settings > Passwords > Password Options (`BaluardAutoFill`).
+
+## Release the approved version
+
+App Review approves the version, then ASC holds it in PENDING_DEVELOPER_RELEASE. Release it through the API. Proven on 0.20.1 (2026-12-15); no web button needed.
+
+Export the ASC key env: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH`. Values match the justfile env block. Read the version id with `GET /v1/apps/6844615233/appStoreVersions?filter[platform]=IOS`. Then POST one release request:
+
+```python
+# asc.call comes from asc.py, loaded like the justfile does.
+asc.call('POST', '/v1/appStoreVersionReleaseRequests', {
+    'data': {
+        'type': 'appStoreVersionReleaseRequests',
+        'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': '<versionId>'}}},
+    }
+})
+```
+
+The state flips to `READY_FOR_SALE` within seconds. Re-run the GET to confirm.
+
+Do not flip `releaseType` to `AFTER_APPROVAL`: the API rejects that PATCH in PENDING_DEVELOPER_RELEASE with HTTP 409. The release request endpoint is the only API route.
 
 ## Automated leg
 
