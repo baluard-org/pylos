@@ -3,7 +3,7 @@ title: "Architecture Decision Records Index"
 type: reference
 status: active
 created: 2026-11-01
-updated: 2026-12-07
+updated: 2026-12-16
 owners:
   - Esteban
 description: "Numbered index of Baluard Architecture Decision Records."
@@ -139,3 +139,4 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0123](pylos://decisions/ADR0123-per-vault-p2p-nodeid-discovery.md) | Per-vault P2P NodeId derivation and encrypted-roster discovery |
 | [0124](pylos://decisions/ADR0124-rostered-device-proofs-ride-regular-commits.md) | Rostered-Device Proofs Ride Regular Commits |
 | [0125](pylos://decisions/ADR0125-cipher-type-conversion.md) | Cipher Type Conversion With Field Disposition |
+| [0126](pylos://decisions/ADR0126-macos-dmg-from-linux-release-chain.md) | macOS DMG Distribution from the Linux Release Chain |
