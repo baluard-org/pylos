@@ -122,7 +122,6 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0105](pylos://decisions/ADR0105-vault-empty-and-squash-rewrite.md) | `baluard vault empty` and the Squash History Rewrite |
 | [0106](pylos://decisions/ADR0106-attachment-blobs-off-main.md) | Attachment Blobs Off `main` on a Signed Side Channel |
 | [0107](pylos://decisions/ADR0107-side-channel-message-bus.md) | Side-Channel Message Bus, Standard and Trigger |
-| [0108](pylos://decisions/ADR0108-desktop-ui-stack.md) | Desktop UI Stack, Webview (Tauri v2) vs Native Rust (Rune) |
 | [0109](pylos://decisions/ADR0109-msg-bus-implementation.md) | baluard-msgs Implementation Constants and Activation Record |
 | [0110](pylos://decisions/ADR0110-ssh-agent-serve.md) | The Daemon Serves Vault SSH Keys Over an OpenSSH Agent Socket |
 | [0111](pylos://decisions/ADR0111-agent-serves-imported-rsa.md) | The Agent Serves Imported RSA Keys |
@@ -140,3 +139,4 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0124](pylos://decisions/ADR0124-rostered-device-proofs-ride-regular-commits.md) | Rostered-Device Proofs Ride Regular Commits |
 | [0125](pylos://decisions/ADR0125-cipher-type-conversion.md) | Cipher Type Conversion With Field Disposition |
 | [0126](pylos://decisions/ADR0126-macos-dmg-from-linux-release-chain.md) | macOS DMG Distribution from the Linux Release Chain |
+| [0127](pylos://decisions/ADR0127-desktop-ui-stack.md) | Desktop UI Stack: Retain Tauri v2, Drop Rune, Pivot Native Experiment to GPUI-Kit |
