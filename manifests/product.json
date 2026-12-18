@@ -1,5 +1,5 @@
 {
-  "version": "1.8.1",
+  "version": "1.8.2",
   "files": {
     "AGENTS.custom.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "AGENTS.md": "3d2e38fbc8c4153eb72f2aa8b48e0dc841fac2d39b4599cad08b88cde93283c8",
@@ -92,10 +92,10 @@
     "tickets/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "binary_sha256": {
-    "darwin-amd64": "d1fb0efc082bbd11d55d6640e4972bedc4add681ae1aed52658e867ba7f61146",
-    "darwin-arm64": "2a96994410cc140a09f021c1e273d8d5697c430b613df8465eb1b50269e5b2c6",
-    "linux-amd64": "3fccaf30da55123d51050520c04c9f4c043c7abce2c94205c41898de0d6aa38f",
-    "linux-arm64": "df845c56620b3b1eb80142fc0e5c283431325ed12aa1ef97952e22044b13a270",
-    "windows-amd64": "667ca5bae34949e6947671df25d55ddfe6116ba3973311eda8f671fca9a36d6f"
+    "darwin-amd64": "32d6ff805bb8e556f65d11602c05109ff87d3c7181f9014858d73927810c55b3",
+    "darwin-arm64": "ef3a72a5b229b5d6d7941c1e59d452b64a71660d148be642761b6045d9427c7e",
+    "linux-amd64": "b5c9de8573d891315e84a3f68bb89dc64feb7a2b46b4c21e803af6a34a161861",
+    "linux-arm64": "8febe5199c5cda40c25a69133379b209f64e1b1cd73d408582572dc9bbed34c7",
+    "windows-amd64": "c3cb974c38fd4b913ae4ded4106abfead659f99954a1d1e27589c5c8fecd8beb"
   }
 }
