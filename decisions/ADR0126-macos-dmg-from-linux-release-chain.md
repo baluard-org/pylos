@@ -82,6 +82,6 @@ stapled app).
   install-only and not in the updater channel.
 - Visual Finder layout confirmation (window geometry, icon positions,
   background rendering) is verified by the cargo-codesign writer's proven
-  output plus a human glance over VNC/JumpDesktop on first real release;
-  the console session of the test VM locks over SSH, so the check needs
+  output. Plus a human glance over VNC/JumpDesktop on first real release.
+  The console session of the test VM locks over SSH, so the check needs
   one interactive look.

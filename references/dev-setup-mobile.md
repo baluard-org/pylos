@@ -101,7 +101,7 @@ cross-compilation:
 - `which cargo` → `/opt/homebrew/bin/cargo` (Homebrew `rust` formula). **No rustup,
   no `rust-std` for foreign targets.**
 - `rustup` manages `~/.rustup/toolchains/stable-…` **with** the android targets, but
-  the `cargo`/`rustc` shims were missing from `~/.cargo/bin`, so `cargo` on `PATH`
+  the `cargo`/`rustc` shims were missing from `~/.cargo/bin`. So `cargo` on `PATH`
   fell through to the Homebrew binary.
 
 Symptom: `rustup target add` "succeeds", but `cargo build --target aarch64-linux-android`
@@ -165,9 +165,9 @@ rustup run stable cargo ndk -t arm64-v8a -o mobile/androidApp/src/main/jniLibs b
 
 `baluard-uniffi` enables `git-sync` on `baluard-core` (the mobile surface uses the
 autosync coordinator: `sync_on_unlock`, `sync_status`, …). That pulls `git2` →
-`libgit2` → `openssl-sys`, which cannot find a system OpenSSL when cross-compiling
-to Android and fails its build script with *"Could not find directory of OpenSSL
-installation"*.
+`libgit2` → `openssl-sys`. That chain cannot find a system OpenSSL when
+cross-compiling to Android, and its build script fails with *"Could not find
+directory of OpenSSL installation"*.
 
 The fix is already in `crates/baluard-uniffi/Cargo.toml`, an **Android-only**
 vendored dependency so desktop builds are untouched:
@@ -464,16 +464,16 @@ host cdylib + UniFFI binding regenerated and committed):
    the real `FillCallback` API. Full AssistStructure parsing, KEK-gated unlock, and inline suggestions landed in Phase 6.
 
 **BUILD SUCCESSFUL (2026-07-30).** `just android-apk` produces
-`mobile/androidApp/build/outputs/apk/fdroid/debug/androidApp-fdroid-debug.apk` (~69 MB debug;
-4 ABIs x ~13 MB Rust `.so` + JNA + Compose runtime, release + ABI splits shrink
-this in Phase 8).
+`mobile/androidApp/build/outputs/apk/fdroid/debug/androidApp-fdroid-debug.apk`.
+The debug APK is ~69 MB: 4 ABIs x ~13 MB Rust `.so` + JNA + Compose runtime.
+Release + ABI splits shrink this in Phase 8.
 
 **Binding freshness is now enforced:** `build-android-apk.sh` regenerates the
 committed `baluard_uniffi.kt` automatically when `lib.rs`/`uniffi.toml` are newer
-than the binding, so an API change can no longer produce a silently stale binding.
+than the binding. So an API change can no longer produce a silently stale binding.
 
-The scaffold had never been compiled end-to-end before, so further Kotlin compile
-errors may still surface as the compiler advances past these four, clear them as
+The scaffold had never been compiled end-to-end before. Further Kotlin compile
+errors may still surface as the compiler advances past these four; clear them as
 they appear. The Gradle 8.10 / Kotlin 2.5.0 deprecation warning is non-blocking.
 
 ## One-command build

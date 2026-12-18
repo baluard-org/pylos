@@ -20,17 +20,17 @@ tags: [adr]
 ## Context
 
 Users carry legacy RSA keys: servers with `authorized_keys` entries pinned to
-`id_rsa`, devices that never moved off RSA, and private keys stored in the
+`id_rsa`, devices that never moved off RSA. And private keys stored in the
 pre-2018 PKCS#1 PEM container. The daemon's generators only produce Ed25519
-and ECDSA P-256 (ADR 0014), and the agent matched that served set (ADR 0110)
-after the L7 fix removed RSA 4096 over RUSTSEC-2023-0071, the Marvin Attack
-timing side channel in the `rsa` crate.
+and ECDSA P-256 (ADR 0014). And the agent matched that served set (ADR 0110)
+after the L7 fix removed RSA 4096 over RUSTSEC-2023-0071. That is the
+Marvin Attack timing side channel in the `rsa` crate.
 
 That advisory remains open upstream: no released `rsa` version carries a fix,
 including the 0.10 release candidates. The exclusion therefore cannot end with
-a dependency update; supporting the keys is an explicit acceptance of the
-residual risk, taken because the user-facing need is real and the served-path
-gates keep the exposure bounded.
+a dependency update. Supporting the keys is an explicit acceptance of the
+residual risk. It is taken because the user-facing need is real, and the
+served-path gates keep the exposure bounded.
 
 ## Decision
 
@@ -47,18 +47,18 @@ The agent serves imported RSA keys for signing:
   ECDSA P-256. RSA keys enter through import or paste, never through
   `ssh.generate_key`.
 - Every existing gate applies unchanged: master switch, per-key
-  `serve_via_agent` opt-in, per-sign approval unless auto-approve is on,
-  audit records, uid-checked 0600 socket. Ed25519 remains the recommended
-  default in the UI.
+  `serve_via_agent` opt-in, per-sign approval unless auto-approve is on.
+  Audit records and the uid-checked 0600 socket stay in force. Ed25519
+  remains the recommended default in the UI.
 
 ## Consequences
 
 The `rsa` crate (0.10 rc line, pulled by `ssh-key`'s `rsa` feature) returns to
-the daemon dependency tree with its documented, unpatched Marvin timing side
-channel in PKCS#1 v1.5 signing. Exploitation requires observing the timing of
-many signing operations through the agent socket; an attacker with that
-access can already request arbitrary signatures, so the marginal escalation
-is offline key recovery, and default per-sign approval keeps request volume
+the daemon dependency tree. It comes with its documented, unpatched Marvin
+timing side channel in PKCS#1 v1.5 signing. Exploitation requires observing the
+timing of many signing operations through the agent socket. An attacker with
+that access can already request arbitrary signatures, so the marginal escalation
+is offline key recovery. And default per-sign approval keeps request volume
 human-paced. `cargo audit` will keep reporting the open advisory: that report
 is expected and accepted here, not silently suppressed.
 

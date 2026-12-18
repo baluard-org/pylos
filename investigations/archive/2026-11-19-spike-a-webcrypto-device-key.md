@@ -13,6 +13,7 @@ tags: [investigation, spike]
 # Spike A — Non-extractable WebCrypto device key in MV3 extensions (Chrome + Firefox, 2026)
 
 **Status:** answered · **Researched:** 2026-11-19 · **Owner:** spike-a-webcrypto
+
 **Question:** can a Baluard-style MV3 extension generate a NON-EXTRACTABLE WebCrypto device key that persists across service-worker (Chrome) / event-page (Firefox) restarts. And can it be used for signatures or key agreement?
 
 **Method.** Every sub-question was answered from dated primary sources (MDN release notes, chromestatus, Chrome for Developers docs, Bugzilla, WICG/W3C trackers). **Plus a live empirical test run on 2026-11-19** against 2026-era stable builds found on the dev machine. Test targets: **Chromium 156** (`HeadlessChrome/156`) and **Firefox 159.0** (headless, driven over WebDriver BiDi). The test page (`/tmp/spike-a/index.html`, `/tmp/spike-a/diag.html`) generated non-extractable Ed25519/X25519 keys, attempted `exportKey()`, structured-cloned keys, stored them in IndexedDB, reloaded the page, read them back. And signed/derived with the read-back keys (also round-tripped a key through a dedicated Worker via `postMessage`). All claims below marked **[tested]** were verified on that date; version-gating claims are from the cited release notes/trackers.

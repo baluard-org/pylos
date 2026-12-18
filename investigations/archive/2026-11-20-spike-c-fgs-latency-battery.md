@@ -13,8 +13,10 @@ tags: [investigation, spike]
 # Spike C — Foreground service type, practical limits, and keepalive latency/battery
 
 **Status:** research spike (no code or manifest changed — verified)
+
 **Date:** 2026-11-19/20 (all web sources accessed 2026-11-19/20 unless otherwise dated)
-**Context:** Baluard (KMP Android app, `targetSdk 36` / `compileSdk 36`, `minSdk 32`, play + fdroid flavors) wants to hold a WSS connection (25 s keepalive ping) via a relay. A paired desktop browser extension should use the phone as its unlock authority over the internet. Today `androidApp/src/androidMain/AndroidManifest.xml` declares **no** `FOREGROUND_SERVICE` permission and **no** `foregroundServiceType`.
+
+**Context:** Baluard (KMP Android app, `targetSdk 36` / `compileSdk 36`, `minSdk 32`, play + fdroid flavors) wants a held WSS connection to a relay. The keepalive ping interval is 25 s. A paired desktop browser extension should use the phone as its unlock authority over the internet. Today `androidApp/src/androidMain/AndroidManifest.xml` declares **no** `FOREGROUND_SERVICE` permission and **no** `foregroundServiceType`.
 
 ---
 

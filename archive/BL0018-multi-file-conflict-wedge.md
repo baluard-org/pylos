@@ -48,13 +48,13 @@ Runtime (`conflict_decrypt_and_merge`): processes all pending files — per-ciph
 
 Peer-review fixes over the panel work. Stale-merge recovery no longer
 force-checkouts the whole tree on an empty restore list and fails on real
-head errors (only UnbornBranch reads as unborn); pull paths re-read the
-pending queue under the cycle lock so recovery cannot wipe a fresh pause;
-a finalize whose HEAD already holds both tips drains instead of refusing
-forever (the refusal wedged every retry); non-allowlisted vault-managed
+head errors (only UnbornBranch reads as unborn). Pull paths re-read the
+pending queue under the cycle lock so recovery cannot wipe a fresh pause.
+A finalize whose HEAD already holds both tips drains instead of refusing
+forever (the refusal wedged every retry). Non-allowlisted vault-managed
 meta conflicts are a decision again (rank-0 meta_dispute DTO, allowlisted
-meta still remote-wins); one shared is_cipher_path drives merge loop,
-verdict reader and DTO kind label; the retry-only unknown panel keeps the
-raw-blob verdicts; a stale apply-error hint clears on conflict change.
+meta still remote-wins). One shared is_cipher_path drives merge loop,
+verdict reader and DTO kind label. The retry-only unknown panel keeps the
+raw-blob verdicts. A stale apply-error hint clears on conflict change.
 Verified: core 1302/0/1, runtime 200/0/0, clippy 0, Kotlin compile and
 i18n parity green; installed on both phones (19:44).

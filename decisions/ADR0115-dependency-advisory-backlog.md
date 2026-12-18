@@ -43,9 +43,9 @@ work, not lockfile work:
    extraction caps at 3 GiB, and symlink entries are skipped. The upgrade
    is an API-rewrite task (extraction code paths changed shape across the
    major line).
-3. **crypto-bigint 0.5 (1 finding).** Held by `rsa` 0.10-rc's own pin; the
+3. **crypto-bigint 0.5 (1 finding).** Held by `rsa` 0.10-rc's own pin. The
    timing-side-channel acceptance for RSA imports (ADR 0111) already covers
-   the parent crate's risk posture, and this finding is part of that same
+   the parent crate's risk posture. And this finding is part of that same
    import path.
 
 ## Decision
@@ -58,7 +58,7 @@ work, not lockfile work:
   0.10 final release (which frees crypto-bigint and, when it fixes Marvin,
   may retire ADR 0111's acceptance).
 - New advisories in dependencies NOT on the ignore list fail the gate
-  immediately; an ignore entry without a citation in an accepted ADR is a
+  immediately. An ignore entry without a citation in an accepted ADR is a
   policy violation.
 
 ## Consequences
