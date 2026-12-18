@@ -1,5 +1,5 @@
 {
-  "version": "1.8.0",
+  "version": "1.8.1",
   "files": {
     "AGENTS.custom.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "AGENTS.md": "3d2e38fbc8c4153eb72f2aa8b48e0dc841fac2d39b4599cad08b88cde93283c8",
@@ -35,7 +35,7 @@
     "manifests/packages.example.json": "bfbc76474f1c1c83043389fdf7b89fbec7f6bc220e24968800df2ff2064f6fef",
     "manifests/parity.json": "0b32d9a9668dde2bf1f760b55d64806b514200285485c2ac43d2637bcb07ce73",
     "manifests/pylos.example.yaml": "bfa82eeee682962d69086699d5a7bfb10f7ce116a3d4a62d7cb709d864f16b17",
-    "manifests/rules.json": "240f3dc1b5eb82d1c7a58a00eea1c0b93d1c9b0f0a74e680f6614d5693dea40e",
+    "manifests/rules.json": "c130da9738544837da19780115083051555e4856790b74d95f4d19c22fa98c83",
     "manifests/vocabulary.json": "4bf10529ab447eb72e05e82f7c9f2fb8559e265ceb814faa53b8fe4c225135a8",
     "packages/AGENTS.custom.md": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "packages/AGENTS.md": "2fd3cd042035fbd9730da7f686b22f063aeb14c72565335e16b1c02122fdb39d",
@@ -92,10 +92,10 @@
     "tickets/archive/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "binary_sha256": {
-    "darwin-amd64": "f69558cbb524d3db1614265ddc82e6d14ac8ca1374fa87c14c6dfcdedf130174",
-    "darwin-arm64": "91a6c9eee0a42870d0fb47b5a07c8ae8f121bb989e092a6319fc8a072d0cd0fc",
-    "linux-amd64": "e8235d8b46e9f6bdd8f88eb36de002212b96d13c3b0b0f683768eb20ab99d35a",
-    "linux-arm64": "a38ee60c77a8bfcbc3363a718347822957696da1501b85f2738f4421059e8505",
-    "windows-amd64": "74df2a29f4986cfea6ed42ba6293f161fed5d229e5e3e430147889261dc90c41"
+    "darwin-amd64": "d1fb0efc082bbd11d55d6640e4972bedc4add681ae1aed52658e867ba7f61146",
+    "darwin-arm64": "2a96994410cc140a09f021c1e273d8d5697c430b613df8465eb1b50269e5b2c6",
+    "linux-amd64": "3fccaf30da55123d51050520c04c9f4c043c7abce2c94205c41898de0d6aa38f",
+    "linux-arm64": "df845c56620b3b1eb80142fc0e5c283431325ed12aa1ef97952e22044b13a270",
+    "windows-amd64": "667ca5bae34949e6947671df25d55ddfe6116ba3973311eda8f671fca9a36d6f"
   }
 }
