@@ -105,8 +105,8 @@ No official Play MCP or CLI exists. The path is the Google Play Developer API (a
 ## Per-release flow
 
 1. Bump the workspace version (all seven sources, one versionCode).
-2. `just android-apk-release` builds the release APK and the Play AAB from the same source.
-3. Upload the AAB to BOTH tracks, always the same version while Baluard is in pre-release. Use `just play-submit` for internal testing and `BALUARD_PLAY_TRACK=alpha just play-submit` for the closed track. Production stays refused without `BALUARD_PLAY_ALLOW_PRODUCTION=1`. Release name `X.Y.Z (NNNN)`; release notes are pasted in the console. A versionCode may serve on several tracks, so the second run needs no rebuild. The upload script sees the committed bundle and verifies its sha256 matches the local AAB. Then it assigns the track without re-uploading. A same-code-different-bytes refusal means the AAB drifted; never force it.
+2. `just build-android` builds the release APK and the Play AAB from the same source, then runs `just play-submit-all` automatically unless `ANDROID_LEG_UPLOAD=0`.
+3. `just play-submit-all` uploads the AAB to BOTH pre-release tracks (`internal` and `alpha`, always the same version while Baluard is in pre-release) and verifies track parity. Production stays refused without `BALUARD_PLAY_ALLOW_PRODUCTION=1`. Release name `X.Y.Z (NNNN)`; release notes are pasted in the console. A versionCode may serve on several tracks, so the second run needs no rebuild. The upload script sees the committed bundle and verifies its sha256 matches the local AAB. Then it assigns the track without re-uploading. A same-code-different-bytes refusal means the AAB drifted; never force it.
 4. `just release-repositories` stages the same versionCode APK into the F-Droid repo and publishes it through the baluard-org republish.
 5. Store submissions (Chrome, AMO) are governed by the unchanged-bundle gate in the release protocol, not by Play.
 6. Close out with `just play-tracks`. It must read the new versionCode on both tracks. It fails while either track still serves the old one. For context: 0.8.1 reached every channel but Play because the release order skipped step 3 entirely.

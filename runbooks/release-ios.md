@@ -105,7 +105,7 @@ Do not flip `releaseType` to `AFTER_APPROVAL`: the API rejects that PATCH in PEN
 
 ## Automated leg
 
-`just build-ios` runs the distribution flow as a release leg. The leg refuses a dirty or unpushed tree. It refuses `MARKETING_VERSION` drift against the workspace version. It reads the Mac keychain password from `~/.secrets` (`BALUARD_MACOS_KEYCHAIN_PASS`). On the Mac it pulls, archives, and exports. It then checks the exported ipa version against the workspace version before the ASC upload. The leg sets the encryption answer and ends at TestFlight processing. Version create, attach, whatsNew, and review submit stay manual runbook steps.
+`just build-ios` runs the distribution flow as a release leg. The leg refuses a dirty or unpushed tree. It refuses `MARKETING_VERSION` drift against the workspace version. It reads the Mac keychain password from `~/.secrets` (`BALUARD_MACOS_KEYCHAIN_PASS`). On the Mac it pulls, archives, and exports. It then checks the exported ipa version against the workspace version before the ASC upload. After upload, the leg runs `scripts/asc-submit-ios.sh`. The script waits for processing, sets `usesNonExemptEncryption=false`, and creates or updates the App Store version. It copies metadata from the latest live version, updates `whatsNew` per locale (`IOS_WHATS_NEW_FILE` or `CHANGELOG.md`), validates, and submits for App Review. After approval, release the version through the API above.
 
 The archive gates grep the Mac build logs instead of trusting a piped tail. A masked archive failure exports the stale xcarchive and looks green. This was hit for real on 0.18.0. The export produced a 0.17.3 ipa because the 0.18.0 build had failed on a Kotlin/Native compile error.
 

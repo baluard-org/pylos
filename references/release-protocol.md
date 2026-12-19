@@ -18,9 +18,9 @@ This page is the shared spine of a Baluard release. It covers the steps every pl
 
 | Runbook | Ships | Core gates |
 |---|---|---|
-| [release-android.md](../runbooks/release-android.md) | F-Droid APK, Play AAB, GitHub APK | `build-android`, `release-repositories`, `play-submit-all`, `play-tracks` |
-| [release-ios.md](../runbooks/release-ios.md) | TestFlight `.ipa` (macOS archive); Linux xtool validation IPA | `ios-xcframework`, `ios-bindings` |
-| [release-ios-linux.md](../runbooks/release-ios-linux.md) | Store `.ipa` built and uploaded from Linux; framework links on the macOS VM | `build-ios-linux` |
+| [release-android.md](../runbooks/release-android.md) | F-Droid APK, Play AAB (`internal` + `alpha` promotion), GitHub APK | `build-android`, `release-repositories`, `play-submit-all`, `play-tracks` |
+| [release-ios.md](../runbooks/release-ios.md) | TestFlight and App Store `.ipa` (macOS archive, auto review submit); Linux xtool validation IPA | `ios-xcframework`, `ios-bindings` |
+| [release-ios-linux.md](../runbooks/release-ios-linux.md) | Store `.ipa` built, uploaded, and submitted for review from Linux; framework links on the macOS VM | `build-ios-linux` |
 | [release-desktop.md](../runbooks/release-desktop.md) | deb, rpm, AppImage, setup exe, portable zip, macOS zip, update channels | `desktop-build`, `desktop-windows`, `release-stage`, `updates-publish`, `release-publish` |
 | [release-extensions.md](../runbooks/release-extensions.md) | Chrome Web Store and AMO submissions | `ext-package`, `ext-submit`, `ext-verdicts` |
 | [release-cli.md](../runbooks/release-cli.md) | `Baluard-cli-amd64.zip` GitHub asset | `build-release`, `release` |
@@ -89,7 +89,7 @@ BALUARD_CODEBERG_CLIENT_ID=<codeberg client id>
 
 Plan the legs before the gates. The release board lists every leg from the runbook table. Default legs: linux, windows, macos, android, and iOS (`build-ios-linux`). Add the extension leg when the bundle changed (the per-surface gate). iOS is a default leg, not an opt-in. 0.19.0's plan omitted it twice and Esteban caught both omissions. Create the board from the runbook table, never from the last cycle's board.
 
-The detached wrappers own each leg's env bundle: `just build-linux` / `build-windows` / `build-android` / `build-macos` / `build-ios` / `build-ios-linux`. Logs and exit codes land in `/tmp/leg-<leg>.{log,rc}`; `just legs-status` polls. Each leg asserts the secret variables it needs before any long work and unsets the store-submission credentials. The recipes wrap the commands each platform runbook names, so a relaunch cannot silently drop half of an env bundle. The legs run in parallel; see each runbook's Traps for cross-leg races.
+The detached wrappers own each leg's env bundle: `just build-linux` / `build-windows` / `build-android` / `build-macos` / `build-ios` / `build-ios-linux`. Logs and exit codes land in `/tmp/leg-<leg>.{log,rc}`; `just legs-status` polls. Each leg asserts the secret variables it needs before any long work and unsets the store-submission credentials for unrelated stores. The mobile legs include store promotion by default. `just build-android` ends with `just play-submit-all` (internal, alpha, parity check; `ANDROID_LEG_UPLOAD=0` skips). `just build-ios` and `just build-ios-linux` end with `scripts/asc-submit-ios.sh` (wait, version, `whatsNew`, validate, App Review submit). Set `IOS_LEG_UPLOAD=0` to skip on Linux. The recipes wrap the commands each platform runbook names, so a relaunch cannot silently drop half of an env bundle. The legs run in parallel; see each runbook's Traps for cross-leg races.
 
 ## Shared pipeline
 

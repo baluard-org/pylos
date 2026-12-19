@@ -50,12 +50,12 @@ The android build leg owns its env bundle (NDK, cargo-ndk, keystore); launch it 
 
 ## Steps
 
-1. Launch the build leg: `just build-android`. The wrapper owns `/tmp/leg-android.{log,rc}`; poll with `just legs-status`. Gate: `just build-android`.
+1. Launch the build leg: `just build-android`. The wrapper owns `/tmp/leg-android.{log,rc}`; poll with `just legs-status`. When `ANDROID_LEG_UPLOAD` is not `0`, the leg finishes by running `just play-submit-all` to upload the AAB to `internal`, promote it to `alpha` (closed testing), and verify track parity. Gate: `just build-android`.
 2. Confirm the APK `versionCode` increased. Formula: `major*1000000 + minor*1000 + patch`. A burned code fails the Play upload pool check, not the build.
 3. Run the shared package pipeline: `just release-repositories`. Stage 3 (`fdroid-stage`) verifies application ID, signing certificate, and `versionName`, signs the APK into `repo-out/fdroid/repo`, and regenerates the indexes. Gate: `just release-repositories`.
 4. Review, commit, and push the `../baluard-packages` diff. The pipeline never commits. The served F-Droid index moves only on that push.
 5. Prove the served index: fetch `https://packages.baluard.app/fdroid/repo/index.xml` and read the `versioncode` child elements. The repo keeps exactly the newest three APKs; the new `versionCode` must appear. Gate: `bash scripts/verify-release-live.sh <tag> --packages-sha <packages-sha>` covers this check.
-6. Upload to Play: `just play-submit-all`. One recipe uploads internal and alpha in one pass. The second track assigns the committed bundle without a re-upload. The recipe reads both tracks back and fails when they disagree. Gate: `just play-submit-all`.
+6. Play upload and promotion: already executed by `just build-android` when `ANDROID_LEG_UPLOAD` is not `0`. To rerun or promote manually (or when switching to production later with `BALUARD_PLAY_ALLOW_PRODUCTION=1`): `just play-submit-all`. One recipe uploads internal and alpha in one pass. The second track assigns the committed bundle without a re-upload. The recipe reads both tracks back and fails when they disagree. Gate: `just play-submit-all`.
 7. Close-out read-back: `just play-tracks` must print the new versionCode on both tracks. Gate: `just play-tracks`.
 
 ## Traps
