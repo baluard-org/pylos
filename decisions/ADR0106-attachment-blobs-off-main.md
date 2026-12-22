@@ -45,3 +45,9 @@ Attachment blobs move to `refs/notes/baluard-attachments`: a signed, append-only
 - A line rollback or wipe by a hostile remote is not gossip-detectable (gossip watches main heads only). The mitigations are the content pins (foreign bytes refuse) and the self-heal republish. The line has no admission gating by design — junk is inert and compaction bounds it.
 - Forge-side garbage collection bounds real erasure: compaction removes the line's references, but a provider may retain unreachable objects. Deletion of vault data remains subject to the Data-lifecycle caveat recorded in the threat model.
 - Legacy vaults read as grandfathered. Attachments on `main` keep working. And `stage_admitted` skips untracked blob writes while tracked-path deletions keep flowing through normal admission. So no migration commit exists to strand mixed-version fleets.
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+Design: pylos://plans/archive/attachment-storage.md (two peer-review rounds folded in; libgit2 and forge capabilities settled empirically)

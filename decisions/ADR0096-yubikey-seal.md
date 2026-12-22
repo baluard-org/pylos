@@ -153,3 +153,11 @@ Hardware acceptance is incomplete: slice 4D and the physical checklist are open,
 - `crates/baluard-runtime/src/`
 - `crates/baluard-daemon/src/handler.rs`
 - `justfile` (`sysdeps`)
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+Desktop uses `ctap-hid-fido2`, a pure-Rust CTAP2 HID implementation behind the optional `fido2` feature (daemon feature forwards `baluard-core/fido2`). It was chosen at a vendor review gate: it is MIT-licensed, maintained, supports firmware 5.8, and `hmac-secret` was verified at source. The libfido2 route failed the gate because its only Rust binding is a small single-maintainer crate with no macOS support and undocumented extension coverage. The crate requires Rust 1.89; the workspace MSRV is now 1.91, so the floor covers it. USB transport is HID, so the PC/SC dependency of the earlier PIV design disappears. Linux needs the Yubico udev rules for non-root HID access; `uaccess` grants the local session, the same boundary as the existing same-UID model. The application prints per-distro install commands and never runs them. Debian metadata recommends `libu2f-udev`; RPM systems rely on the system FIDO rules; `just sysdeps desktop` checks libudev and the rules package. Desktop NFC readers are not supported because none exist on target machines.
+- `pylos://decisions/ADR0097-hardware-backed-keys.md`
+- `pylos://decisions/ADR0100-legacy-contact.md`

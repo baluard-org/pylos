@@ -47,3 +47,9 @@ Restore lands at the personal flat path, and membership is re-assigned explicitl
 ## References
 
 - `docs/adr/0085-sharing.md`, P5 row and the §4.4 `ciphers/<collection_id>/**` row
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0085-sharing.md`, P5 row and the §4.4 `ciphers/<collection_id>/**` row

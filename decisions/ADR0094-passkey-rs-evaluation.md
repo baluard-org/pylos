@@ -105,3 +105,9 @@ The code differs from the evaluation text in these ways, and the code is authori
 - `docs/adr/0095-passkey-support.md`
 - `crates/baluard-core/src/crypto/webauthn/`
 - `crates/baluard-core/tests/passkey_spike.rs`
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0095-passkey-support.md`

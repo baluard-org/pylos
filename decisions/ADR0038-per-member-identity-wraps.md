@@ -46,3 +46,9 @@ Partially accepted: save and wrap ordering in `upsert_grant`. The suggested wrap
 ## References
 
 - `docs/adr/0085-sharing.md`, Team-shape key separation
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0085-sharing.md`, Team-shape key separation

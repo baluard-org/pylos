@@ -49,3 +49,9 @@ The daemon and socket architecture centralizes vault state for the desktop and C
 - `desktop/src-tauri/src/daemon_ctl.rs`
 - `docs/security/threat-model.md`
 - ADR 0007, ADR 0009
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `repo://baluard/docs/security/threat-model.md`

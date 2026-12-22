@@ -36,3 +36,10 @@ Anyone holding the phrase holds the Space while the file exists. Losing the phra
 - `docs/security/emergency-org-identity.md`
 - S1b per-device activity log
 - P4 rotation semantics
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+Space recovery enrolls a fresh member row. It does not bind to an existing Owner row. The new row is Owner when no live admin remains or on solo takeover; the founder is tombstoned. Beside a surviving guardian it is Admin. Legacy personal vaults without a member directory refuse kit recovery. Rotation updates the kit in both rotation paths. An absent kit is a no-op, while a damaged kit fails rotation rather than leaving an unusable phrase. The recovery ceremony is specified in `repo://baluard/docs/security/emergency-org-identity.md`.
+- `repo://baluard/docs/security/emergency-org-identity.md`

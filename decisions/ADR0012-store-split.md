@@ -56,3 +56,9 @@ The record describes the structure as decided on 2026-06-04. The implementation 
 - ADR 0101 for the original [Domain](../domain/AGENTS.md) 7 grouping.
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- The auth state machine has nine states. A `welcome` state was added in front of `init`, and a `recover` state handles phrase/kit recovery (ADR 0020 records the original seven-state wizard).

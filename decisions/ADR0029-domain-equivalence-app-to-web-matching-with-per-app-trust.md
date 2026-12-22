@@ -42,3 +42,9 @@ App-to-web suggestions are opt-in through `suggest_app_logins`, and untrusted ap
 - `docs/adr/0090-android-autofill.md` for background and verification
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0090-android-autofill.md` for background and verification

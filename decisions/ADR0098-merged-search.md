@@ -108,3 +108,12 @@ A merge operation is not an access-control boundary. It only controls which entr
 - `crates/baluard-core/src/bridge/token.rs`, bridge allowlist.
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0034-merged-multi-vault-item-list-vaults-list-full-all.md`, the desktop merge this decision retrofits.
+- `pylos://decisions/ADR0076-notice-never-wipe.md`, the removal notice.
+- `pylos://decisions/ADR0085-sharing.md`, per-Space key isolation.
+- `pylos://decisions/ADR0086-family-spaces.md`, purpose and classification.

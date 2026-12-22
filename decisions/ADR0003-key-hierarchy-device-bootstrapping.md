@@ -66,3 +66,9 @@ Disk theft of an enrolled device yields a sealed device key and ciphertext. So o
 - `crates/baluard-core/src/vault/keywrap.rs`
 - `docs/security/threat-model.md`
 - ADR 0068, ADR 0081, ADR 0085, ADR 0097, ADR 0101
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `repo://baluard/docs/security/threat-model.md`

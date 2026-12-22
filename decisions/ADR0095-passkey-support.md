@@ -191,3 +191,17 @@ Source was preferred over the plan text. Differences: the plan's phase 2 ceremon
 - `mobile/androidApp/src/androidMain/kotlin/app/baluard/mobile/passkeys/`
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+> Status: Accepted (2026-09-28). The model was settled on 2026-06-12 (passkeys embedded in `LoginData::fido2_credentials`, no standalone cipher kind). Implemented: schema, Bitwarden import and export, ceremony module, seven daemon routes, CLI, desktop list and management. And the Android credential provider over UniFFI, and browser extension interception (shipped 2026-11-15, design in `pylos://plans/archive/browser-passkeys.md`). Open: iOS provider, cross-device QR assertion, the remaining trust-boundary hardening listed under "Open items".
+Bitwarden stores passkeys as `Login` ciphers with an optional `fido2Credentials` array (PM-3807 removed its earlier standalone key type). It stores the full credential key pair in the cipher: Bitwarden is a software authenticator, not a wrapper for the platform one. An earlier version of this paragraph claimed it stored only the public key. And relied on a platform authenticator (TPM, Secure Enclave, Keychain) for the private key. That was wrong, and its plaintext JSON export proves it. That is, carrying the private key in `keyValue` — which is how KeePassXC imports Bitwarden passkeys as working credentials (corrected 2026-11-10). Its extension bridges page, background, and native messaging. Bitwarden covers two cases: passkey login as a 2FA replacement and stored passkeys as vault items. Baluard implements the second. The first is a possible later feature (see `repo://baluard/docs/security/2fa-analysis.md`).
+| 3 | Mobile: credential provider | Android and iOS (`BaluardAutoFill.appex`) shipped |
+| 4 | Cross-device assertion over QR pairing | Implemented through the mobile tether pairing path (ADR 0114) |
+- `pylos://decisions/ADR0094-passkey-rs-evaluation.md`
+- `pylos://decisions/ADR0092-browser-extension.md`
+- [ADR 0130](pylos://decisions/ADR0130-mobile-sync-background-policy.md) (successor to ADR 0129 and ADR 0089)
+- `pylos://decisions/ADR0090-android-autofill.md`
+- `repo://baluard/docs/security/2fa-analysis.md`

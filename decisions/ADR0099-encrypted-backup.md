@@ -139,3 +139,10 @@ The first release imports only into an already-open vault. A setup-screen restor
 - `crates/baluard-core/tests/golden/backup-v1.bldbak` and `crates/baluard-core/tests/golden/backup-v1.bldbak.txt`.
 - `scripts/decrypt_backup.py`.
 - `docs/adr/0085-sharing.md`, key isolation constraints.
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+Core unit tests cover byte-exact header layout (65 bytes, no length field), derivation reproducibility and header-tamper sensitivity (one flipped header bit must fail). That is NFKC agreement between composed and decomposed forms of an accented passphrase. That is chunk counter and final-flag enforcement (truncated file, removed middle chunk, duplicated or swapped chunk, trailing data). And bucket round trips including the 256 MiB fail-closed cap and exact fill and spill boundaries. That is parameter caps (at-bound pass, over-cap fail, reserved byte, chunk size, sub-floor parameters). That is generic wrong-passphrase error, a non-bucket plaintext size refused before key derivation, non-zero padding, non-UTF-8 payload, and sniff precedence. A round trip covers all nine cipher kinds through export, encrypt, decrypt, and import with passkey private keys and TOTP seeds intact. The end-to-end CLI harness runs init, entries, encrypted export with the environment passphrase, wrong passphrase refused. That is: a second vault, import with the passphrase, entries present, and the verification output. Plus a multi-megabyte-bucket round trip through the daemon path transport, the boundary case a byte-carrying design would have failed. Desktop tests cover dialog states (generated default, saved-acknowledgment gating, custom-passphrase floor). The mobile passphrase screen is covered by compilation and a manual secure-flag checklist.
+- `pylos://decisions/ADR0085-sharing.md`, key isolation constraints.

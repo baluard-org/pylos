@@ -77,3 +77,11 @@ Corporate browsers that block unapproved extensions via enterprise policy remain
 - `docs/designs/spike-e-snow-wasm.md`: MV3 WASM instantiation in Chrome and Firefox
 - `crates/baluard-core/Cargo.toml`: Feature flags and WASM-compatible dependencies
 - `browser/shared/src/background.js`: Extension background transport seam
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+> Status: Accepted (2026-12-07; shipped in 0.15.0; amended by ADR 0119 which adds the ephemeral access-request unlock path). Amends ADR 0024 (adds a third backend mode alongside native messaging and ADR 0114 mobile tethering). Reuses the WASM build pattern proven in ADR 0114 Spike E (`pylos://investigations/archive/2026-11-20-spike-e-snow-wasm.md`).
+   - Support GitHub, GitLab, Codeberg, and Bitbucket Cloud using the extension's existing `host_permissions` (`http://*/*`, `https://*/*`), avoiding page CORS restrictions.
+- `pylos://investigations/archive/2026-11-20-spike-e-snow-wasm.md`: MV3 WASM instantiation in Chrome and Firefox

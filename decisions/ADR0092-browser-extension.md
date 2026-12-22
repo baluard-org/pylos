@@ -325,3 +325,19 @@ Source was preferred over the original plan text. Differences found: the read ca
 - `browser/README.md`
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- Per-pairing read cap. Without a cap the allowlist redesign is theater. A compromised browser could loop `bridge.match` over a list of top domains. And it could call `vault.get` for every hit at local-socket latency, which is a chunked `vault.list_full`. The daemon charges secret reads per `pairing_id`. Exceeding the cap auto-revokes the pairing. The cap bounds a browser compromise to a handful of credentials instead of the whole vault. Current code: 30 charged reads per 60 seconds (`READ_RATE_LIMIT_PER_MINUTE`, `READ_RATE_WINDOW_SECONDS`) and 200 per 24 hours (`READ_RATE_LIMIT_PER_DAY`). Charged actions are `vault.get`, `cipher.totp_code`, `passkey.provider_assert`, and `passkey.verify`. Metadata actions (`bridge.match`, `bridge.search`, `passkey.list`) are deliberately not charged, because the toolbar badge and popup call them during normal browsing. The original plan capped both at 10 to 20 per minute; the code supersedes it.
+| `bridge.search` | Popup search across all unlocked merge-eligible vaults, returning metadata rows only and capped at 20 rows. |
+| `passkey.list`, `passkey.provider_register`, `passkey.provider_assert`, `passkey.store_registered`, `passkey.consume_assertion`, `passkey.verify` | Browser WebAuthn ceremonies (ADR 0095). Key material and counters stay Rust-side; the desktop two-phase `passkey.finish_*` routes stay off the allowlist. `passkey.verify` is a rate-limited master-password proof stamping the UV window. |
+Excluded even with a valid bridge token: `settings.get` and `settings.set` (they leak the vault slug, enrollment policy and profile data), `generator.history_list` (returns prior generated secrets). `favicon.get` (not an SSRF, since it uses a fixed endpoint with a 16 KB cap and magic-byte check). But the extension fetches icons itself through its own host permissions. `vault.delete`, `vault.export`, `vault.import`, `vault.change_password`, `vault.list_full`, `device.revoke`, `vault.devices`, `vault.device_activity`, all `sync.*` mutations, all `provider.*`, `vault.attach_*`, `ssh.generate_key`, the desktop two-phase `passkey.finish_*` routes. `vault.clone_*`, `folder.*`, `tag.*`, `vault.archive`, `vault.unarchive`, `vault.trash.*`, and `cipher.clone`.
+- ADR 0024, the condensed record of this design: `pylos://decisions/ADR0024-browser-extension-paired-companion-bridge.md`.
+- ADR 0098, merged multi-vault search and `bridge.request_unlock`: `pylos://decisions/ADR0098-merged-search.md`.
+- ADR 0095, passkey support and the browser ceremony trust model: `pylos://decisions/ADR0095-passkey-support.md`.
+- ADR 0022, multi-vault switching and the active pointer: `pylos://decisions/ADR0022-phase-6-multi-vault-switching.md`.
+- ADR 0114, browser tethered to the mobile app (phone-tether amendments, marked inline above): `pylos://decisions/ADR0114-browser-tethered-to-mobile.md`.
+- ADR 0007, Single-String Protobuf Gateway: `pylos://decisions/ADR0007-single-string-protobuf-gateway.md`.
+- `repo://baluard/docs/security/threat-model.md`, scoped bridge token entry.

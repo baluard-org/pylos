@@ -19,7 +19,7 @@ This page is the shared spine of a Baluard release. It covers the steps every pl
 | Runbook | Ships | Core gates |
 |---|---|---|
 | [release-android.md](../runbooks/release-android.md) | F-Droid APK, Play AAB (`internal` + `alpha` promotion), GitHub APK | `build-android`, `release-repositories`, `play-submit-all`, `play-tracks` |
-| [release-ios.md](../runbooks/release-ios.md) | TestFlight and App Store `.ipa` (macOS archive, auto review submit); Linux xtool validation IPA | `ios-xcframework`, `ios-bindings` |
+| [release-ios.md](../runbooks/release-ios.md) | TestFlight and App Store `.ipa` from the macOS Xcode archive (auto review submit); Linux xtool dev validation IPA | `ios-xcframework`, `ios-bindings` |
 | [release-ios-linux.md](../runbooks/release-ios-linux.md) | Store `.ipa` built, uploaded, and submitted for review from Linux; framework links on the macOS VM | `build-ios-linux` |
 | [release-desktop.md](../runbooks/release-desktop.md) | deb, rpm, AppImage, setup exe, portable zip, macOS zip, update channels | `desktop-build`, `desktop-windows`, `release-stage`, `updates-publish`, `release-publish` |
 | [release-extensions.md](../runbooks/release-extensions.md) | Chrome Web Store and AMO submissions | `ext-package`, `ext-submit`, `ext-verdicts` |

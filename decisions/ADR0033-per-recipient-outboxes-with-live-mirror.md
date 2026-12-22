@@ -72,3 +72,9 @@ Only a local-folder transport exists in this wave. Origin push is best-effort, a
 ## References
 
 - `docs/adr/0085-sharing.md` §4.6 (row C) and the S2 tracking row for the wave context
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0085-sharing.md` §4.6 (row C) and the S2 tracking row for the wave context

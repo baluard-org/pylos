@@ -24,11 +24,11 @@ Proven end-to-end on macOS 15 (Apple Silicon) and Linux through Rust cdylib comp
 
 | Tool | Version | How | Notes |
 |------|---------|-----|-------|
-| JDK | **17** (Temurin) | `brew install --cask temurin@17` | **Gradle 8.10 rejects JDK 26** (the default Homebrew `openjdk`). Kotlin 2.4 / AGP 8.7 run the build on JDK 17. Set `JAVA_HOME` per [Step 6](#step-6--bootstrap-gradlew-and-build-the-apk). |
+| JDK | **17** (Temurin) | `brew install --cask temurin@17` | **Gradle 9.5 rejects newer JDKs** such as JDK 26 (the default Homebrew `openjdk`). Kotlin 2.4.10 / AGP 8.13 run the build on JDK 17. Set `JAVA_HOME` per [Step 6](#step-6--bootstrap-gradlew-and-build-the-apk). |
 | Android cmdline-tools | 14742923 | `brew install --cask android-commandlinetools` | Ships `sdkmanager`. SDK root: `/opt/homebrew/share/android-commandlinetools`. |
 | Android platform-tools | 37.0.1 | `brew install --cask android-platform-tools` | Ships `adb`, `fastboot`. |
 | Android SDK platform | android-36 | via `sdkmanager` (matches `compileSdk = 36`) | |
-| Android build-tools | 35.0.0 | via `sdkmanager` | |
+| Android build-tools | 36.0.0 | via `sdkmanager` | |
 | Android NDK | r27c (`27.2.12479018`) | via `sdkmanager` | Pinned as `ndkVersion = "27.2.12479018"` in `mobile/androidApp/build.gradle.kts`; `ANDROID_NDK_HOME` still helps tooling outside Gradle. |
 | Rust | per `rust-version` in `Cargo.toml`, via **rustup** | see [The Rust toolchain gotcha](#gotcha-1--use-rustup-not-homebrew-rust) | **Do not rely on the Homebrew `rust` formula.** |
 | Android Rust targets | `aarch64-linux-android`, `armv7-linux-androideabi`, `i686-linux-android`, `x86_64-linux-android` | `rustup target add …` | |
@@ -50,7 +50,7 @@ This puts `sdkmanager`, `adb`, etc. on `PATH` and sets the SDK root to
 `/opt/homebrew/share/android-commandlinetools`.
 
 Accept licenses and install the SDK + NDK components (versions pinned to the
-Gradle config: `compileSdk = 36` (`mobile/androidApp/build.gradle.kts:55` and `mobile/shared/build.gradle.kts:81`), `ndkVersion = "27.2.12479018"`):
+Gradle config: `compileSdk = 36` (`mobile/androidApp/build.gradle.kts` and `mobile/shared/build.gradle.kts`), `ndkVersion = "27.2.12479018"`):
 
 ```sh
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
@@ -59,7 +59,7 @@ yes | sdkmanager --licenses >/dev/null
 sdkmanager --install \
   "platform-tools" \
   "platforms;android-36" \
-  "build-tools;35.0.0" \
+  "build-tools;36.0.0" \
   "ndk;27.2.12479018"
 ```
 
@@ -183,7 +183,7 @@ The first build is slow (~40 s/ABI); subsequent builds are cached.
 
 ### <a id="gotcha-3--32-bit-rlim-cast"></a>⚠️ Gotcha 3: 32-bit `rlim_t` cast
 
-`baluard-runtime/src/host.rs` compared `(baseline as u64) * 2 >= rlim`, but `rlim`
+`baluard-runtime/src/host/mod.rs` compared `(baseline as u64) * 2 >= rlim`, but `rlim`
 (`libc::rlimit.rlim_cur`) is `u64` on 64-bit and `u32` on 32-bit, so the build
 failed with `E0308` on `armeabi-v7a` / `x86`. Fixed by casting:
 
@@ -296,7 +296,7 @@ cd /tmp/uniffi-bindgen-runner && cargo build --release
   <repo>/crates/baluard-uniffi/src/uniffi.toml
 ```
 
-Bindgen outputs `baluard.kt`, which `regen-bindings.sh` renames to `baluard_uniffi.kt` (the committed binding at `mobile/shared/src/commonMain/kotlin/app/baluard/mobile/baluard_uniffi.kt`) to keep package imports stable. Commit it.
+Bindgen outputs `baluard.kt`, which `regen-bindings.sh` renames to `baluard_uniffi.kt` (the committed binding at `mobile/shared/src/androidMain/kotlin/app/baluard/mobile/uniffi/baluard_uniffi.kt`) to keep package imports stable. Commit it.
 
 > The runner uses `uniffi_bindgen::bindings::KotlinBindingGenerator`, note the
 > re-export at `bindings::`, **not** `bindings::kotlin::` (the `kotlin` submodule is
@@ -304,15 +304,16 @@ Bindgen outputs `baluard.kt`, which `regen-bindings.sh` renames to `baluard_unif
 
 ---
 
-## Step 6: Bootstrap `gradlew` and build the APK
+## Step 6: Build the APK with the committed Gradle wrapper
 
-The repo ships no Gradle wrapper. Two prerequisites first:
+The repo ships a committed Gradle wrapper (Gradle 9.5.0, AGP 8.13.0, Kotlin 2.4.10).
+Use `./gradlew` from `mobile/`; do not regenerate the wrapper or use Homebrew Gradle.
 
 ### <a id="gotcha-6--jdk-17-not-26"></a>⚠️ Gotcha 6: JDK 17, not 26
 
-Gradle 8.10 (the version AGP 8.7 requires) **does not run on JDK 26** (Homebrew's
-default `openjdk`), it dies with a bare `26.0.1` error. Install Temurin 17 and
-point `JAVA_HOME` at it for every Gradle invocation:
+Gradle 9.5 **does not run on JDK 26** (Homebrew's default `openjdk`); it dies
+with a bare `26.0.1` error. Install Temurin 17 and point `JAVA_HOME` at it for
+every Gradle invocation:
 
 ```sh
 brew install --cask temurin@17
@@ -322,17 +323,12 @@ export PATH="$JAVA_HOME/bin:$PATH"
 
 (Put these in `~/.zshrc` or a project `direnv` so every shell has them.)
 
-### ⚠️ Gotcha 7: Homebrew Gradle is 9.x; AGP 8.7 needs 8.x
+### ⚠️ Gotcha 7: use the committed wrapper
 
-`brew install gradle` gives Gradle 9.6.1, which is too new for AGP 8.7 (it fails
-configuring the project). Use a one-shot Gradle 8.10 to bootstrap the pinned
-wrapper, then `./gradlew` downloads 8.10 itself:
-
-```sh
-# One-time: fetch Gradle 8.10 to /tmp (Homebrew only ships latest)
-curl -sSL -o /tmp/gradle-8.10-bin.zip https://services.gradle.org/distributions/gradle-8.10-bin.zip
-unzip -q -o /tmp/gradle-8.10-bin.zip -d /tmp
-```
+`mobile/gradle/wrapper/gradle-wrapper.properties` pins Gradle 9.5.0. The wrapper
+is committed; `just android-apk` and the commands below use `./gradlew` and never
+need a system Gradle. Do not run `gradle wrapper --gradle-version`; it would drift
+the pinned wrapper.
 
 ### ⚠️ Gotcha 8: `kotlinOptions` is removed in Kotlin 2.4
 
@@ -473,8 +469,7 @@ committed `baluard_uniffi.kt` automatically when `lib.rs`/`uniffi.toml` are newe
 than the binding. So an API change can no longer produce a silently stale binding.
 
 The scaffold had never been compiled end-to-end before. Further Kotlin compile
-errors may still surface as the compiler advances past these four; clear them as
-they appear. The Gradle 8.10 / Kotlin 2.5.0 deprecation warning is non-blocking.
+errors may still surface as the compiler advances; clear them as they appear.
 
 ## One-command build
 
@@ -543,8 +538,7 @@ just android-bindings
 just ios-bindings
 
 # --- APK ---
-cd mobile && gradle wrapper --gradle-version 8.10   # first time only
-./gradlew :androidApp:assembleDebug
+cd mobile && ./gradlew :androidApp:assembleDebug
 
 # --- device ---
 adb install androidApp/build/outputs/apk/fdroid/debug/androidApp-fdroid-debug.apk

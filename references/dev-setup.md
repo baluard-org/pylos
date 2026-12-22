@@ -77,7 +77,7 @@ export LD_LIBRARY_PATH="/home/linuxbrew/.linuxbrew/Cellar/libgit2/1.9.3/lib:/hom
 
 ```bash
 git clone https://github.com/baluard-org/baluard.git
-cd Baluard
+cd baluard
 
 # Build everything
 just build
@@ -111,7 +111,7 @@ All commands run from the project root. `just` reads the `justfile`.
 | `just test-verbose` | Tests with `--nocapture` (see println output) |
 | `just test-browser` | Run browser extension vitest tests |
 | `just e2e` | Full smoke test: init -> daemon -> unlock -> add -> get -> delete -> lock. Rust `--test e2e` suites build and run through `just test-e2e`; the VM release smoke suites are `just e2e-windows` / `just e2e-macos` in [release-smoke-testing.md](pylos://references/release-smoke-testing.md) |
-| `just check` | CI parity: `fmt-check` + `clippy` + `audit` + `test` + `build` |
+| `just check` | CI parity: `fmt-check` + `lint` (clippy `-D warnings`) + `audit` + `deny` + `machete` + `test` + `test-release-scripts` + `build` |
 | `just fmt` | Format all Rust code |
 | `just fmt-check` | Check formatting without modifying files |
 | `just lint` | Run clippy with `-D warnings` |
@@ -132,8 +132,9 @@ All commands run from the project root. `just` reads the `justfile`.
 | `just ext-build-chrome` / `just ext-build-firefox` | Build a single target |
 | `just ext-dev-chrome` / `just ext-dev-firefox` | Dev: build + print load-unpacked / about:debugging instructions |
 | `just seed-demo` | Seed two demo vaults (personal with 100 entries + work, password: `baluard99`) |
-| `just android-apk` | Build release Android APK |
-| `just android-apk-fast` | Build debug Android APK |
+| `just android-apk` | Build debug Android APK |
+| `just android-apk-release` | Build release Android APK and Play AAB |
+| `just android-apk-fast` | Build debug Android APK without rebuilding native libraries |
 | `just android-install` | Build debug Android APK + adb install + launch on connected device |
 | `just android-bindings` | Regenerate UniFFI Kotlin bindings |
 | `just release` | Build tar.gz + SHA256 checksums in `dist/` |
@@ -150,15 +151,14 @@ crates/baluard-core/     # All crypto, vault format, key lifecycle, git sync, pr
   src/vault/           # Vault handle, cipher CRUD, padding, folders, manifest, canary, attachment, avatar, slug, registry, keywrap, index
   src/sync/            # Git sync engine (git2-rs), conflict 3-way merge, state machine, known_hosts, credentials, operations, commit
   src/import/          # 10 import parsers (baluard-encrypted .bldbak, baluard.vault v1, then 8 migration parsers) + 3 exports (baluard JSON, CSV, .bldbak)
-  src/providers/       # Git provider abstraction: github, gitlab, codeberg adapters + token store + shared types
+  src/providers/       # Git provider abstraction: github, gitlab, codeberg, bitbucket adapters + token store + shared types
   src/bridge/          # Browser extension bridge: pairing file (pairing), bridge token mint/verify (token)
   src/biometric.rs     # OS-keychain-backed MP escrow (per-vault scoped, deterministic vault_id from KDF salt)
   src/device_manager.rs# Device registry, rotation, activity, enrollment, recovery-phrase enrollment
   src/devices.rs       # Device entry types
-  src/emergency.rs     # Break-glass access
   src/health.rs        # Password health report
   src/integrity.rs     # Canary checks + rollback manifest
-  src/orgs.rs          # Team sharing / RBAC
+  src/orgs.rs          # Unused legacy HPKE envelope helper
   src/recovery.rs      # BIP-39 recovery
   src/paths.rs         # Platform-correct base dirs (data, socket, logs, token)
   src/resources/       # global_equivalent_domains.json (Bitwarden domain equivalence groups)
@@ -169,8 +169,10 @@ crates/baluard-cli/      # Terminal client (clap)
   src/client.rs        # Protobuf socket client, session tokens
   src/commands/        # Dual-mode handlers (daemon + --direct) - single mod.rs file
 crates/baluard-runtime/  # Shared in-process orchestration runtime
-  src/host.rs          # VaultHost multi-vault: RwLock<VaultHostInner> with HashMap + active pointer
+  src/host/            # VaultHost multi-vault: mod.rs (RwLock<VaultHostInner> with HashMap + active pointer), ceremonies.rs
   src/state.rs         # VaultState (Arc<RwLock<Option<VaultHandle>>>), cover timer, auto-lock
+  src/domains/         # Runtime domain handlers (auth, ciphers, sharing, sync, etc.)
+  src/sync.rs          # Runtime sync orchestration surface
   src/autosync.rs      # Debounced push + event-driven pull + 30-min idle fallback + offline retry
   src/pin.rs           # Session PIN escrow (PinEscrow), 5-strike nuke
   src/bridge.rs        # Bridge token registry + TokenKind::Bridge branch + allowlist enforcement
@@ -180,7 +182,7 @@ crates/baluard-runtime/  # Shared in-process orchestration runtime
   src/lib.rs           # Module exports
 crates/baluard-daemon/   # Background IPC daemon (thin shell over baluard-runtime)
   src/main.rs          # tokio listener, SIGINT/SIGTERM, 0600 perms
-  src/handler.rs       # Protobuf routing (~445 routes), password zeroize, token-gated, bridge allowlist
+  src/handler.rs       # Protobuf routing, password zeroize, token-gated, bridge allowlist
   src/socket_path.rs   # Platform socket path resolution
   src/lib.rs           # Test surface
 crates/baluard-nmh/      # Native Messaging Host (browser extension bridge)
@@ -194,7 +196,7 @@ desktop/               # Tauri v2 + SolidJS + Tailwind
   src-tauri/           # Rust backend (daemon sidecar + baluard-nmh sidecar + tray + proto codegen)
   src/                 # SolidJS frontend
     __tests__/          # Vitest tests (payload, utils, filters, cipherSchema, cloneFlow, conflictResolution, ConflictResolutionPanel, conflictSwitchClear)
-    components/         # 76 components including Icon.jsx (40+ SVG icons), PeopleTab, GroupsTab, CollectionsTab, ContactsTab, BridgeTab, CreateVaultScreen, RecoveryScreen, ConflictResolutionPanel, DeviceFleetPanel, StandaloneApprovalsCard, VaultSwitcher
+    components/         # 78 components including Icon.jsx (40+ SVG icons), PeopleTab, GroupsTab, CollectionsTab, ContactsTab, BridgeTab, CreateVaultScreen, RecoveryScreen, ConflictResolutionPanel, DeviceFleetPanel, StandaloneApprovalsCard, VaultSwitcher
     context/            # AgentApprovalContext.jsx, AuthContext.jsx, VaultContext.jsx, VaultSwitcherContext.jsx, AutoSyncContext.jsx, ConflictResolutionContext.jsx, UpdateContext.jsx, themeSignal.js, toastSignal.js
     lib/                # daemon.js, payload.js, cipherSchema.js, filters.js, utils.js, helpers.js, biometry.js, clipboard.js, vaultPrefetch.js, vaultTimeout.js, slug.js, cloneFlow.js, providerConnect.js, disableAutofill.js, eff-words.js, wordlist-{en,es}.js
 browser/                # MV3 browser extensions (Chromium + Firefox, shared codebase)
@@ -205,7 +207,7 @@ mobile/                 # Kotlin Multiplatform Compose app
   shared/               # Common UI, ViewModels, repository, and platform expect/actual
   androidApp/           # Android host application (single-Activity, BaluardAutofillService, BaluardAccessibilityService, BaluardA11yTileService, AutofillActivity, adaptive icons, R8 rules)
 proto/                 # Protobuf schemas (compiled via prost)
-docs/                  # Architecture, design, plans, PRDs, threat model, post-quantum, 2fa, brand, app icons
+docs/                  # Security specs, brand assets, screenshots, docs index (ADRs and plans live in the pylos ledger)
 ```
 
 ### Key flows
@@ -314,7 +316,7 @@ All commands route through the daemon by default. Use `--direct` to run in-proce
 - **9 cipher types**: Login, Card, Identity, SSH Key, Secure Note, Bank Account, Driver's License, Passport/ID, Signing Key
 - **TOTP code generation** (RFC 6238, SHA1/256/512, 6/8 digits)
 - **FIDO2/WebAuthn passkeys** embedded in `LoginData::fido2_credentials`. ES256 only; daemon ceremony routes, delete/rename UI.
-- **Multi-vault** (Phase 6): keep-unlocked / switch-pointer daemon model. Per-vault session tokens. Single auto-lock walker. Lock-all on window blur.
+- **Multi-vault** (Phase 6): keep-unlocked / switch-pointer daemon model. Per-vault session tokens. Single auto-lock walker. Window blur locks only vaults whose timeout policy is `Immediately`.
 - **Browser extension**: Chromium + Firefox MV3. `baluard-nmh` native messaging host. Paired-companion auth, scoped bridge token, action allowlist, merged matches across unlocked vaults, inline autofill, toolbar badge.
 - **Per-vault biometric unlock**: macOS `SecAccessControl BIOMETRY_ANY`, other platforms via `keyring` crate. Deterministic `vault_id` from KDF salt scopes the keychain entry.
 - **Session PIN** (Linux + Windows-without-Hello fallback): in-memory KEK + Argon2id PIN verifier, 5-strike nuke, survives soft-lock, dies on close/restart.
@@ -322,9 +324,9 @@ All commands route through the daemon by default. Use `--direct` to run in-proce
 - **Password history** (auto-tracked, 10 entries FIFO)
 - **Folder organization** with CRUD
 - **BIP-39 recovery phrase** for key recovery; optional `enroll-with-phrase` per `EnrollmentPolicy`
-- **HPKE key wrapping** (X25519 + Ed25519 device identity)
+- **HPKE key wrapping** (classic X25519 or X25519MLKEM768 hybrid on post-quantum vaults; Ed25519 device identity with optional ML-DSA-65 commit signatures)
 - **Git-native sync** - vault is a git repository. Debounced push + event-driven pull + 30-min idle fallback + offline retry + keep-local conflict resolve.
-- **Git online providers**: GitHub (device flow), GitLab (device flow + 2h refresh), Codeberg (web-OAuth PKCE). PAT fallback under Advanced Options for all three.
+- **Git online providers**: GitHub (device flow), GitLab (device flow + 2h refresh), Codeberg (web-OAuth PKCE), Bitbucket Cloud (OAuth 2.0). PAT/API-token fallback under Advanced Options.
 - **[Vault](../domain/entities/vault.md) detach**: safe UI arm (drops registry entry); destructive `--delete-from-disk` arm is CLI-only.
 - **SO_PEERCRED** peer UID verification on Unix sockets
 - **Auto-lock timer** (configurable per vault, daemon-side)

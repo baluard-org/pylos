@@ -77,3 +77,9 @@ work, not lockfile work:
   prune ignore entries as their unblocking conditions land.
 - The zbus/paste/instant unmaintained warnings stay non-blocking warnings;
   unmaintained status is tracked upstream by their parents, not by us.
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+   vendored `netwatch` patch (documented in pylos://references/release-protocol.md, build matrix) and requires a

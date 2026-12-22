@@ -15,7 +15,7 @@ depends_on:
   - baluard-uniffi
 exposes:
   - kind: glob
-    id: repo://baluard/mobile/shared/src/**/*.kt
+    id: repo://baluard/mobile/shared/src/**
 sources:
   - repo://baluard/mobile/AGENTS.md
 description: "Kotlin Multiplatform and Compose Multiplatform mobile app (Android and iOS shipped)."

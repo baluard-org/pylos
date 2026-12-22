@@ -45,3 +45,9 @@ Store listings on Google Play and App Store Connect describe manual git sync, TO
 - Gate TOTP code generation (ADR 0102 shape). Dropped: verification codes are table stakes in password managers.
 
 The P2P discovery design extends this decision: [Per-vault P2P NodeId derivation and encrypted-roster discovery](pylos://decisions/proposals/p2p-nodeid-discovery.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+The P2P discovery design extends this decision: [Per-vault P2P NodeId derivation and encrypted-roster discovery](pylos://decisions/ADR0123-per-vault-p2p-nodeid-discovery.md).

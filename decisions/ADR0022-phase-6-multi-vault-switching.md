@@ -43,3 +43,11 @@ OS suspend, screen-lock, and lid-close hooks are not implemented. They are docum
 - `docs/adr/0088-git-providers-multi-vault.md`, Phase 6, for the full design and acceptance criteria
 - `crates/baluard-runtime/src/host.rs`
 - `crates/baluard-daemon/tests/phase6_switching.rs`
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- The desktop calls `vaults.on_app_blur` on Tauri `WindowEvent::Focused(false)` after a debounce. It locks only vaults whose timeout policy is `Immediately` (vaults with live agent grants or pending approvals are skipped). It clears its token cache and refreshes on focus regain.
+- `pylos://decisions/ADR0088-git-providers-multi-vault.md`, Phase 6, for the full design and acceptance criteria
+- `crates/baluard-runtime/src/host/mod.rs`

@@ -37,3 +37,11 @@ User-facing text in the covered interface is managed through translation keys an
 - `desktop/src/i18n/locales/en.json`, `es.json`, `pt.json`
 - `desktop/src/__tests__/i18n-parity.test.js`
 - `docs/dev/translations.md`
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+Since this record was written, French (`fr.json`) and Portuguese (`pt.json`) were added under the same rule. The parity test covers all four desktop files (`en`, `es`, `fr`, `pt`). The mobile client follows the same discipline with `StringsEn.kt`, `StringsEs.kt`, `StringsFr.kt`, and `StringsPt.kt`; `pylos://references/translations.md` describes both.
+- `desktop/src/i18n/locales/en.json`, `es.json`, `fr.json`, `pt.json`
+- `pylos://references/translations.md`

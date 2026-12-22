@@ -50,3 +50,9 @@ Emptying a vault required a hand-rolled loop over `list`/`delete`/`trash purge`,
 - The phrase flows over daemon IPC like the enroll route does, zeroized on every exit. A `vault.add` landing between the wipe and the squash is captured by the rewrite (documented, acceptable).
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+Design: pylos://plans/archive/vault-empty.md (readiness report: pylos://investigations/archive/2026-11-25-vault-empty-egm-report.md; peer review folded in)

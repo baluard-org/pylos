@@ -49,3 +49,9 @@ The stuck-queue escape is still open. The panel is non-dismissable and keeps the
 
 - See ADR 0004 for the full mechanic.
 - `docs/adr/0093-conflict-resolution-panel.md` for the contract
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0093-conflict-resolution-panel.md` for the contract

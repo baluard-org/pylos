@@ -14,7 +14,7 @@ relationships:
 avoid:
   - "Client"
   - "node"
-description: "Enrolled cryptographic endpoint holding an X25519/Ed25519 device identity."
+description: "Enrolled cryptographic endpoint holding an X25519 (hybrid on PQ vaults) encryption key and an Ed25519 (optional ML-DSA-65) signing key."
 tags: [domain, device, keys]
 ---
 
@@ -22,7 +22,7 @@ tags: [domain, device, keys]
 
 ## Definition
 
-An enrolled endpoint holding an X25519 encryption key and Ed25519 commit-signing key registered in `meta/devices.json`.
+An enrolled endpoint holding an X25519 encryption key and an Ed25519 commit-signing key, registered in `meta/devices.json`. Post-quantum vaults add a hybrid X25519MLKEM768 seed and dual-sign commits with ML-DSA-65 when an ML-DSA seed is present.
 
 ## Invariants
 

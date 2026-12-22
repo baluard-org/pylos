@@ -41,3 +41,9 @@ This controls cooperative agents using the agent flow, not same-user processes t
 - `AgentGrants`
 - `CONTACT_VIEW_ALLOWED`
 - `reprompt_verify`
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+This controls cooperative agents using the agent flow, not same-user processes that use the stored CLI token. The output scrubber prevents accidental disclosure but not deliberate encoding or reads from `/proc/<pid>/environ`. Agent calls do not extend auto-lock. Grants and audit records are device-local. Implemented daemon, CLI, desktop, and audit slices use a 15-minute absolute TTL. Poll pending requests every two seconds, retain 1 MiB current and 1 MiB rotated audit history. Serialize appends, verify retained-chain anchors after pruning, and fail closed before approval or command execution if required audit writes fail. MCP shipped separately under ADR 0116.

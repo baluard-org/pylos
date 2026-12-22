@@ -152,3 +152,11 @@ Open items. The graphical wording for departure and grant narrowing is a separat
 - `crates/baluard-core/src/vault/family.rs`, `crates/baluard-core/src/vault/space.rs`, `crates/baluard-core/src/vault/collections.rs`, `crates/baluard-core/src/vault/recovery_kit.rs`, `crates/baluard-core/src/sync/policy.rs`, `crates/baluard-core/src/device_manager.rs`, `crates/baluard-runtime/src/state.rs`.
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- ADR 0085 (`pylos://decisions/ADR0085-sharing.md`), ADR 0087 (`pylos://decisions/ADR0087-power-pack.md`), ADR 0098 (`pylos://decisions/ADR0098-merged-search.md`), and ADR 0081 (`pylos://decisions/ADR0081-the-proof-rides-the-commit.md`).
+- Per-slice history: ADR 0062 through 0077. `pylos://decisions/ADR0064-two-keys-to-the-owner-s-chair.md` for the contest window, `pylos://decisions/ADR0067-the-phrase-is-the-last-key.md` and `pylos://decisions/ADR0068-recovery-is-a-fresh-clone-and-a-phrase.md` for the kit. `pylos://decisions/ADR0070-the-department-holds-a-key.md` for groups, `pylos://decisions/ADR0074-the-flip-keeps-keys-from-members-not-from-admins.md` for scoped keys.
+- `repo://baluard/docs/security/emergency-org-identity.md`.

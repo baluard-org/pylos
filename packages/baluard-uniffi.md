@@ -20,7 +20,7 @@ exposes:
     id: repo://baluard/crates/baluard-uniffi/src/lib.rs
 sources:
   - repo://baluard/crates/baluard-uniffi/src/lib.rs
-description: "UniFFI bindings exposing the Baluard runtime to the Kotlin Multiplatform mobile app."
+description: "UniFFI bindings exposing the Baluard runtime to the Kotlin Multiplatform mobile app (Kotlin and Swift)."
 tags: [rust, uniffi, mobile]
 ---
 

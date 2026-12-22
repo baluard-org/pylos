@@ -13,14 +13,14 @@ tags: [reference, dev]
 # Git Provider App Registration & Token Strategy
 
 **Date:** 2026-06-15
-**Scope:** How Baluard registers OAuth applications on GitHub, GitLab, and Codeberg, which token types each flow uses, and the privacy/security tradeoffs.
+**Scope:** How Baluard registers OAuth applications on GitHub, GitLab, Codeberg, and Bitbucket Cloud, which token types each flow uses, and the privacy/security tradeoffs.
 **Audience:** Project maintainers registering the apps; engineers wiring the client_ids.
 
 ---
 
 ## 1. Uniform posture
 
-All three providers follow the same model:
+All four providers follow the same model:
 
 | Principle | Implementation |
 |-----------|----------------|
@@ -30,7 +30,7 @@ All three providers follow the same model:
 | PAT fallback | Every provider supports a Personal Access Token path for headless, CI, air-gapped, or self-hosted instances. Surfaced under "Advanced options" in the desktop UI. |
 | Advanced Options override | Power users can supply their own client_id and/or instance URL to run fully independently of Baluard's infrastructure. Defaults are embedded; overrides are per-connection. |
 
-The embedded default `client_id` for GitHub is `Ov23liTCidT2TQDLP4No` (`crates/baluard-core/src/providers/github.rs`). GitLab and Codeberg default to `REPLACE_WITH_GITLAB_CLIENT_ID` / `REPLACE_WITH_CODEBERG_CLIENT_ID` unless overridden via `BALUARD_GITLAB_CLIENT_ID` / `BALUARD_CODEBERG_CLIENT_ID` (compile-time `option_env!` or runtime env var, with `BALUARD_GITHUB_CLIENT_ID` also supported in `crates/baluard-core/src/providers/types.rs`).
+The embedded default `client_id` for GitHub is `Ov23liTCidT2TQDLP4No` (`crates/baluard-core/src/providers/github.rs`). GitLab and Codeberg bake their registered client IDs into release builds via `option_env!` (`BALUARD_GITLAB_CLIENT_ID` / `BALUARD_CODEBERG_CLIENT_ID`). Unconfigured builds fall back to `REPLACE_WITH_*` placeholders. Bitbucket Cloud uses `BALUARD_BITBUCKET_CLIENT_ID` and `BALUARD_BITBUCKET_CLIENT_SECRET` (confidential Basic client auth, not PKCE). Runtime env overrides are supported in `crates/baluard-core/src/providers/types.rs` (`BALUARD_GITHUB_CLIENT_ID` too).
 
 ---
 
@@ -38,15 +38,15 @@ The embedded default `client_id` for GitHub is `Ov23liTCidT2TQDLP4No` (`crates/b
 
 This matrix drove every app-type decision. Researched 2026-06-15.
 
-| Capability | GitHub | GitLab | Codeberg (Forgejo) |
-|------------|--------|--------|--------------------|
-| Device flow (RFC 8628) | Yes (OAuth App only) | Yes, GitLab >= 17.1, GA 17.9 | **No** |
-| Authorization Code + PKCE | Yes | Yes | Yes |
-| OAuth token expiry | None (long-lived) | 7200s (2h) + refresh_token | 3600s (1h) + refresh_token |
-| OAuth scopes | `repo` (broad but bounded) | `api` (broad, required for repo creation) | **None implemented** (full account access) |
-| PAT scopes | `repo`, fine-grained PATs available | `api`, `read_repository`, `write_repository`, etc. | **Scoped: `write:repository` + repo/visibility selection** |
-| PAT expiry | User-set or never | User-set or never | User-set or never |
-| Self-hosted instance support | N/A (github.com only) | Yes (`instance_url` override) | Yes (`instance_url` override) |
+| Capability | GitHub | GitLab | Codeberg (Forgejo) | Bitbucket Cloud |
+|------------|--------|--------|--------------------|-----------------|
+| Device flow (RFC 8628) | Yes (OAuth App only) | Yes, GitLab >= 17.1, GA 17.9 | **No** | **No** |
+| Authorization Code flow | Yes | Yes | Yes (PKCE) | Yes (Basic client auth, confidential; no PKCE) |
+| OAuth token expiry | None (long-lived) | 7200s (2h) + refresh_token | 3600s (1h) + refresh_token | 7200s default + rotating refresh_token |
+| OAuth scopes | `repo` (broad but bounded) | `api` (broad, required for repo creation) | **None implemented** (full account access) | Fixed on the OAuth client at registration; runtime `scope` rejected |
+| PAT scopes | `repo`, fine-grained PATs available | `api`, `read_repository`, `write_repository`, etc. | **Scoped: `write:repository` + repo/visibility selection** | Atlassian API token (`email:token`) |
+| PAT expiry | User-set or never | User-set or never | User-set or never | User-managed API token |
+| Self-hosted instance support | N/A (github.com only) | Yes (`instance_url` override) | Yes (`instance_url` override) | Custom base URL supported for tests |
 
 ### 2.1 Key constraints that forced decisions
 
@@ -236,12 +236,13 @@ Neither is a consent-screen leak. Both are acceptable for an open-source project
 Each provider has a default `client_id` in `crates/baluard-core/src/providers/types.rs`:
 
 ```rust
-Provider::GitHub => super::github::GITHUB_CLIENT_ID,  // real, verify org-owned
-Provider::GitLab => "REPLACE_WITH_GITLAB_CLIENT_ID",   // placeholder
-Provider::Codeberg => "REPLACE_WITH_CODEBERG_CLIENT_ID", // placeholder
+Provider::GitHub => super::github::GITHUB_CLIENT_ID,       // real, verify org-owned
+Provider::GitLab => option_env!("BALUARD_GITLAB_CLIENT_ID")    // release builds; placeholder otherwise
+Provider::Codeberg => option_env!("BALUARD_CODEBERG_CLIENT_ID") // release builds; placeholder otherwise
+Provider::Bitbucket => option_env!("BALUARD_BITBUCKET_CLIENT_ID") // plus BALUARD_BITBUCKET_CLIENT_SECRET
 ```
 
-Placeholders must be replaced with real client_ids before the automatic flow works for third-party users. Until then, users fall back to PAT under Advanced options.
+Unconfigured builds keep the `REPLACE_WITH_*` placeholders and fall back to PAT/API token under Advanced options. Release builds bake the registered IDs at compile time; Bitbucket additionally needs the confidential client secret at exchange and refresh time.
 
 ### 7.2 Advanced Options override
 
@@ -258,17 +259,17 @@ One active instance per provider is supported in v1. Switching instances (e.g. g
 
 ## 8. Implementation status
 
-| Component | GitHub | GitLab | Codeberg |
-|-----------|--------|--------|----------|
-| Provider trait impl | Done | Done | Done |
-| Device flow | Done | Done | N/A (not supported) |
-| Web-OAuth (PKCE) | N/A | N/A | Done |
-| PAT fallback | Done | Done | Done |
-| Token auto-refresh | N/A (no expiry) | Done | Done |
-| Desktop device-flow UI | Done (generalized) | Done (reuses GitHub UI) | N/A |
-| Desktop PKCE UI | N/A | N/A | Done |
-| Advanced Options UI | Done | Done | Done |
-| Embedded client_id | Real (verify org) | Baked at build (`option_env!`) | Baked at build (`option_env!`) |
+| Component | GitHub | GitLab | Codeberg | Bitbucket |
+|-----------|--------|--------|----------|-----------|
+| Provider trait impl | Done | Done | Done | Done |
+| Device flow | Done | Done | N/A (not supported) | N/A (not supported) |
+| Web-OAuth (PKCE) | N/A | N/A | Done | N/A (Basic client auth) |
+| Authorization Code flow | Done | Done | Done | Done |
+| PAT / API token fallback | Done | Done | Done | Done (Atlassian `email:token`) |
+| Token auto-refresh | N/A (no expiry) | Done | Done | Done (rotating refresh tokens) |
+| Desktop OAuth UI | Done (generalized) | Done (reuses GitHub UI) | Done | Done |
+| Advanced Options UI | Done | Done | Done | Done |
+| Embedded client_id | Real (verify org) | Baked at build (`option_env!`) | Baked at build (`option_env!`) | Baked at build (`option_env!`) + secret |
 
 ---
 

@@ -19,11 +19,11 @@ tags: [reference, dev]
 ## 1. Cryptographic and Security Invariants
 
 - **Master Password Verification:** `vault.unlock` proves the master password on every invocation path. The already-unlocked short-circuit verifies the supplied password against the KEK canary before acknowledging or minting a session token. A wrong password burns the rate-limit budget. `VaultState::reprompt_verify` is the dedicated 30-second tokenless verification path.
-- **Index Key Derivation:** The cipher index key derives from `RootKey` (`derive_index_key`), not `SpaceGroupKey`. Index read failures degrade gracefully to a full vault entry scan.
+- **Index Key Derivation:** The cipher index key derives from the vault metadata IKM (`meta_ikm()`: the Root Key on personal/admin vaults, the SMK-derived metadata root on flipped member vaults), not `SpaceGroupKey` (`derive_index_key`). Index read failures degrade gracefully to a full vault entry scan.
 - **Single Master Password per [Vault](../domain/entities/vault.md):** Each vault has exactly one `meta/kek-canary.enc` and one KDF salt. `change_master_password` updates the single canary. Multi-user spaces use identity-rooted envelope wrapping.
 - **Software AES Execution:** No hardware-AES compiler flags are configured; the codebase uses `aes 0.8.4` fixslice implementation (25–40 MB/s on mid-range devices).
 - **Rekey Survivor Unlock:** `rotate_root_key` generates HPKE wraps of the new `RootKey` for every enrolled device in the roster. Survivors adopt their wrapped keys from `meta/rekey/<epoch>.txn` before cross-device healing.
-- **Rotation Coverage:** Both key rotation functions must re-encrypt and cover `settings.enc`, generator history, attachments, emergency escrow, and avatars (`meta/avatar.enc`).
+- **Rotation Coverage:** Both key rotation functions must re-encrypt and cover `settings.enc`, generator history, attachments, the Legacy Contact layer (`legacy::rewrap_after_rotation`), and avatars (`meta/avatar.enc`).
 - **Encrypted Backup Invariants:** In `.bldbak` containers, the file key derives solely from the passphrase (NFKC normalized, untrimmed) and per-file salt. There is zero vault ID or epoch coupling. Header integers are little-endian; STREAM chunk counters and in-band payload lengths are big-endian (age convention).
 - **RotationGuard RAII:** `RotationGuard` cleans up temporary files and atomic crash markers on error. It disarms only after a clean commit.
 - **Key Material Zeroization:** All master passwords, KEKs, session PIN escrows, passkey private keys, and intermediate cryptographic buffers must implement zeroize-on-drop.
@@ -38,7 +38,7 @@ tags: [reference, dev]
 - **Local-Only Ignored Files:** Transient and host-local state files (`sync-head.json`, `sync-state.json`, `.baluard/`) must remain gitignored. Tracking them causes dirty worktrees and stalled sync states.
 - **Conflict State Machine:** `pull_inner` leaves the sync state machine in `Merging` on conflict. Double-resolution is prevented by HEAD-guarded commits. `finalize_conflicts` must invoke `note_resolved()` even if the push fails after the merge commit lands.
 - **Conflict Queue Lifecycle:** The desktop `ConflictResolutionContext` queue clears on vault lock and vault switch (`activeSlug` change). This prevents conflicts from leaking across vaults.
-- **Commit-Signature Verification:** Commit signatures are validated against device Ed25519 signing keys from the first-parent tree's `meta/devices.json`. Phrase-enrolled devices carry root-derived proofs (`meta/enrollments/<id>.proof`). Per-clone identity uses `meta/device-id` (gitignored local UUID) rather than arbitrary roster discovery.
+- **Commit-Signature Verification:** Commit signatures are validated against device Ed25519 signing keys from the first-parent tree's `meta/devices.json`; post-quantum vaults dual-sign with ML-DSA-65 when the device holds an ML-DSA seed. Phrase-enrolled devices carry root-derived proofs (`meta/enrollments/<id>.proof`). Per-clone identity uses `meta/device-id` (gitignored local UUID) rather than arbitrary roster discovery.
 - **Multi-Writer Path Policies:** Multi-device commits stage only paths permitted by the signer's role policy (ADR 0063). `meta/devices.json` writes are sorted deterministically and skipped when contents are unchanged.
 
 ---
@@ -78,7 +78,7 @@ tags: [reference, dev]
 
 ## 6. Git Provider Integrations
 
-- **Client ID Sentinels:** Default OAuth client IDs for GitLab and Codeberg in source code are placeholder sentinels (`REPLACE_WITH_*`). Users must configure custom OAuth applications or use PAT credentials.
+- **Client ID Sentinels:** Unconfigured builds keep `REPLACE_WITH_*` placeholders for GitLab, Codeberg, and Bitbucket Cloud; release builds bake the registered IDs via `option_env!` (`BALUARD_*_CLIENT_ID`), and Bitbucket also needs `BALUARD_BITBUCKET_CLIENT_SECRET` for its confidential Basic client auth. Users can override or fall back to PAT/API tokens under Advanced options.
 - **GitLab Scope Requirements:** GitLab OAuth device flow requires `api` scope for project creation; repository-only scopes are insufficient.
 - **Codeberg Token Scope:** Forgejo/Codeberg OAuth tokens grant broad account access; scoped personal access tokens (`write:repository`) are recommended.
 - **Config Parsing Order:** In `connect_pat`, `parse_provider_config` must be executed before clearing sensitive payload buffers to avoid dropping configuration overrides.
@@ -91,7 +91,7 @@ tags: [reference, dev]
 - **Linux Tray Icon Dependencies:** The system tray requires `libayatana-appindicator3` at build and runtime.
 - **Linux Dependency Verification:** Check distro-specific package naming drifts (`libgtk-3-0t64`, `libgit2-1.9`, `libssl3t64`) on target build environments.
 - **Build Preflight Environment:** Homebrew's `pkg-config` may shadow system paths on Linux; set `PKG_CONFIG_PATH=/usr/lib64/pkgconfig` when building desktop packages.
-- **Release Protocol:** All release processes must follow `docs/dev/release-protocol.md`, ensuring version synchronization across the seven canonical version manifests.
+- **Release Protocol:** All release processes must follow `pylos://references/release-protocol.md`, ensuring version synchronization across the seven canonical version manifests.
 - **Changelog Maintenance:** User-facing pull requests must update `CHANGELOG.md` under `## [UNRELEASED]`.
 
 See also: [Space](../domain/entities/space.md).

@@ -90,3 +90,13 @@ Biometric authentication is mandatory for a cold autofill session. Separate proc
 - `mobile/androidApp/src/androidMain/kotlin/app/baluard/mobile/autofill/`
 
 See also: [Domain](../domain/AGENTS.md), [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- [ADR 0130](pylos://decisions/ADR0130-mobile-sync-background-policy.md) (successor to ADR 0129 and ADR 0089)
+- `pylos://decisions/ADR0091-android-accessibility-tile.md`
+- `pylos://decisions/ADR0028-android-autofill-quick-settings-accessibility-architecture.md`
+- `pylos://decisions/ADR0029-domain-equivalence-app-to-web-matching-with-per-app-trust.md`
+- `pylos://decisions/ADR0095-passkey-support.md`

@@ -32,7 +32,7 @@ Ships the standalone CLI: a zip archive on the GitHub release under the stable n
 
 ## Preconditions
 
-The Linux build leg owns the env. The updater minisign key (`~/.tauri/baluard-updater.key`) signs the `SHA256SUMS` that covers the archive. The `BALUARD_GITLAB_CLIENT_ID` / `BALUARD_CODEBERG_CLIENT_ID` env identifiers bake into the CLI via `option_env!`; unset builds keep `REPLACE_WITH_*` placeholders and the OAuth flows refuse to start.
+The Linux build leg owns the env. The updater minisign key (`~/.tauri/baluard-updater.key`) signs the `SHA256SUMS` that covers the archive. The `BALUARD_GITLAB_CLIENT_ID`, `BALUARD_CODEBERG_CLIENT_ID`, `BALUARD_BITBUCKET_CLIENT_ID`, and `BALUARD_BITBUCKET_CLIENT_SECRET` env identifiers bake into the CLI via `option_env!`. Unset builds keep `REPLACE_WITH_*` placeholders and the OAuth flows refuse to start.
 
 ## Steps
 

@@ -84,3 +84,12 @@ A viewer-accepted capture would otherwise wedge at push time, because cipher pat
 - `desktop/src/components/BridgeTab.jsx`
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- Allowed: `bridge.match`, `bridge.search` (metadata rows, server-capped at 20), `vault.get` (single entry, on fill or copy only), `vault.add`, `vault.update`, `cipher.totp_code`, `generator.history_add`, `generator.history_clear`, `sync.autosync_status`, `bridge.config`, and `bridge.request_unlock`. The passkey provider routes are also allowed: `passkey.list`, `passkey.provider_register`, `passkey.provider_assert`, `passkey.store_registered`, `passkey.consume_assertion`, and `passkey.verify`.
+- More exclusions: all `sync.*` mutations, all `provider.*`, `vault.attach_*`, `ssh.generate_key`, the desktop two-phase `passkey.finish_*` routes, and `vault.clone_*`.
+- `pylos://decisions/ADR0092-browser-extension.md` for the full design
+- `pylos://decisions/ADR0114-browser-tethered-to-mobile.md` for the phone-tether amendment (Accepted)

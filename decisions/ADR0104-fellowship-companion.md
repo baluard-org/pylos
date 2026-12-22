@@ -39,3 +39,9 @@ The companion is deliberately a bearer license: anyone who obtains a genuine sig
 The upload key and passwords require a durable backup, although Play can reset a lost upload key. Certificate rotation requires accepting the signing history and, for a new pinned identity, a Baluard Play update. Play's app-signing fingerprints must be added before the Play-installed companion can unlock Baluard.
 
 Fellowship access works offline and adds no data transfer. Play Billing continues to evaluate ordinary subscriptions locally on device without a remote verification server.
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+> Status: Accepted (Amended 2026-11-16). A signature-verified companion app unlocks Play-gated features for invited testers while it remains installed. The paid tier is the yearly Baluard Supporter subscription (ADR 0122). The planned public 90.00 USD lifetime purchase from ADR 0102 was dropped. Fellowship stays invite-only on Play internal testing.

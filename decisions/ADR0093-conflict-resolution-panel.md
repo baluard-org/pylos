@@ -141,3 +141,11 @@ The panel remains non-dismissable until a verdict is selected.
 - `desktop/src/lib/conflictFlow.js`
 
 See also: [Device](../domain/entities/device.md), [Vault](../domain/entities/vault.md), [Space](../domain/entities/space.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- ADR 0004, conflict auto-resolution and index healing: `pylos://decisions/ADR0004-conflict-auto-resolution-index-healing.md`.
+- ADR 0025, the short record of the panel: `pylos://decisions/ADR0025-conflict-resolution-panel.md`.
+- ADR 0006, desktop auto-sync: `pylos://decisions/ADR0006-desktop-auto-sync.md`.

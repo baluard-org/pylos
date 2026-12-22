@@ -38,3 +38,9 @@ Entries stay at personal paths. Collection-scoped cipher paths and the policy-ta
 ## References
 
 - `docs/adr/0085-sharing.md` §4.2 and §4.6 (S3 row) and the S3 tracking row
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0085-sharing.md` §4.2 and §4.6 (S3 row) and the S3 tracking row

@@ -42,3 +42,9 @@ The settings default is consistent across construction paths, and a tombstoned m
 ## References
 
 - Original record D52.
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+Record organization-Space readiness per provider in `pylos://decisions/ADR0088-git-providers-multi-vault.md`. The checklist records repository ownership, app approval, scope, seat, and terms-of-service fit. Its findings are: GitHub private repositories have no code-only restriction. GitLab's free tier limits new top-level private groups to five members. Codeberg's 100 MiB non-promoted bucket and FLOSS-mission clause make it personal-only.

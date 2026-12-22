@@ -17,7 +17,7 @@ relationships:
 avoid:
   - "Item"
   - "record"
-description: "Encrypted vault item (login, card, note, identity, bank, passkey, SSH key, or certificate)."
+description: "Encrypted vault item (login with optional passkeys, card, identity, SSH key, bank account, driver's license, passport, secure note, or signing key/certificate)."
 tags: [domain, cipher]
 ---
 

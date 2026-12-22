@@ -38,3 +38,11 @@ The ceremony assumes the master password is known; the kit covers device loss, n
 - `join.introduce`
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+Implement path-only `recover_device_with_kit`, like `create_introduction`. It unwraps the Root Key with the phrase, verifies the root canary, reads `meta/kdf-params.json`, and creates fresh device keypairs. It seals the keystore under the vault-salt devkey subkey and wraps the key under root-key-keywrap. It restores identity from `meta/identity-escrow.json` via HPKE unwrap with the kit phrase hybrid keypair. It enrolls a fresh member row. The row is Owner when no live admin remains or on solo takeover; the founder is tombstoned with the reset-successor marker. Beside a surviving guardian the row is Admin. Vaults without a member directory refuse. It never resets the roster otherwise. The first commit is signed with the kit phrase signer key, which is dropped after the first push. The KEK uses the vault-level KDF parameters without a fresh salt, so the device uses the ordinary admin unlock path. The host-level, pre-token route is `vault.recover_kit`, like `join.introduce`.
+Run deterministic refusals before disk mutation: brick guard, kit presence, phrase, Root Key canary, and member-directory/role resolution. The phrase proves the kit and the Root Key canary proves the vault. The supplied password (at least 8 characters) becomes this device's new master password. It seeds the device KEK canary, never the founding credential. Put kit enable, disable, and status behind one Owner/Admin gate, including status. Render a refusal as unknown rather than as an off state.
+The ceremony sets a new master password for the recovered device; the old password is never asked. Recovery is available through `baluard vaults recover-kit <slug>` and the desktop login-adjacent `RecoverVaultScreen` (`vault.recover_kit`), which works only on a fresh install for that vault. Repeated recovery on new clones adds devices, each requiring the phrase.

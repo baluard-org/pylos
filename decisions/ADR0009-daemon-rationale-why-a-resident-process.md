@@ -47,3 +47,9 @@ The process boundary protects key material from UI-process compromises and gives
 - Webview action allowlist and forbidden-key filter (ADR 0008)
 - `desktop/src-tauri/src/daemon_ctl.rs`
 - `docs/security/threat-model.md`
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `repo://baluard/docs/security/threat-model.md`

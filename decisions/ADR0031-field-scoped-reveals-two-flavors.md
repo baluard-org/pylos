@@ -47,3 +47,9 @@ There is no UI or CLI yet. The share sheet and "Open a shared file" belong to th
 ## References
 
 - `docs/adr/0085-sharing.md` §4.6 (IS-6) and the S2 tracking row for the wave context
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0085-sharing.md` §4.6 (IS-6) and the S2 tracking row for the wave context

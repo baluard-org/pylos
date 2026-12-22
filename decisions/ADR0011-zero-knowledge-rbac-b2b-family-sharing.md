@@ -43,3 +43,9 @@ The Git host stores wrapped keys and member identifiers but receives no plaintex
 - ADR 0085 (authoritative design), ADR 0086, ADR 0087
 - `crates/baluard-core/src/vault/space_meta.rs`, `crates/baluard-core/src/vault/members.rs`
 - `docs/security/threat-model.md`
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `repo://baluard/docs/security/threat-model.md`

@@ -35,7 +35,7 @@ Serde-tagged enum: `#[serde(tag = "type", content = "data")]`. Nine variants: Lo
 `vault.list` returns `CipherMeta` containing `id`, `name`, `cipher_type`, `favorite`, and `username`. Desktop uses `vault.list_full` (batch endpoint returning all decrypted ciphers + folders + trash + archived in 1 IPC call) instead of N+1 `vault.list` + N×`vault.get`.
 
 ### Attachments
-AES-256-GCM encrypted with the cipher's item key. Maximum size 2MB. Stored at `<vault>/entries/<cipher_id>/attachments/<id>.enc`. Plaintext buffers are zeroized on drop.
+AES-256-GCM encrypted with the cipher's item key. Maximum size 1.9 MB (`MAX_ATTACHMENT_SIZE = 1_900_000`). Stored at `<vault>/entries/<cipher_id>/attachments/<id>.enc`. Plaintext buffers are zeroized on drop.
 
 ### Password History
 Auto-appended on password change. Capped at 10 entries (FIFO).
@@ -61,7 +61,7 @@ Daemon shares `Arc<VaultHost>` across handlers. `VaultHost` wraps ONE `RwLock<Va
 - Routes: `vaults.list`, `vaults.switch`, `vaults.active`, `vaults.close`, `vaults.set_active`, `vaults.lock_all`.
 - CLI commands: `baluard vaults list|switch <slug>|close <slug>|set-default <slug>|add <slug> <clone-url>|prune [--dry-run]`.
 - Desktop UI: `VaultSwitcher` dropdown + 30s heartbeat.
-- Lock-all on resign-active: Tauri `WindowEvent::Focused(false)` fires `vaults.lock_all` (desktop clears token cache, refreshes on focus regain).
+- Window blur: Tauri `WindowEvent::Focused(false)` calls `vaults.on_app_blur` after a debounce; it locks only vaults whose timeout policy is `Immediately` (skipping vaults with live agent grants or pending approvals). `vaults.lock_all` remains the explicit lock-everything route.
 - Resident key budget: `VaultHost::log_mlock_budget` logs resident key bytes (96 B/vault: RootKey+SGK) + RLIMIT_MEMLOCK after every unlock.
 
 ### CLI Dual-Mode
@@ -90,7 +90,7 @@ When a vault has a remote and a connected provider, the daemon coordinator (`cra
 Five fixed-size padding tiers (XS: 5KB, S: 30KB, M: 100KB, L: 250KB, XL: 2MB). Auto-selected via `Tier::fit()`. Prevents file-size metadata leakage across encrypted Git commits.
 
 ### Attachment Side Channel
-Attachment blobs live outside `main` on `refs/notes/baluard-attachments` (`crates/baluard-core/src/sync/attachments.rs`): a signed, append-only, content-addressed line keyed by the SHA-256 of the stored ciphertext. The pin is `AttachmentMeta.blob_sha256`; empty means legacy blobs grandfathered on main. Every sync publishes untracked worktree blobs to the line before the main push (best-effort). Downloads fall back worktree-then-line and verify fetched bytes against the pin inside the fetch. So a hostile remote cannot substitute foreign bytes, and a missing line entry surfaces as "not finished syncing". Deleting an entry is logical until compaction (`vault.attach_compact`, a Settings action on desktop and mobile). The daemon refuses when any entry is unreadable locally (owner/admin action on shared vaults) or when an upload is still syncing. Then it force-replaces the line with a fresh signed genesis carrying only still-referenced pins, parented on the vault root. See ADR 0106 and docs/designs/attachment-storage.md.
+Attachment blobs live outside `main` on `refs/notes/baluard-attachments` (`crates/baluard-core/src/sync/attachments.rs`): a signed, append-only, content-addressed line keyed by the SHA-256 of the stored ciphertext. The pin is `AttachmentMeta.blob_sha256`; empty means legacy blobs grandfathered on main. Every sync publishes untracked worktree blobs to the line before the main push (best-effort). Downloads fall back worktree-then-line and verify fetched bytes against the pin inside the fetch. So a hostile remote cannot substitute foreign bytes, and a missing line entry surfaces as "not finished syncing". Deleting an entry is logical until compaction (`vault.attach_compact`, a Settings action on desktop and mobile). The daemon refuses when any entry is unreadable locally (owner/admin action on shared vaults) or when an upload is still syncing. Then it force-replaces the line with a fresh signed genesis carrying only still-referenced pins, parented on the vault root. See ADR 0106 and pylos://plans/archive/attachment-storage.md.
 
 ### Device Lifecycle
 Epoch state machine: `CREATED -> ACTIVE -> ROTATING -> RETIRED -> DESTROYED`.
@@ -117,7 +117,7 @@ Three per-vault unlock shortcut mechanisms. The frontend queries `vault.biometri
 - **Windows Hello (Future):** TPM-backed `KeyCredential` API path.
 
 ### Auth State Machine
-Seven explicit states: `locked`, `unlocking`, `unlocked`, `init`, `creating`, `recovery`, `setup`.
+Nine explicit states: `locked`, `unlocking`, `unlocked`, `init`, `creating`, `recovery`, `setup`, `welcome`, `recover`.
 - Creation wizard flow: `init` -> `creating` -> `recovery` -> `setup` -> `unlocked`.
 - `setup` state handles post-creation profile and preferences configuration before opening the vault.
 

@@ -41,3 +41,9 @@ Process isolation keeps credential evaluation off the main UI process. And the O
 - `docs/adr/0090-android-autofill.md` and `docs/adr/0091-android-accessibility-tile.md` for requirements and verification
 
 See also: [Domain](../domain/AGENTS.md), [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0090-android-autofill.md` and `pylos://decisions/ADR0091-android-accessibility-tile.md` for requirements and verification

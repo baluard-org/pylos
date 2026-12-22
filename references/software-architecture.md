@@ -13,7 +13,7 @@ tags: [reference, dev]
 # Baluard: Software Architecture
 
 > Monorepo software architecture for the Rust Core [Space](../domain/entities/space.md) Manager.
-> Covers: monorepo structure, Single-String Protobuf Gateway, Unix [Domain](../domain/AGENTS.md) Sockets IPC, Tauri v2 tray integration, UniFFI mobile bindings (baluard-uniffi). Also covers Kotlin Multiplatform JIT mobile sync and Mock Engine.
+> Covers: monorepo structure, Single-String Protobuf Gateway, Unix [Domain](../domain/AGENTS.md) Sockets IPC, Tauri v2 tray integration, UniFFI mobile bindings (baluard-uniffi), and Kotlin Multiplatform mobile sync.
 
 ---
 
@@ -33,18 +33,17 @@ baluard/
 │   │       ├── hwkey/          # Hardware-backed key seals: FIDO2/CTAP (fido, ctap/), Windows PCP (pcp), Apple Secure Enclave (secure_enclave), TPM 2.0 (tpm), attestation (attest)
 │   │       ├── generator/      # Password and EFF passphrase generation
 │   │       ├── import/         # 10 import parsers (baluard-encrypted .bldbak first, baluard.vault v1, then bw_json, bw_csv, chrome_csv, firefox_csv, lastpass_csv, 1password_1pux, 1password_csv, keepass_xml) + export (baluard JSON, CSV) + golden vector
-│   │       ├── providers/      # Git provider abstraction: github, gitlab, codeberg adapters + token store + shared types
+│   │       ├── providers/      # Git provider abstraction: github, gitlab, codeberg, bitbucket adapters + token store + shared types
 │   │       ├── bridge/         # Browser extension bridge: pairing file format + atomic writes (pairing), bridge token mint/verify (token)
 │   │       ├── biometric.rs    # OS-keychain-backed master password escrow (per-vault scoped, deterministic vault_id from KDF salt)
 │   │       ├── device_manager.rs # Device registry, rotation, activity, enrollment, recovery-phrase enrollment
 │   │       ├── devices.rs      # Lower-level device entry types
-│   │       ├── emergency.rs    # Break-glass access
 │   │       ├── extract.rs      # Secret extraction helpers
 │   │       ├── health.rs       # Password health report
 │   │       ├── integrity.rs    # Canary checks + rollback manifest
 │   │       ├── legacy.rs       # Legacy Contact (trusted-contact recovery)
 │   │       ├── nmh_register.rs # Native messaging host manifest registration
-│   │       ├── orgs.rs         # Envelope-only: WrappedKeyBundle for the emergency escrow (sharing lives in vault/{members,groups,collections,approvals,policies,space_meta,family,contacts,reveals,packages,templates,outbox})
+│   │       ├── orgs.rs         # Unused legacy HPKE envelope helper (sharing lives in vault/{members,groups,collections,approvals,policies,space_meta,family,contacts,reveals,packages,templates,outbox})
 │   │       ├── recovery.rs     # BIP-39 recovery
 │   │       ├── recovery_sheet.rs # Printable recovery sheet generation
 │   │       ├── secret_file.rs  # File-backed secret helpers
@@ -61,12 +60,14 @@ baluard/
 │   │       └── commands/       # Dual-mode handlers (daemon + --direct) in commands/mod.rs
 │   ├── baluard-runtime/          # Shared in-process vault runtime (daemon, NMH, mobile)
 │   │   └── src/
-│   │       ├── host.rs         # VaultHost multi-vault: RwLock<VaultHostInner> with HashMap + active pointer
+│   │       ├── host/           # VaultHost multi-vault (mod.rs: RwLock<VaultHostInner> with HashMap + active pointer; ceremonies.rs: unlock and recovery paths)
 │   │       ├── state.rs        # VaultState (per-vault handle, session token, cover timer, auto-lock, autosync handle)
+│   │       ├── sync.rs         # Runtime sync orchestration surface
+│   │       ├── domains/        # Runtime domain handlers (auth, ciphers, sharing, sync, etc.)
 │   │       ├── autosync.rs     # Auto-sync coordinator (debounced push, periodic pull, offline retry)
 │   │       ├── pin.rs          # Session PIN escrow (in-memory KEK, 5-strike nuke)
 │   │       ├── bridge.rs       # Bridge-token registry + mobile pairing ceremony
-│   │       ├── rate_limit.rs   # Per-vault rate limiting: unlock/recovery/emergency/biometric/PIN
+│   │       ├── rate_limit.rs   # Per-vault attempt rate limiting: unlock, recovery, biometric, PIN, and other guessable routes
 │   │       ├── providers.rs    # Token refresh serialization, device flow, PAT connect, pre-unlock enrollment, setup_sync_remote
 │   │       ├── founding.rs     # Cross-vault item copy (vaults.copy_items founding primitive)
 │   │       ├── agents.rs       # Agent credential request grants (baluard run / MCP)
@@ -79,7 +80,7 @@ baluard/
 │   ├── baluard-daemon/           # Background IPC Daemon (thin shell over baluard-runtime)
 │   │   └── src/
 │   │       ├── main.rs         # tokio Unix socket listener, auto-lock walker, SIGINT/SIGTERM, 0600 perms
-│   │       ├── handler.rs      # Protobuf routing, ~445 actions across the vault/vaults/collections/members/contacts/space/sync/bridge/provider/passkey/agents/enroll/standalone families, token-gated, SO_PEERCRED, bridge allowlist
+│   │       ├── handler.rs      # Protobuf routing across the vault/vaults/collections/members/contacts/space/sync/bridge/provider/passkey/agents/enroll/standalone families, token-gated, SO_PEERCRED, bridge allowlist
 │   │       ├── socket_path.rs  # Platform socket path resolution
 │   │       └── lib.rs          # Test surface
 │   ├── baluard-nmh/              # Native Messaging Host (browser extension bridge): stdio-JSON <-> varint-protobuf
@@ -91,7 +92,7 @@ baluard/
 ├── desktop/                    # Tauri v2 Desktop App (SolidJS/Tailwind, full CRUD, 9 cipher types)
 │   ├── src-tauri/              # Rust backend: daemon sidecar + baluard-nmh sidecar + tray + proto codegen
 │   ├── src/                    # SolidJS webview: login, vault, cipher CRUD, settings
-│   │   ├── components/         # 76 components (VaultView, CipherDetail, CreateVaultScreen, RecoveryScreen, PeopleTab, GroupsTab, CollectionsTab, ContactsTab, BridgeTab, BridgeUnlockBanner, ConflictResolutionPanel, DeviceFleetPanel, StandaloneApprovalsCard, VaultSwitcher, AutoSyncIndicator, SyncTab, SettingsModal, ...)
+│   │   ├── components/         # 78 components (VaultView, CipherDetail, CreateVaultScreen, RecoveryScreen, PeopleTab, GroupsTab, CollectionsTab, ContactsTab, BridgeTab, BridgeUnlockBanner, ConflictResolutionPanel, DeviceFleetPanel, StandaloneApprovalsCard, VaultSwitcher, AutoSyncIndicator, SyncTab, SettingsModal, ...)
 │   │   ├── context/            # AgentApprovalContext, AuthContext, AutoSyncContext, ConflictResolutionContext, UpdateContext, VaultContext, VaultSwitcherContext, themeSignal, toastSignal
 │   │   ├── lib/                # daemon.js, payload.js, cipherSchema.js, filters.js, utils.js, helpers.js, biometry.js, clipboard.js, vaultPrefetch.js, vaultTimeout.js, slug.js, cloneFlow.js, providerConnect.js, disableAutofill.js, eff-words.js, wordlist-{en,es}.js
 │   │   ├── __tests__/          # vitest tests (payload, utils, filters, cipherSchema, cloneFlow, conflictResolution, ConflictResolutionPanel, conflictSwitchClear)
@@ -105,7 +106,7 @@ baluard/
 │   ├── shared/                 # Common Compose UI, ViewModels, repository, and platform implementations
 │   └── androidApp/             # Android host application (single-Activity, BaluardAutofillService, BaluardAccessibilityService, BaluardA11yTileService, AutofillActivity, adaptive icons, R8 rules)
 ├── services/entitlements/      # Unused Cloud Run Play subscription verifier (retired from mobile Play builds)
-└── docs/                       # Numbered ADRs, security analysis, development guides, and brand assets
+└── docs/                       # Security analysis, brand assets, screenshots, and the docs index (ADRs live in the pylos ledger)
 ```
 
 ---
@@ -114,17 +115,9 @@ baluard/
 
 **Current state**: Protobuf gateway fully wired. CLI has dual-mode (daemon-first + `--direct` fallback). Daemon has ~278 routes: vault CRUD, sync, devices, folders, TOTP, settings, SSH key generation, avatar, tags, providers, and vaults host. More route families: autosync, bridge, passkey, biometric, pin, clone, favicon. Tauri desktop with full CRUD UI, i18n (en/es/fr/pt). Browser extensions (Chromium + Firefox) connect via the `baluard-nmh` native messaging host: stdio-JSON over the browser API, varint-protobuf over the daemon socket.
 
-**Target state**: All application tiers (Tauri Webview, CLI, KMP Mobile, Browser Extension) communicate with baluard-core through a serialized Single-String Protocol Buffer Gateway:
+**Gateway contract**: All daemon-backed tiers (Tauri Webview, CLI, Browser Extension via NMH) communicate with baluard-core through the serialized Single-String Protocol Buffer Gateway. Mobile bypasses it through UniFFI direct bindings:
 
-```rust
-// crates/baluard-daemon/src/handler.rs (target)
-pub async fn handle_request(action: &str, payload: &[u8]) -> Result<Vec<u8>, BaluardError> {
-    // 1. Deserialize payload to the corresponding Protobuf schema
-    // 2. Route action to the appropriate baluard-core module
-    // 3. Serialize response back to Protobuf
-    // 4. Return bytes
-}
-```
+The daemon handler lives in `crates/baluard-daemon/src/handler.rs`, with shared policy and dispatch in `baluard-runtime`. It decodes the protobuf envelope, routes the action to the right module, and serializes the protobuf response.
 
 ### Mobile Direct Binding (UniFFI)
 
@@ -135,11 +128,6 @@ val entries = vaultRepository.listCiphers()
 val decrypted = vaultRepository.getCipher(cipherId)
 ```
 
-### Mock Engine Support (Planned)
-For front-end contributors, both the Tauri Desktop UI and the KMP Mobile UI will support a `MOCK_BACKEND=true` build flag.
-- When enabled, the UI bypasses native compilation entirely.
-- The UI feeds hardcoded Protobuf strings directly to frontend components.
-
 ---
 
 ## 3. Platform Tier Architecture
@@ -149,13 +137,13 @@ For front-end contributors, both the Tauri Desktop UI and the KMP Mobile UI will
 **Current state**: CLI dual-mode (daemon-first via socket + `--direct` fallback). Daemon fully implemented with multi-vault host, sync coordinator, devices, TOTP, auto-lock, auto-sync, PIN escrow, biometric unlock (per-vault scoped), bridge module for browser extension. Auto-sync covers debounced push + event-driven pull + 30-min idle fallback + offline retry + conflict auto-resolve. Tauri desktop with full CRUD UI, 9 cipher types, generator, TOTP widget, multi-vault switcher, browser-extension pairing UI, conflict resolution panel, vault detach.
 
 **Implemented**:
-- **Rust Daemon (`baluard-daemon`)**: Started by the Tauri tray wrapper on boot. Unlocks the vault directly in `zeroize`-protected memory. Opens a platform-aware Unix domain socket (Linux: `$XDG_RUNTIME_DIR/baluard/baluard.sock`, macOS: `~/Library/Application Support/baluard/baluard.sock`) with 0600 permissions. The umask is set before bind to avoid the TOCTOU race. Listens for length-delimited Protobuf requests via tokio async I/O. SO_PEERCRED peer UID verification on Linux. **VaultHost multi-vault (Phase 6)**: single `RwLock<VaultHostInner>` over `HashMap<String, Arc<VaultState>>` + `active: Option<String>` pointer (one critical section). Per-vault session tokens; `vault.unlock` returns `{slug, token}`. Auto-lock walker iterates the map every 30s. Cover-commit timers are per-vault, keyed to locked/unlocked (never to active). Lock-all on `Tauri WindowEvent::Focused(false)`; OS suspend/screen-lock hooks documented as follow-up. `log_mlock_budget` reports resident key bytes + RLIMIT_MEMLOCK after every unlock.
+- **Rust Daemon (`baluard-daemon`)**: Started by the Tauri tray wrapper on boot. Unlocks the vault directly in `zeroize`-protected memory. Opens a platform-aware Unix domain socket (Linux: `$XDG_RUNTIME_DIR/baluard/baluard.sock`, macOS: `~/Library/Application Support/baluard/baluard.sock`) with 0600 permissions. The umask is set before bind to avoid the TOCTOU race. Listens for length-delimited Protobuf requests via tokio async I/O. SO_PEERCRED peer UID verification on Linux. **VaultHost multi-vault (Phase 6)**: single `RwLock<VaultHostInner>` over `HashMap<String, Arc<VaultState>>` + `active: Option<String>` pointer (one critical section). Per-vault session tokens; `vault.unlock` returns `{slug, token}`. Auto-lock walker iterates the map every 30s. Cover-commit timers are per-vault, keyed to locked/unlocked (never to active). Window blur calls `vaults.on_app_blur` after a debounce and locks only vaults whose timeout policy is `Immediately` (vaults with live agent grants or pending approvals are skipped); OS suspend/screen-lock hooks are not implemented. `log_mlock_budget` reports resident key bytes + RLIMIT_MEMLOCK after every unlock.
 - **CLI (`baluard-cli`)**: Dual-mode binary. Default: compiles flags into Protobuf, transmits over socket, prints response. `--direct` fallback links baluard-core in-process. `--socket <path>` for custom daemon path. `--vault <slug>` targets a specific vault (uses daemon if open in map, `--direct` otherwise). Commands: `init`, `unlock`, `lock`, `add`, `tags`, `get`, `list`, `edit`, `delete`, `archive`, `folders`, `sync`. More commands: `import`, `export`, `health`, `attach-*`, `devices`, `passkey`, `vaults`, `provider`, `ssh-key`, `biometric`, `pin`, `bridge`, `ping`.
 - **Tauri v2 UI**: SolidJS/Tailwind v4 webview. `daemon_request` Tauri command (async + `spawn_blocking`) proxies to daemon via Protobuf over Unix socket. System tray with Show/Quit menu (monochrome support). Full cipher CRUD with 9 types (Login, Card, Identity, SSH Key, Secure Note, Bank Account, Driver's License, Passport/ID, Signing Key). Password generator (CSPRNG + EFF 7776-word passphrase). TOTP code widget with boundary-aligned refresh. Auto-lock settings. Dark/light/system themes. Nested folders. Import (10 formats) / export (baluard JSON, CSV). [Device](../domain/entities/device.md) fleet dashboard. **Biometric unlock (per-vault scoped)** via `security-framework` v3 (macOS `SecAccessControl BIOMETRY_ANY`) + `keyring` crate (other platforms). **Session PIN** (Linux + Windows-without-Hello fallback): in-memory `PinEscrow` on `VaultState`, 5-strike nuke, survives soft-lock, dies on close/restart. SSH key generation (Ed25519/ECDSA P-256; RSA 4096 removed in L7 fix for RUSTSEC-2023-0071). User profile (display name, subtitle, avatar). Tag management with sidebar pills. Modal accessibility (FocusTrap on 9 modals). Full i18n (English, Spanish, French, Portuguese). Toast notifications. [Vault](../domain/entities/vault.md) creation wizard (3-step: language+password, recovery phrase, profile+preferences). **Multi-vault switcher** (`VaultSwitcher` dropdown, 30s heartbeat, per-vault unlock screen via `SwitchUnlockModal`). **Vault detach** (`DetachVaultModal`: safe detach only; destructive arm CLI-only). **Favicons** (opt-in persisted website icons fetched at save time). **Auto-sync**: sidebar header shows provider + repo link (`SyncTab` one-click UI replaces git jargon); `AutoSyncIndicator` status pill (idle/syncing/dirty/offline). **Conflict resolution panel** (top-floating, drives on destructive field-level merge outcomes). **Browser extension pairing** (`BridgeTab`: list, pair new, revoke; approve-don't-type flow). Global browser-autofill suppression (`disableAutofill.js`, opt-in via `data-autofill="on"`).
 
 ### 3.2 Mobile Tier (B2C)
 
-**Current state**: Android Phases 0-6 implemented. Compose Multiplatform codebase compiles to native Android and iOS targets. Consumes `baluard-runtime` and `baluard-core` in-process via `baluard-uniffi` bindings (no background daemon on mobile). Onboarding (new vault and git provider clone + device enrollment) is operational. So are the home hub with categories and count pills, filtered entry lists, detail/edit for all 9 cipher types at desktop parity, and deep search. Also operational: password generator, TOTP widget, biometric unlock, auto-lock, sync feedback, settings (including favicon opt-in), and full system autofill integration. Phase 7 (iOS AutoFill extension) is parked past 1.0.
+**Current state**: Android Phases 0-6 implemented. Compose Multiplatform codebase compiles to native Android and iOS targets. Consumes `baluard-runtime` and `baluard-core` in-process via `baluard-uniffi` bindings (no background daemon on mobile). Onboarding (new vault and git provider clone + device enrollment) is operational. So are the home hub with categories and count pills, filtered entry lists, detail/edit for all 9 cipher types at desktop parity, and deep search. Also operational: password generator, TOTP widget, biometric unlock, auto-lock, sync feedback, settings (including favicon opt-in), and full system autofill integration. The iOS app and AutoFill credential-provider extension (`BaluardAutoFill.appex`) ship through the macOS archive and Linux xtool flows.
 
 **Architecture properties**:
 - **KMP UI**: Shared Android/iOS screens written in Compose Multiplatform.
@@ -178,21 +166,19 @@ For front-end contributors, both the Tauri Desktop UI and the KMP Mobile UI will
 |----------|-----------|--------------|---------|---------------------|
 | **Master Password** | Plaintext user input | Never stored | Derived into Master KEK | Ephemeral in RAM; discarded after KDF |
 | **Master KEK** | Argon2id, 256-bit | Process memory (`zeroize`-protected) | Decrypts escrowed Device Private Key | Purged on vault locking or daemon exit |
-| **Device Private Key** | X25519, 256-bit | Decrypted: `zeroize` buffer. Escrowed: `meta/device-privkey.json` (or OS keyring) | Unwraps the per-device Root Key keywrap after master-password unlock | Permanent; wrapped with Master Password in repo |
+| **Device Private Key** | X25519 (plus hybrid X25519MLKEM768 seed on PQ vaults), 256-bit | Decrypted: `zeroize` buffer. Sealed: `meta/device-privkey.json` (gitignored, or OS keyring/platform keystore/hardware chip) | Unwraps the per-device Root Key keywrap after master-password unlock | Permanent; sealed under the master KEK or hardware chip, never committed |
 | **Space Group Key** | AES-256-GCM | Derived: HKDF from the Root Key with epoch binding (`keys/hierarchy.rs`) | Encrypts entries and lookup index (`index.enc` shards) | Bound to an epoch; rotated by Root Key rotation |
 | **Item Keys** | 256-bit | Derived per-cipher via HKDF | Encrypts individual cipher entries | Epoch-bound; re-derived on root key rotation |
-| **Commit Signing Key** | Ed25519 | Private: Escrowed in repo. Public: exchanged at enrollment (`meta/devices.json`, `meta/members/`) | Cryptographically signs Git commits | Permanent; bound to Digital Identity |
+| **Commit Signing Key** | Ed25519 (dual-signed with ML-DSA-65 when the device holds an ML-DSA seed) | Private: sealed locally in the device key file. Public: exchanged at enrollment (`meta/devices.json`, `meta/members/`) | Cryptographically signs Git commits | Permanent; bound to Digital Identity |
 
 ### 4.2 Key Wrapping & Escrow Mechanics
 
-#### Private Key Escrow (`meta/device-privkey.json`)
+#### Private Key Sealing (`meta/device-privkey.json`)
 
-To support bootstrap on new devices without manual peer-to-peer verification:
-
-1. When a vault (Space) is initialized, a unique Device Asymmetric Keypair (X25519/Ed25519) is generated.
-2. The private key is symmetrically encrypted using the **Master KEK** (derived via Argon2id).
-3. The encrypted private key is committed to the Git repository as `meta/device-privkey.json`. The OS keyring is the preferred live location; this file is the synced fallback.
-4. On a new device, the user clones the repo via GitHub/GitLab OAuth and types their Master Password. They decrypt the escrowed private key and import it to the local OS Keychain / Enclave.
+1. When a vault (Space) is initialized, a unique Device Asymmetric Keypair (X25519/Ed25519, plus hybrid seeds on PQ vaults) is generated.
+2. The private key is sealed using the **Master KEK** (Argon2id), the OS keyring, the mobile platform keystore, or a hardware chip (ADR 0097).
+3. The sealed file `meta/device-privkey.json` stays local and gitignored; the commit staging filter refuses it. It is never committed to the Git provider.
+4. On a new device, the user clones the repo. The device obtains a keywrap through approval by an enrolled device (ADR 0120), the recovery phrase, or the Space Recovery Kit. Master-password-only unlock from Git is impossible by design (ADR 0003, ADR 0118).
 
 #### Root Key Wrapping (`meta/keywrap/<device_id>.json`)
 
@@ -205,9 +191,9 @@ Access is device-scoped envelope encryption:
 
 ### 4.3 Platform Keyring
 
-- **OAuth PAT**: The token is never stored in Git. It is escrowed securely in the host OS Keyring. That means Keychain on macOS/iOS, Secret Service on Linux, DPAPI on Windows, and Android Keystore.
-- **Device Digital Identity**: User's asymmetric private key is encrypted using KEK (derived from Master Password via Argon2id). The result is committed to the repository at `meta/device-privkey.json`.
-- **Enrollment Flow**: A user signing in on a new device clones the Space via OAuth. They input their Master Password to decrypt `meta/device-privkey.json` and extract their private key. They write it to the new device's local hardware enclave.
+- **OAuth PAT**: The token is never stored in Git. It lives in the host OS Keyring (Keychain on macOS/iOS, Secret Service on Linux, Windows Credential Manager/DPAPI, Android Keystore), with an env-var override and a device-local, gitignored `0600` fallback (`meta/git-credentials.json`) for custom remotes.
+- **Device Digital Identity**: The device private key is sealed under the KEK (Argon2id master password), the OS keyring, the mobile platform keystore, or a hardware chip at `meta/device-privkey.json`. That file is gitignored and never committed; only public keys and per-device Root Key keywraps enter the repository.
+- **Enrollment Flow**: A user signing in on a new device clones the vault. The device gets its own keywrap through approval by an enrolled device (ADR 0120), a recovery phrase, or the Space Recovery Kit. It never decrypts a synced private-key escrow.
 
 ### 4.4 Cryptographic Ceremonies
 
@@ -215,9 +201,9 @@ Access is device-scoped envelope encryption:
 
 1. **Key Generation**: baluard-core generates the X25519 and Ed25519 keys for the first device.
 2. **Space Group Key**: baluard-core generates a random 256-bit AES key for the Space.
-3. **Escrow wrapping**: Master Password is run through Argon2id to yield KEK. KEK encrypts the private key into `meta/device-privkey.json` (or directly into the OS keyring when the platform supports it).
+3. **Private key sealing**: Master Password is run through Argon2id to yield KEK. KEK seals the private key into local-only `meta/device-privkey.json` (or directly into the OS keyring/platform keystore when the platform supports it).
 4. **Key wrapping**: the Root Key is wrapped with the first device's public key and written to `meta/keywrap/<device_id>.json`.
-5. **Lookup index**: An empty lookup table is created. It is AES-GCM encrypted with the index key derived from the Root Key (`derive_index_key`) and written to `index.enc`.
+5. **Lookup index**: An empty lookup table is created. It is AES-GCM encrypted with the index key derived from the metadata IKM (`derive_index_key`) and written to local-only `meta/index.enc`.
 6. **Git Initialization**: git2-rs initializes the repository and commits all files (including an initial dummy entry). It pushes to the Git provider using the OAuth PAT stored in the OS Keyring.
 
 #### Member Invitation & Acceptance
@@ -250,4 +236,4 @@ When a member is removed from a Space:
 - **Socket permissions**: Socket born with 0600 via `umask(0177)` before `bind()` (no TOCTOU race between bind and chmod).
 - **Graceful shutdown**: Daemon handles both SIGINT and SIGTERM for clean socket removal and vault zeroization.
 - **Zeroize**: All passwords zeroized server-side (handler) and client-side (CLI unlock, Tauri proxy). `zeroize` crate with `derive` feature for guaranteed memory scrubbing via `write_volatile` + `compiler_fence`.
-- **Capability broker**: The daemon is the sole trust boundary. Clients receive scoped, opaque capabilities (per-vault session token, derived TOTP code, signed passkey assertion), never raw key material. A same-UID process that missed the unlock exchange is refused. See `docs/security/threat-model.md` § Design Principle.
+- **Capability broker**: The daemon is the sole trust boundary. Clients receive scoped, opaque capabilities (per-vault session token, derived TOTP code, signed passkey assertion), never raw key material. A same-UID process that missed the unlock exchange is refused. See `repo://baluard/docs/security/threat-model.md` § Design Principle.

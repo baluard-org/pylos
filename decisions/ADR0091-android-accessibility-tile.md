@@ -76,3 +76,11 @@ Out of scope: URL-bar scraping beyond the starter table, per-site view-ID tables
 - `docs/adr/0028-android-autofill-quick-settings-accessibility-architecture.md`
 - `mobile/androidApp/src/androidMain/kotlin/app/baluard/mobile/autofill/`
 - `mobile/androidApp/src/main/res/xml/accessibility_service.xml`
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- [ADR 0130](pylos://decisions/ADR0130-mobile-sync-background-policy.md) (successor to ADR 0129 and ADR 0089)
+- `pylos://decisions/ADR0090-android-autofill.md`
+- `pylos://decisions/ADR0028-android-autofill-quick-settings-accessibility-architecture.md`

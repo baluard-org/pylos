@@ -44,3 +44,11 @@ Secrets remain in memory only for the operations that need them and are zeroized
 - `docs/security/threat-model.md` (T6, T15, actor E)
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+**Limits of the guarantee**. `mlock` addresses paging to swap. It does not defend against a process-memory read by malware running with the daemon's privileges or with OS root. And source contains no separate core-dump suppression. The mitigation for dumps and memory scraping is a short key lifetime: auto-lock, lock-on-blur for `Immediately`-policy vaults, and zeroize on drop. Key-process isolation from the UI is covered by ADR 0009, and threat actor E in `repo://baluard/docs/security/threat-model.md` carries the residual risk.
+- `crates/baluard-runtime/src/host/mod.rs` (`VaultHost::log_mlock_budget`)
+- `repo://baluard/docs/security/threat-model.md` (T6, T15, actor E)

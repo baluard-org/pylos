@@ -37,3 +37,9 @@ As built, the autofill service does not call a fetch or pull. Freshness comes fr
 
 - ADR 0010, ADR 0089 (now ADR 0129, now ADR 0130), ADR 0090
 - `SyncEngine::fetch_locked` and `background_fetch` in `crates/baluard-uniffi/src/lib.rs`
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+> Status: Accepted as a design direction. The autofill-time hook is not implemented; mobile sync runs on the triggers in [ADR 0130](pylos://decisions/ADR0130-mobile-sync-background-policy.md) (successor to ADR 0129 and ADR 0089).

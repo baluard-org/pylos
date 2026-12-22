@@ -59,9 +59,9 @@ sudo pacman -Syu baluard
 
 Pacman verifies the database and package signatures against the imported release key before installing. The repository also feeds the AUR package `baluard-bin`, which repackages the same upstream artifacts.
 
-### AUR (parked, do not retry yet)
+### AUR
 
-The `baluard-bin` submission is prepared but parked: aur.archlinux.org has closed new-account registration while it deals with a wave of automated account creation. There is no manual queue. Reopening is announced on the aur-general mailing list and the Arch news feed. Everything else works normally, and the pacman repository above fully serves Arch users in the meantime. When registration reopens: create the account, add an SSH key under My Account. Then import the three files the pipeline keeps fresh in `aur/` (PKGBUILD, .SRCINFO, LICENSE) per the submission recipe. That recipe is a clone of `ssh://aur@aur.archlinux.org/baluard-bin.git` expecting the empty-repository warning, copy, commit, push. Until that blocker resolves, do not retry registration or script checks against it.
+The `baluard-bin` AUR package is published and tracks every release. The pipeline keeps `aur/` fresh (PKGBUILD, .SRCINFO, LICENSE). [release-protocol.md](pylos://references/release-protocol.md) requires committing that diff as its own `chore(aur)` commit and pushing it before the iOS leg runs. The submission recipe is a clone of `ssh://aur@aur.archlinux.org/baluard-bin.git` (expecting the empty-repository warning on first setup), copy the three files, commit, and push.
 
 ## Direct downloads
 
@@ -87,7 +87,7 @@ just release-repositories
 
 This command first rebuilds the browser extension bundles and packages the store zips into `./dist` (`baluard-extension-<version>-chrome.zip` / `-firefox.zip`). It fails if the rebuild drifts from the committed dists. It then verifies the APK, signs `./dist`, and regenerates the apt, dnf, Arch, and F-Droid trees in `./repo-out`. It publishes them to the package site checkout `../baluard-packages`. That checkout is the `baluard-org/baluard-packages` repository, which `packages.baluard.app` serves as a custom domain. The main site carries no package bytes. Each step stops the pipeline on failure. Synchronization removes stale generated files, preserves the repository directory guards, and does not touch other website files. The apt, dnf, and Arch repos keep only the newest two package versions (`BALUARD_LINUX_REPO_KEEP` overrides the count). They are mirrored by the `~/.baluard/linux-repo-history/` archive. So deleting `repo-out` does not remove recent packages from the next build. Full history lives in the package-site git repository and the GitHub releases. Already-signed RPMs are not signed again.
 
-Review the resulting diff in `baluard-packages`, then commit and push it to publish. The pipeline never commits or pushes automatically. The Linux trees map to the package repo's `dists/` (apt), `rpms/` (dnf), and `arch/` (pacman); the F-Droid tree maps to `fdroid/`. See `docs/dev/fdroid-repository.md`.
+Review the resulting diff in `baluard-packages`, then commit and push it to publish. The pipeline never commits or pushes automatically. The Linux trees map to the package repo's `dists/` (apt), `rpms/` (dnf), and `arch/` (pacman); the F-Droid tree maps to `fdroid/`. See `pylos://references/fdroid-repository.md`.
 
 Before running the pipeline for a new release, bump the version with `just bump-version X.Y.Z`. It moves every version source together (Cargo workspace, desktop Cargo/package, Android `versionName`/`versionCode`, the extension manifest and package, the mobile about-string). Then it rebuilds the committed extension dists so the bump commit carries fresh dists. It refuses non-semver and non-increasing versions.
 

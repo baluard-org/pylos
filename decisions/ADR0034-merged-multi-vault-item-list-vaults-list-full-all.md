@@ -62,3 +62,9 @@ No review finding was declined beyond wording.
 ## References
 
 - `docs/adr/0085-sharing.md` §4.6 (line 148) and the S2 tracking row
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0085-sharing.md` §4.6 (line 148) and the S2 tracking row

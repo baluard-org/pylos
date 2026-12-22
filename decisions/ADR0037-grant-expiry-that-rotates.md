@@ -46,3 +46,9 @@ No review finding was declined.
 - `docs/adr/0085-sharing.md`, grant-expiry and rotation decisions
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- `pylos://decisions/ADR0085-sharing.md`, grant-expiry and rotation decisions

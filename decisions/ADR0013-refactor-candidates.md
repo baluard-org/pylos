@@ -61,3 +61,11 @@ Status of the three open follow-ups, checked against the code on 2026-11-02:
 - ADR 0015 for the `FocusTrap` component and ADR 0017 for the toast signal, which were introduced in the same period.
 
 See also: [Vault](../domain/entities/vault.md).
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+- **State transition guards:** `VALID_AUTH_TRANSITIONS` in `AuthContext` defines the auth states and valid edges, including `init -> locked` and `recovery -> setup` (the table has since grown to nine states with `welcome` and `recover`). `VALID_PANE_TRANSITIONS` in `VaultContext` defines four pane states. `guardedSetStatus` and `guardedSetPane` wrap internal transitions and issue a development-only `console.warn` for invalid transitions.
+- **Cipher schema:** `lib/cipherSchema.js` defines schemas for all nine cipher types. Each schema provides `fields[]`, `fromKind` for structured-to-flat conversion, and `toKind` for flat-to-structured conversion. `CipherDetail.startEdit()` uses `cipherToFlat()` instead of an 80-line manual field mapping, and `payload.buildKind()` uses `schema.toKind()` instead of a 100-line if/else chain. Vitest includes round-trip tests for all nine types. The schema is the single source for field-name mappings that were previously an implicit contract across three files.
+- Transition guards: still advisory by design. The shared `makeTransitionGuard` in `lib/transitionGuard.js` warns only in development builds. And the state write always runs. So a guard can never block a transition in production. The tables have grown with the product: the auth table has nine states (`welcome` and `recover` were added). And the pane table has four.

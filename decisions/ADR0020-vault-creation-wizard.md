@@ -62,3 +62,9 @@ The desktop flow has evolved since 2026-06-10, and the code is authoritative whe
 - `locale.save`
 - `meta/settings-pub.json`
 - `CreateVaultScreen`, `RecoveryScreen`, `SetupScreen`
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+The auth state machine, as decided, has seven states (`locked`, `unlocking`, `unlocked`, `init`, `creating`, `recovery`, `setup`). The wizard path is `init -> creating -> recovery -> setup -> unlocked`; the `setup` state exists so that profile and preferences are applied before the vault is shown. Avatar selection is deferred to Settings because it is rarely urgent on first run. The current source adds `welcome` before `init` and `recover` beside it, for nine states in total.

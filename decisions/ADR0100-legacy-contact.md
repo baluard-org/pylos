@@ -108,3 +108,14 @@ Known gaps against the stated design: the kit's KDF parameters are read from the
 - `crates/baluard-core/src/legacy.rs`, kit, records, and state derivation.
 - `crates/baluard-runtime/src/legacy.rs`, arm, close, heartbeat, and contact view.
 - `crates/baluard-core/src/providers/`, deploy-key provider operations.
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+Deploy-key operations exist for GitHub, GitLab, Codeberg, and Bitbucket Cloud behind the forge provider interface (ADR 0088). The owner token may need repository admin permission, and fine-grained tokens may lack the scope. In which case the arm flow tells the owner to reconnect the sync account. Last-used reporting is available on GitLab and absent on GitHub and Codeberg. Port 22 reachability is a documented limitation.
+The design depends on deploy-key APIs and SSH host-key pinning. Some providers do not report last-used time, so the interface cannot always provide that detail. Mobile owner setup and contact flows, the last-used banner, a forge-issue contact-request channel, collaborator invites, an early-approve state, and a contact write path. All are outside this release. The recovery phrase remains the owner's own recovery mechanism and is not a substitute for repository access. The user-facing description of the feature is in `repo://baluard/docs/security/legacy-contact.md`.
+- `pylos://decisions/ADR0099-encrypted-backup.md`, encrypted backup format and shared KDF constants.
+- `pylos://decisions/ADR0085-sharing.md`, key rotation and device enrollment.
+- `pylos://decisions/ADR0088-git-providers-multi-vault.md`, forge provider interface.
+- `repo://baluard/docs/security/legacy-contact.md`, user-facing feature description.

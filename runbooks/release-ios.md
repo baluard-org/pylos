@@ -6,10 +6,10 @@ created: 2026-12-09
 updated: 2026-12-15
 owners:
   - Esteban
-artifact: "App Store / TestFlight signed .ipa (Baluard.app + BaluardAutoFill.appex); dev-signed Linux validation .ipa"
+artifact: "App Store / TestFlight signed .ipa (Baluard.app + BaluardAutoFill.appex); Linux store .ipa via release-ios-linux; dev-signed Linux validation .ipa"
 components:
   - baluard
-description: "Two flows: distribution stays on the macOS Xcode archive feeding TestFlight; Linux xtool builds dev-signed validation IPAs for device installs only."
+description: "macOS Xcode archive flow feeding TestFlight/App Store, plus Linux xtool development builds. The Linux store pipeline lives in release-ios-linux."
 tags: [runbook, release, ios]
 contract:
   stable:
@@ -25,7 +25,7 @@ contract:
 
 ## Overview
 
-Two flows exist. Distribution (TestFlight, App Store) runs on the macOS archive below. Linux builds with xtool produce dev-signed validation IPAs for device installs; they never ship. The app ships as `Baluard.app` plus the `BaluardAutoFill.appex` with App Group `group.app.baluard.mobile` and keychain sharing. Run the shared spine steps first ([release-protocol.md](pylos://references/release-protocol.md)).
+This runbook covers the macOS Xcode archive flow for TestFlight and the App Store, plus Linux xtool development builds. The Linux store pipeline (xtool build, rcodesign signing, upload, and review submit without a Mac) lives in [release-ios-linux.md](pylos://runbooks/release-ios-linux.md). The app ships as `Baluard.app` plus the `BaluardAutoFill.appex` with App Group `group.app.baluard.mobile` and keychain sharing. Run the shared spine steps first ([release-protocol.md](pylos://references/release-protocol.md)).
 
 ## Preconditions (distribution, macOS host)
 

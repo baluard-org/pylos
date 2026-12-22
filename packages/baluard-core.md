@@ -22,7 +22,7 @@ exposes:
   - kind: file
     id: repo://baluard/crates/baluard-core/src/lib.rs
   - kind: glob
-    id: repo://baluard/crates/baluard-core/src/**/*.rs
+    id: repo://baluard/crates/baluard-core/src/**
 protected:
   # crypto/ is scoped per file: primitives and key-derivation invariants
   # stay protected; parsing and display-hygiene helpers (cert.rs, mod.rs)

@@ -40,7 +40,7 @@ All desktop flows share one selector vocabulary (`desktop/src` `data-testid` att
 ### Android (Maestro + emulator)
 
 - Maestro CLI: `curl -Ls "https://get.maestro.mobile.dev" | bash`.
-- `adb` (Fedora: `android-platform-tools`) and the Android SDK. Emulator details: `docs/dev/dev-setup-mobile.md`.
+- `adb` (Fedora: `android-platform-tools`) and the Android SDK. Emulator details: `pylos://references/dev-setup-mobile.md`.
 - The emulator recipe (`just emulator`) expects an AVD named `baluard-e2e`, launches it headless (`-no-window`, software GPU, no snapshots), and is idempotent.
 - Install the E2E APK on the target: `cd mobile && ./scripts/build-android-apk.sh --e2e --install`. The `--e2e` build drops FLAG_SECURE so Maestro can screenshot. The default alpha APK is arm64-only; an emulator needs an x86_64 build.
 - Maestro transport rules (adb-server conflicts, `inputText` chunking, IME focus) are documented in `mobile/AGENTS.md`. Read it before writing a flow.

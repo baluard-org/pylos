@@ -110,3 +110,13 @@ The macOS implementation depends on stable code signing and provisioning. Linux 
 - `crates/baluard-core/src/biometric.rs`.
 - `crates/baluard-core/src/hwkey/`.
 - `docs/security/post-quantum-readiness.md`.
+
+## Corrections (2026-12-22)
+
+This record was audited against the current source. Where the original text conflicts with the code, the living references and current source take precedence.
+
+> Status: Accepted (2026-10-21). The plan was drafted on 2026-10-18. Landed by 2026-10-21: the trait, probe, kill-switch, `vault.hw_status`, the v2-hw seal, the desktop toggle, the macOS Secure Enclave, Windows PCP, and Linux TPM backends. And per-use consent on the Secure Enclave. The macOS backend still needs on-device verification, the keychain-access-groups entitlement on the daemon sidecar, and a provisioning profile. The Linux backend was verified against a real TPM (Intel PTT) and `swtpm`. Release and sidecar build recipes now enable `hw-seal` (`just build-release`, `_sidecar`, Windows/macOS installers); `BALUARD_DISABLE_HWKEY=1` disables it at runtime. The FIDO2 security key backend (ADR 0096) extended this framework; Android ships NFC/USB security-key transports while iOS reports security keys unsupported. Mobile platform-keystore sealing of the device identity shipped in 0.21.0.
+Hardware presence varies (virtual machines, older machines, Windows virtual TPMs), so probe-or-hide is mandatory. And the probe must distinguish "no TPM" from "TPM without PCP" for honest status copy. Mobile platform-keystore sealing of the device identity shipped in 0.21.0 (Android Keystore / iOS Keychain). Mobile backends for this hwkey trait remain parked. The trait is shaped so such implementations can be added without core changes. A FIDO2 security key backend, which also works on phones over NFC and USB, is specified in ADR 0096. That work extended the original four-method trait into a multi-backend registry keyed by backend ID, with an opaque length-bounded handshake blob. It is in place of a fixed public key and an interaction capability.
+- `repo://baluard/docs/security/threat-model.md`, adversary D.
+- `pylos://decisions/ADR0096-yubikey-seal.md`, the FIDO2 backend and registry extension.
+- `repo://baluard/docs/security/post-quantum-readiness.md`.
