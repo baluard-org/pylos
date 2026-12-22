@@ -104,7 +104,6 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0086](pylos://decisions/ADR0086-family-spaces.md) | Family Spaces |
 | [0087](pylos://decisions/ADR0087-power-pack.md) | Space Administration Power Pack |
 | [0088](pylos://decisions/ADR0088-git-providers-multi-vault.md) | Git Providers and Multi-Vault Foundation |
-| [0089](pylos://decisions/ADR0089-mobile-apps.md) | Mobile Applications |
 | [0090](pylos://decisions/ADR0090-android-autofill.md) | Android Autofill |
 | [0091](pylos://decisions/ADR0091-android-accessibility-tile.md) | Android Accessibility Fill Tile |
 | [0092](pylos://decisions/ADR0092-browser-extension.md) | Browser Extension |
@@ -141,3 +140,4 @@ Numbered in design chronology. Each record carries its context, decision, and co
 | [0126](pylos://decisions/ADR0126-macos-dmg-from-linux-release-chain.md) | macOS DMG Distribution from the Linux Release Chain |
 | [0127](pylos://decisions/ADR0127-desktop-ui-stack.md) | Desktop UI Stack: Retain Tauri v2, Drop Rune, Pivot Native Experiment to GPUI-Kit |
 | [0128](pylos://decisions/ADR0128-windows-portable-webview2-on-demand.md) | Windows Portable Detects WebView2 and Installs It on Demand |
+| [0129](pylos://decisions/ADR0129-mobile-applications.md) | Mobile Applications |

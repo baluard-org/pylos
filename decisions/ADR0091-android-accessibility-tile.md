@@ -3,7 +3,7 @@ title: "ADR 0091. Android Accessibility Fill Tile"
 type: decision
 status: accepted
 created: 2026-09-16
-updated: 2026-12-07
+updated: 2026-12-21
 owners:
   - Esteban
 date: 2026-09-16
@@ -71,7 +71,7 @@ Out of scope: URL-bar scraping beyond the starter table, per-site view-ID tables
 
 ## References
 
-- `docs/adr/0089-mobile-apps.md`
+- `docs/adr/0089-mobile-apps.md` (now [ADR 0129](pylos://decisions/ADR0129-mobile-applications.md))
 - `docs/adr/0090-android-autofill.md`
 - `docs/adr/0028-android-autofill-quick-settings-accessibility-architecture.md`
 - `mobile/androidApp/src/androidMain/kotlin/app/baluard/mobile/autofill/`

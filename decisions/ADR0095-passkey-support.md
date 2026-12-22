@@ -3,7 +3,7 @@ title: "ADR 0095. WebAuthn Passkey Support"
 type: decision
 status: accepted
 created: 2026-09-28
-updated: 2026-12-07
+updated: 2026-12-21
 owners:
   - Esteban
 date: 2026-09-28
@@ -124,7 +124,7 @@ The Linux substitute for platform user verification is now enforced for browser 
 
 ### Mobile
 
-Mobile runs `baluard-core` in-process through UniFFI and keeps its own git-synced vault copy. iOS background-execution limits make a long-running socket daemon infeasible, and Android is no better. Kotlin and Swift are glue only: they query the FFI for matching passkeys, format entries for the platform. And forward the system callback to the FFI for signing. The ceremony never leaves Rust. The earlier plan asked for a synchronous UniFFI interface because signing is CPU-bound. ADR 0089 now maps async functions to Kotlin suspend and Swift async over one shared runtime. And the provider ceremonies are async methods.
+Mobile runs `baluard-core` in-process through UniFFI and keeps its own git-synced vault copy. iOS background-execution limits make a long-running socket daemon infeasible, and Android is no better. Kotlin and Swift are glue only: they query the FFI for matching passkeys, format entries for the platform. And forward the system callback to the FFI for signing. The ceremony never leaves Rust. The earlier plan asked for a synchronous UniFFI interface because signing is CPU-bound. ADR 0089 (now ADR 0129) now maps async functions to Kotlin suspend and Swift async over one shared runtime. And the provider ceremonies are async methods.
 
 Android is implemented: `BaluardCredentialProviderService` (API 34 and later) lists passkeys from the process-wide shared vault session. So the sheet only shows credentials from a vault the user unlocked in the app. And with an unlock return leg that re-lists after unlock. Callers are admitted by a fail-closed origin validator: bundled trusted-browser allowlists for privileged callers, live Digital Asset Links for unprivileged native apps. And a refusal that is silent (no origin, no entry). Ceremonies run through `MobileVault.passkey_provider_register`, `passkey_provider_assert`, `passkey_store_registered`, and `passkey_consume_assertion`. And the registration result stays Rust-side behind a ceremony ID until `store_registered` consumes it. And an assertion narrows the index to the one selected credential. iOS `ASCredentialProviderViewController` integration remains unbuilt.
 
@@ -178,7 +178,7 @@ Source was preferred over the plan text. Differences: the plan's phase 2 ceremon
 
 - `docs/adr/0094-passkey-rs-evaluation.md`
 - `docs/adr/0092-browser-extension.md`
-- `docs/adr/0089-mobile-apps.md`
+- `docs/adr/0089-mobile-apps.md` (now [ADR 0129](pylos://decisions/ADR0129-mobile-applications.md))
 - `docs/adr/0090-android-autofill.md`
 - `docs/security/2fa-analysis.md`
 - `crates/baluard-core/src/types.rs` (`LoginData`, `PasskeyData`)

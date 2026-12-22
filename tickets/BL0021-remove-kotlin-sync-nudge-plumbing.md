@@ -43,7 +43,7 @@ agents; mobile/AGENTS.md still orders every surface to arm the push.
 
 ## Acceptance criteria
 
-- [ ] [BL0020](pylos://tickets/BL0020-runtime-nudges-ignore-kotlin-sync-gates.md)
+- [ ] [BL0020](pylos://tickets/archive/BL0020-runtime-nudges-ignore-kotlin-sync-gates.md)
       merged first, so the gates survive the deletion.
 - [ ] Verify db7b8b82 on a real phone before the
       cut-over: mutations sync within 5 seconds with the Kotlin calls

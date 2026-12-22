@@ -3,7 +3,7 @@ title: "ADR 0090. Android Autofill"
 type: decision
 status: accepted
 created: 2026-09-17
-updated: 2026-12-07
+updated: 2026-12-21
 owners:
   - Esteban
 date: 2026-09-17
@@ -23,7 +23,7 @@ Android Autofill runs in a system-managed process separate from the main app. It
 
 The existing vault matcher is shared Rust logic. Public-suffix handling is required because host equality does not correctly identify registrable domains such as `example.co.uk`.
 
-The mobile architecture fixes the constraints that shape this design (see ADR 0089). Each OS process unlocks independently. The master-password Argon2id KDF (64 to 256 MB) must never run in a memory-capped process. And the vault on disk is the index (Git is the cache). The foundation already existed when this work began: the `:autofill` service declaration with `BIND_AUTOFILL_SERVICE` (source-tested for process isolation). And `MobileVault.unlock_with_kek`, the per-vault KEK derivation reading `meta/kdf-params.json`, the Android Keystore KEK storage. And the per-vault identifier used for keystore alias scoping, and the sandbox vault registry.
+The mobile architecture fixes the constraints that shape this design (see ADR 0089, now ADR 0129). Each OS process unlocks independently. The master-password Argon2id KDF (64 to 256 MB) must never run in a memory-capped process. And the vault on disk is the index (Git is the cache). The foundation already existed when this work began: the `:autofill` service declaration with `BIND_AUTOFILL_SERVICE` (source-tested for process isolation). And `MobileVault.unlock_with_kek`, the per-vault KEK derivation reading `meta/kdf-params.json`, the Android Keystore KEK storage. And the per-vault identifier used for keystore alias scoping, and the sandbox vault registry.
 
 ## Decision
 
@@ -79,7 +79,7 @@ Biometric authentication is mandatory for a cold autofill session. Separate proc
 
 ## References
 
-- `docs/adr/0089-mobile-apps.md`
+- `docs/adr/0089-mobile-apps.md` (now [ADR 0129](pylos://decisions/ADR0129-mobile-applications.md))
 - `docs/adr/0091-android-accessibility-tile.md`
 - `docs/adr/0028-android-autofill-quick-settings-accessibility-architecture.md`
 - `docs/adr/0029-domain-equivalence-app-to-web-matching-with-per-app-trust.md`

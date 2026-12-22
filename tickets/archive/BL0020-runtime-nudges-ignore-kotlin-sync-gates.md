@@ -2,10 +2,10 @@
 title: "BL0020: Runtime nudges ignore the Kotlin sync gates"
 type: ticket
 kind: bug
-status: open
+status: done
 priority: high
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-21
 owners: [Esteban]
 components: [baluard-runtime, baluard-uniffi, mobile]
 plan:
@@ -43,15 +43,15 @@ that split.
 
 ## Acceptance criteria
 
-- [ ] The runtime exposes a nudge policy with syncAfterChange and
+- [x] The runtime exposes a nudge policy with syncAfterChange and
       wifiOnly. Kotlin pushes the values at setup and on every settings
       change, in the same shape as set_autosync_allowed.
-- [ ] Automatic arming (on_mutation, nudge) respects both settings.
-- [ ] syncNow, the background debounce flush, and lifecycle pulls stay
+- [x] Automatic arming (on_mutation, nudge) respects both settings.
+- [x] syncNow, the background debounce flush, and lifecycle pulls stay
       ungated, matching current Kotlin behavior.
-- [ ] Runtime tests prove: gates on blocks arming, gates off allows
+- [x] Runtime tests prove: gates on blocks arming, gates off allows
       arming, explicit calls stay unaffected.
-- [ ] Desktop behavior is unchanged: the daemon-tail followup stays
+- [x] Desktop behavior is unchanged: the daemon-tail followup stays
       unconditional.
 
 ## Notes
