@@ -41,7 +41,7 @@ The daemon coordinates synchronization with these policies:
 
 The desktop polls `sync.autosync_status` every 10 seconds through `AutoSyncContext` and displays status and conflict information in the sidebar. Communication uses request-response calls, without a Tauri event channel.
 
-The coordinator lives in `baluard-runtime`, not in the daemon binary, so it is the single implementation for every host. The desktop daemon hosts it behind the socket. And the mobile client hosts the same runtime in-process (ADR 0010, ADR 0089, now ADR 0129) without duplicating coordinator logic.
+The coordinator lives in `baluard-runtime`, not in the daemon binary, so it is the single implementation for every host. The desktop daemon hosts it behind the socket. And the mobile client hosts the same runtime in-process (ADR 0010, ADR 0089, now ADR 0129, now ADR 0130) without duplicating coordinator logic.
 
 ## Consequences
 

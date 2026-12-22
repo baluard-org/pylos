@@ -71,7 +71,7 @@ Out of scope: URL-bar scraping beyond the starter table, per-site view-ID tables
 
 ## References
 
-- `docs/adr/0089-mobile-apps.md` (now [ADR 0129](pylos://decisions/ADR0129-mobile-applications.md))
+- `docs/adr/0089-mobile-apps.md` (now ADR 0129, `pylos://decisions/ADR0129-mobile-applications.md`, now [ADR 0130](pylos://decisions/ADR0130-mobile-sync-background-policy.md))
 - `docs/adr/0090-android-autofill.md`
 - `docs/adr/0028-android-autofill-quick-settings-accessibility-architecture.md`
 - `mobile/androidApp/src/androidMain/kotlin/app/baluard/mobile/autofill/`

@@ -29,7 +29,7 @@ The Rust core remains the single source of truth. The design uses no Go, cgo, or
 
 **Boundary rules.** Errors cross the boundary as a typed `BaluardError` enum. So the UI can distinguish a wrong password, a network failure, and an unpaired device without parsing strings. Asynchronous Rust methods are exported with the Tokio async runtime and surface in Kotlin as `suspend` functions, running off the UI thread. Secret-bearing values cross the boundary only when the user explicitly selects them. The autofill query returns match metadata without passwords. And a password is fetched only for the entry about to be filled (ADR 0090). Memory ownership stays with Rust, which zeroizes key material on drop (ADR 0001). Foreign code receives only opaque handles and the values it was explicitly given.
 
-**Process model.** Each OS process that opens a vault owns an independent runtime and unlock state. So the main app and the Android autofill process never share key material (ADR 0089, now ADR 0129, ADR 0090).
+**Process model.** Each OS process that opens a vault owns an independent runtime and unlock state. So the main app and the Android autofill process never share key material (ADR 0089, now ADR 0129, now ADR 0130, ADR 0090).
 
 ## Consequences
 
@@ -41,4 +41,4 @@ The bindings provide a memory boundary between Rust and foreign code while keepi
 - `crates/baluard-uniffi/src/uniffi.toml`
 - `mobile/androidApp/src/main/jniLibs/`
 - `mobile/scripts/regen-bindings.sh`
-- ADR 0089 (now ADR 0129), ADR 0090
+- ADR 0089 (now ADR 0129, now ADR 0130), ADR 0090

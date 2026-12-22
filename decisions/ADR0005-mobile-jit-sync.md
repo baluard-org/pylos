@@ -15,7 +15,7 @@ tags: [adr]
 
 # ADR 0005. Mobile Just-in-Time Synchronization
 
-> Status: Accepted as a design direction. The autofill-time hook is not implemented; mobile sync runs on the triggers in ADR 0089 (now ADR 0129).
+> Status: Accepted as a design direction. The autofill-time hook is not implemented; mobile sync runs on the triggers in ADR 0089 (now ADR 0129, now ADR 0130).
 
 ## Context
 
@@ -31,9 +31,9 @@ The ordering matters. The fetch happens before the biometric prompt so the user 
 
 Autofill uses current remote data when a change is available. The fetch and any required pull occur in the foreground autofill flow because mobile background synchronization cannot be relied upon. Which adds network latency to the fill path. And it requires a bounded timeout so an offline phone fills from the local copy instead of failing.
 
-As built, the autofill service does not call a fetch or pull. Freshness comes from the mobile sync triggers in ADR 0089 (now ADR 0129). That is: pull on unlock, sync after each change, a foreground pull behind a 10-minute guard, a mandatory flush on backgrounding. And an opt-in periodic background fetch through `fetch_locked`. The gap this record targets, a stale local copy at the moment of autofill, remains open for entries edited on another device. That is: since the last foreground pull.
+As built, the autofill service does not call a fetch or pull. Freshness comes from the mobile sync triggers in ADR 0089 (now ADR 0129, now ADR 0130). That is: pull on unlock, sync after each change, a foreground pull behind a 10-minute guard, a mandatory flush on backgrounding. Now gated by Wi-Fi-only, ADR 0130. And an opt-in periodic background fetch through `fetch_locked`. The gap this record targets, a stale local copy at the moment of autofill, remains open for entries edited on another device. That is: since the last foreground pull.
 
 ## References
 
-- ADR 0010, ADR 0089 (now ADR 0129), ADR 0090
+- ADR 0010, ADR 0089 (now ADR 0129, now ADR 0130), ADR 0090
 - `SyncEngine::fetch_locked` and `background_fetch` in `crates/baluard-uniffi/src/lib.rs`
