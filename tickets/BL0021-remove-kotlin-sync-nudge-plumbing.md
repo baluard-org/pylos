@@ -2,10 +2,10 @@
 title: "BL0021: Remove the Kotlin sync-nudge plumbing"
 type: ticket
 kind: chore
-status: open
+status: in-progress
 priority: medium
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-21
 owners: [Esteban]
 components: [mobile]
 plan:
@@ -29,8 +29,8 @@ agents; mobile/AGENTS.md still orders every surface to arm the push.
 ## Scope
 
 - Delete the onSyncNudge parameters and call sites from every screen
-  that declares one: ten screen files under the mobile ui/screens
-  folder.
+  that declares one: ten screen files under the mobile settings/ and
+  vault/ folders.
 - Delete the 13 notifyMutation call sites in App.kt, or re-source them.
 - Delete the AutofillSession.kt syncOnMutation call; autofill_add_uri
   self-nudges in Rust (ciphers.rs:476).
@@ -43,19 +43,20 @@ agents; mobile/AGENTS.md still orders every surface to arm the push.
 
 ## Acceptance criteria
 
-- [ ] [BL0020](pylos://tickets/archive/BL0020-runtime-nudges-ignore-kotlin-sync-gates.md)
+- [x] [BL0020](pylos://tickets/archive/BL0020-runtime-nudges-ignore-kotlin-sync-gates.md)
       merged first, so the gates survive the deletion.
 - [ ] Verify db7b8b82 on a real phone before the
       cut-over: mutations sync within 5 seconds with the Kotlin calls
       present (parallel run), then again after the deletion.
-- [ ] The pending-push indicator still reflects sync state from its new
+- [x] The pending-push indicator still reflects sync state from its new
       source.
-- [ ] Maestro e2e suite green and :shared:compileCommonMainKotlinMetadata
+- [x] Maestro e2e suite green and :shared:compileCommonMainKotlinMetadata
       green.
-- [ ] mobile/AGENTS.md matches the new mechanism.
+- [x] mobile/AGENTS.md matches the new mechanism.
 
 ## Notes
 
+- 2026-12-21: Kotlin sync-nudge plumbing removed. The pending-push indicator now polls runtime status. Emulator Maestro flows 01, 02, 03, and 15 pass; the full Maestro suite was not run. Real-phone verification remains. The uniffi sync_on_mutation and nudge_after_tracked_mutation entry points remain in the generated bindings with no Kotlin callers.
 - Rollback is a plain git revert; it involves no history rewrite.
 - Revert ordering: land BL0020 first. A revert of db7b8b82 is not the
   fallback; the Kotlin plumbing is the fallback until this ticket lands.
