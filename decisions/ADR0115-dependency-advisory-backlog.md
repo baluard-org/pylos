@@ -3,7 +3,7 @@ title: "ADR 0115. Dependency-Advisory Backlog Behind the Hard Audit Gate"
 type: decision
 status: accepted
 created: 2026-11-21
-updated: 2026-12-07
+updated: 2026-12-22
 owners:
   - Esteban
 date: 2026-11-21
@@ -47,6 +47,11 @@ work, not lockfile work:
    timing-side-channel acceptance for RSA imports (ADR 0111) already covers
    the parent crate's risk posture. And this finding is part of that same
    import path.
+4. **git2 0.21 (1 finding).** RUSTSEC-2026-0706 is unsound in
+   `DiffBinaryFile::data()`. Baluard does not call `DiffBinaryFile`.
+   The patched git2 0.22 moves libgit2 to 2.0. It also changes
+   `RepositoryInitOptions` builders to return `Result`.
+   The migration is release-cycle work.
 
 ## Decision
 
@@ -57,6 +62,8 @@ work, not lockfile work:
   rebase and macOS leg rerun), the zip 9 extraction rewrite, and the rsa
   0.10 final release (which frees crypto-bigint and, when it fixes Marvin,
   may retire ADR 0111's acceptance).
+- The git2 family accepts the unreachable `DiffBinaryFile::data()` advisory
+  until the git2 0.22 API migration lands.
 - New advisories in dependencies NOT on the ignore list fail the gate
   immediately. An ignore entry without a citation in an accepted ADR is a
   policy violation.
