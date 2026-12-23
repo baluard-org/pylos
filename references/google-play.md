@@ -3,7 +3,7 @@ title: "Google Play runbook"
 type: reference
 status: active
 created: 2026-11-01
-updated: 2026-12-07
+updated: 2026-12-23
 owners:
   - Esteban
 description: "Migrated from baluard/docs/dev/google-play.md."
@@ -40,6 +40,8 @@ Never bump the Play version ahead of F-Droid for the same `versionName`. A Play 
 
 - Internal testing: up to 100 testers, no Google review, installs immediate. Does NOT count toward the personal-account production requirement (12 continuous opted-in testers for 14 days).
 - Closed testing: the track that satisfies the 12-testers/14-days production runway. Carry the same AAB there when the clock should start.
+- Open testing: public opt-in beta. Available only after production access. Testers join from the Play listing or the opt-in URL.
+- Production: the default release target for the Android leg since 2026-12-23. Production country availability is set once in Play Console under Production > Countries/regions; the API cannot set it.
 - Testers install through the opt-in link on each track's Testers tab. Internal testers install paid apps free. Open and closed testers must purchase a paid app or redeem a paid-app promo code. In-app purchases and subscriptions have separate license-testing rules below.
 - Test-track subscriptions run on Google's accelerated clock, and the console never warns you about it (developer.android.com/google/play/billing/test has the table). A 1-year base plan renews every 30 minutes. A free trial is always 3 minutes regardless of its configured length. Grace is 5 minutes, and account hold 10. The purchase sheet therefore reads like "CLP 9,900 / 30 min" and "3 minute free trial". The real product is 9.99 USD/year with a 14-day trial. Nothing is misconfigured, and production shows the true durations.
 - A test subscription renews at most SIX times, then ends (free-trial and introductory periods do not count toward the cap). A yearly-plan tester therefore holds a license for roughly 3.5 hours per purchase, then the gate locks until they resubscribe. Resubscribing re-arms the full cycle. Play Billing Lab lets a license tester re-test the trial offer unlimited times. It can jump the subscription into grace or account hold with one click.
@@ -95,18 +97,18 @@ Never bump the Play version ahead of F-Droid for the same `versionName`. A Play 
 No official Play MCP or CLI exists. The path is the Google Play Developer API (androidpublisher) driven by curl plus a service-account JWT, mirroring the Chrome Web Store pipeline. The console no longer has a Setup, API access page, and no project linking is needed. The service account is invited like a user (developers.google.com/android-publisher/getting_started, updated 2025-12):
 
 1. In Google Cloud Console, enable the Google Play Android Developer API on the project. Create the service account, and download its JSON key.
-2. Play Console, Users and permissions, Invite new users: paste the service account email. Grant Release to testing tracks and Manage testing tracks and edit tester lists. Leave Release to production unchecked.
+2. Play Console, Users and permissions, Invite new users: paste the service account email. Grant Release to production, Release to testing tracks, and Manage testing tracks and edit tester lists.
 3. Back the key up off this machine and store it at `~/.baluard/play-service-account.json` mode 600.
 4. `just play-submit` runs `scripts/upload-play-release.sh`, the androidpublisher v3 edits flow gated on `BALUARD_PLAY_SERVICE_ACCOUNT_JSON` (default `~/.baluard/play-service-account.json`). Skip guidance is loud when the key is absent, like `ext-submit`.
 - Guards: the workspace version drives versionName and versionCode through the bump formula. And the API's bundle list is checked before uploading. So an already-burned version code refuses the run instead of burning a second upload. The uploaded bundle's reported versionCode must match the workspace, or the release step is skipped. When aapt2 and the fdroid APK are present, targetSdkVersion must meet `BALUARD_PLAY_MIN_TARGET_SDK` (default 36).
-- Track selection: `BALUARD_PLAY_TRACK` defaults to internal; use alpha for the closed testing track. Production is refused without `BALUARD_PLAY_ALLOW_PRODUCTION=1` because staged rollouts stay console-managed. The release is named `X.Y.Z (NNNN)` with status from `BALUARD_PLAY_RELEASE_STATUS` (default completed). The API's track update replaces the track's whole release list. So on alpha prefer `BALUARD_PLAY_RELEASE_STATUS=draft` when the console should control the rollout. And paste release notes in the console on a draft (a completed release cannot take notes afterwards).
+- Track selection: `BALUARD_PLAY_TRACK` defaults to production. Override with internal, alpha (closed testing), or beta (open testing) when a release must stay off production. The release is named `X.Y.Z (NNNN)` with status from `BALUARD_PLAY_RELEASE_STATUS` (default completed). Release notes come from `BALUARD_PLAY_RELEASE_NOTES`, else the matching CHANGELOG section truncated to Play's 500-character limit. The API's track update replaces the track's whole release list. On a testing track prefer `BALUARD_PLAY_RELEASE_STATUS=draft` when the console should control the rollout.
 - Secrets: the RS256 JWT is signed with openssl and exchanged by curl. The private key, assertion, and bearer header ride 0600 temp files removed by an EXIT trap, never argv.
 
 ## Per-release flow
 
 1. Bump the workspace version (all seven sources, one versionCode).
 2. `just build-android` builds the release APK and the Play AAB from the same source, then runs `just play-submit-all` automatically unless `ANDROID_LEG_UPLOAD=0`.
-3. `just play-submit-all` uploads the AAB to BOTH pre-release tracks (`internal` and `alpha`, always the same version while Baluard is in pre-release) and verifies track parity. Production stays refused without `BALUARD_PLAY_ALLOW_PRODUCTION=1`. Release name `X.Y.Z (NNNN)`; release notes are pasted in the console. A versionCode may serve on several tracks, so the second run needs no rebuild. The upload script sees the committed bundle and verifies its sha256 matches the local AAB. Then it assigns the track without re-uploading. A same-code-different-bytes refusal means the AAB drifted; never force it.
+3. `just play-submit-all` uploads the AAB to production and verifies the production track read-back. Set `BALUARD_PLAY_TRACK=internal|alpha|beta` to release to another track instead. Release name `X.Y.Z (NNNN)`; release notes come from `BALUARD_PLAY_RELEASE_NOTES` or the matching CHANGELOG section (500-character Play limit). A versionCode may serve on several tracks, so the second run needs no rebuild. The upload script sees the committed bundle and verifies its sha256 matches the local AAB. Then it assigns the track without re-uploading. A same-code-different-bytes refusal means the AAB drifted; never force it.
 4. `just release-repositories` stages the same versionCode APK into the F-Droid repo and publishes it through the baluard-org republish.
 5. Store submissions (Chrome, AMO) are governed by the unchanged-bundle gate in the release protocol, not by Play.
-6. Close out with `just play-tracks`. It must read the new versionCode on both tracks. It fails while either track still serves the old one. For context: 0.8.1 reached every channel but Play because the release order skipped step 3 entirely.
+6. Close out with `just play-tracks`. It must read the new versionCode on the release track (production by default, or `BALUARD_PLAY_TRACK`). It fails while the track still serves the old one. For context: 0.8.1 reached every channel but Play because the release order skipped step 3 entirely.
